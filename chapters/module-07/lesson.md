@@ -73,7 +73,7 @@ flowchart TD
 
 ## 6. Minimal runnable example
 
-`examples/run_example.py` builds a three-step reporting plan (fetch-sales → fetch-support → **email**) where the email step is critical and non-idempotent, then injects a transient failure into fetch-sales. Watch: the retry gauntlet recovers it (attempt 2), the DAG orders execution, and in a second configuration the failure persists — the plan aborts *before* the email step, which is the entire point of ordering and criticality.
+`examples/run_example.py` builds a three-step reporting plan (fetch-sales → fetch-support → **email**) where the email step is critical and non-idempotent, then injects a transient failure into fetch-sales. Watch: the retry gauntlet recovers it (attempt 2), the DAG orders execution, and in a second configuration the failure persists — the email step is *blocked as an upstream failure* and never runs, which is the entire point of ordering and criticality.
 
 ```bash
 python chapters/module-07/examples/run_example.py
