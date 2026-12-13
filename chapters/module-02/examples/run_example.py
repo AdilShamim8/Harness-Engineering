@@ -53,7 +53,6 @@ def show(name, result, events):
     print(f"status: {result.status} | turns: {result.turns} | events: {result.event_count}")
     tool_calls = events.events("tool_call")
     if len(tool_calls) >= 3:
-        names = [event.data["name"] for event in tool_calls]
         identical = len({(event.data["name"], str(event.data["arguments"])) for event in tool_calls}) == 1
         print(f"tool calls: {len(tool_calls)} | identical-argument repeats: {identical}")
     if result.error:

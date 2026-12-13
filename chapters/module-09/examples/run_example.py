@@ -44,7 +44,7 @@ def judge_long(facts, style, length):
 
 
 def rank(judge):
-    scored = sorted(((judge(f, s, l), aid) for aid, f, s, l in ANSWERS), reverse=True)
+    scored = sorted(((judge(f, s, ans), aid) for aid, f, s, ans in ANSWERS), reverse=True)
     return [aid for _, aid in scored]
 
 

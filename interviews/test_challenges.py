@@ -8,10 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solutions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pytest  # noqa: E402
 from challenge_solutions import (  # noqa: E402
     LeaseTable,
-    artifact_criteria,
     argument_constraint,
+    artifact_criteria,
     bracket_untrusted,
     checkpoint_roundtrip,
     compact_with_ledger,
@@ -25,10 +26,10 @@ from challenge_solutions import (  # noqa: E402
     loop_detector,
     minimal_loop,
     region_truncation,
-    replay_signature,
-    retry_classification,
-    result_normalization,
     regression_guard,
+    replay_signature,
+    result_normalization,
+    retry_classification,
     schema_validation,
     topological_order,
     traverse_block,
@@ -36,8 +37,6 @@ from challenge_solutions import (  # noqa: E402
     unknown_param_rejection,
     unknown_tool_observation,
 )
-
-import pytest  # noqa: E402
 
 
 def test_01_minimal_loop():

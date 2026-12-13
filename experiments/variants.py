@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from experiments.tasks import script_for  # noqa: E402
 from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextBudget, ContextManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
@@ -23,8 +24,6 @@ from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
 from harness.spec import TaskSpec  # noqa: E402
 from harness.tools import ToolRegistry  # noqa: E402
-
-from experiments.tasks import script_for  # noqa: E402
 
 
 def build(variant: str, task: TaskSpec) -> AgentHarness:

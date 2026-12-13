@@ -59,6 +59,11 @@ th, td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; text-align: le
 th { background: var(--code-bg); }
 td.num { text-align: right; white-space: nowrap; }
 
+/* Wide tables scroll sideways inside the page instead of stretching it. */
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; }
+}
+
 ul { padding-left: 1.2rem; }
 ol { padding-left: 1.2rem; }
 li { margin-bottom: 0.3rem; }

@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from harness.permissions import AutoApprove, PermissionPolicy, Rule
+from harness.permissions import PermissionPolicy, Rule
 from harness.tools import Tool, ToolRegistry
 
 ORDERS = {"o-1": {"amount": 80.0, "status": "delivered"}, "o-2": {"amount": 400.0}}

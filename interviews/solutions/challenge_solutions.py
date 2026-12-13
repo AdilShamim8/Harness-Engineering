@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
-
 # --- Challenges 1-4: loops (Module 02) -----------------------------------------
 
 def minimal_loop(scripted_model, tools: dict, max_turns: int = 8):
