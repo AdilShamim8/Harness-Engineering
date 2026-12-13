@@ -82,5 +82,5 @@ class SafeWorkspace:
     # -- isolation -------------------------------------------------------------------
 
     @classmethod
-    def for_task(cls, parent, task_id: str, **kwargs) -> "SafeWorkspace":
+    def for_task(cls, parent, task_id: str, **kwargs) -> SafeWorkspace:
         return cls(Path(parent) / f"task-{task_id}", **kwargs)
