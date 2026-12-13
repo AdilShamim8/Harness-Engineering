@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from harness.retry import FlakyOperation, RetryController
+from harness.retry import RetryController
 
 # Error classes the gauntlet distinguishes.
 TRANSIENT_MARKERS = ("429", "rate limit", "timeout", "temporarily", "transient", "connection")
