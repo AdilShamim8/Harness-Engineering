@@ -44,8 +44,9 @@ def test_weakening_attempts_rejected(tmp_path):
     run_session(inventory, progress, "s1", verified)
     with pytest.raises(InventoryError, match="final"):
         inventory.update_status("s1", "todo")
+    from harness.inventory import InventoryItem
     with pytest.raises(InventoryError, match="duplicate"):
-        inventory.add(InventoryItem_safe := __import__("harness.inventory", fromlist=["InventoryItem"]).InventoryItem("s1", "easier"))
+        inventory.add(InventoryItem("s1", "easier replacement"))
 
 
 def test_resume_from_handoff_not_restarted(tmp_path):
