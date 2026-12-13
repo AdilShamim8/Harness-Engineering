@@ -5,10 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import pytest  # noqa: E402
 from replay_lab import assert_identical, diff, failure_signature, regression_guard, render  # noqa: E402
 
 from harness.events import EventLog, TickClock  # noqa: E402
-import pytest  # noqa: E402
 
 
 def healthy_log() -> EventLog:
@@ -62,8 +62,8 @@ def test_diff_catches_reordered_events():
 
 def test_failure_signature_finds_repeats():
     signature = failure_signature(thrashing_log())
-    assert "read_file(('path', 'missing'))" in signature["repeated_calls"]
-    assert signature["repeated_calls"]["read_file(('path', 'missing'))"] == 6
+    assert "read_file(path='missing')" in signature["repeated_calls"]
+    assert signature["repeated_calls"]["read_file(path='missing')"] == 6
 
 
 def test_regression_guard_catches_reintroduced_failure():
