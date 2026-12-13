@@ -50,7 +50,7 @@ def test_resume_without_checkpoint_redoes_work(tmp_path):
     assert result.interrupted
 
     fresh = build(FULL_SCRIPT)  # starts the WHOLE task over (no resume())
-    redone = fresh.run(make_spec())
+    fresh.run(make_spec())
     a_writes = sum(1 for e in fresh.events.events("tool_call")
                    if e.data["name"] == "write_file"
                    and e.data["arguments"].get("path") == "a.txt")
