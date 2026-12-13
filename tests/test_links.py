@@ -32,9 +32,9 @@ def test_curriculum_registry_matches_chapters():
 
 def test_registered_modules_have_required_files():
     registry = json.loads((ROOT / "data/curriculum.json").read_text())
-    missing = [m["id"] for m in registry["modules"]
-               if not (ROOT / m["directory"] / f).exists()
-               for f in ("lesson.md", "quiz.md", "README.md")]
+    missing = [f"{m['id']}/{f}" for m in registry["modules"]
+               for f in ("lesson.md", "quiz.md", "README.md")
+               if not (ROOT / m["directory"] / f).exists()]
     assert not missing, f"modules missing required files: {missing}"
 
 def test_no_placeholder_text_in_content():
