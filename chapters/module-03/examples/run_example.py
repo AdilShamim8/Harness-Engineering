@@ -50,6 +50,9 @@ def main():
     script = [
         {"tool_calls": [{"name": "write_file", "arguments": {
             "path": "docs/dump.md", "content": "filler. " * 2000}}]},
+        # reading the big file back produces a huge tool RESULT,
+        # which the tool_results region budget must truncate:
+        {"tool_calls": [{"name": "read_file", "arguments": {"path": "docs/dump.md"}}]},
         {"tool_calls": [{"name": "write_file", "arguments": {
             "path": "summary.md", "content": "Key finding: budgets worked."}}]},
         {"text": "summary.md written under budget."},
@@ -72,7 +75,8 @@ def main():
     print(f"status: {result.status} | turns: {result.turns}")
     print(f"tool results truncated to budget: {len(truncated) > 0}")
     print(f"compaction events: {len(compactions)}"
-          + (f" (dropped {compactions[0].data['dropped']} messages)" if compactions else ""))
+          + (f" (dropped {compactions[0].data['dropped']} messages)" if compactions else
+             " (none needed — region budgets caught the overflow first)"))
     print()
 
     # --- Run 2: untrusted input is bracketed as data ---
