@@ -32,12 +32,11 @@ def run(scripted_model, tools: dict, max_turns: int = 8,
         and handle unknown tools per the README (TODO(2))
     """
     trace = RunTrace()
-    call_counts: dict[tuple[str, str], int] = {}
 
     for turn in range(1, max_turns + 1):
         trace.turns = turn
         trace.event("turn_start", turn=turn)
-        response = scripted_model()
+        scripted_model()
 
         # TODO(1): if no tool_calls -> final answer path.
         #   - record a final_answer event
