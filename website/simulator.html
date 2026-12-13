@@ -4,50 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulator — Harness Engineering</title>
-<meta name="description" content="Agent loop simulator">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/simulator.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <a class="brand" href="index.html">Harness<span>Engineering</span></a>
-  <nav><a href="index.html">Home</a>
-<a href="start-here.html">Start here</a>
-<a href="roadmap.html">Roadmap</a>
-<a href="build.html">Build MiniHarness</a>
-<a href="labs.html">Labs</a>
-<a href="experiments.html">Experiments</a>
-<a href="case-studies.html">Architectures</a>
-<a href="interviews.html">Interview prep</a>
-<a href="flashcards.html">Flashcards</a>
-<a href="glossary.html">Glossary</a>
-<a href="contribute.html">Contribute</a></nav>
-  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="index.html">Home</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html" aria-current="page">Simulator</a></p></nav>
 </header>
-<main id="main" class="wrap">
+<main id="main">
+
 <h1>Agent loop simulator</h1>
-<p>A deterministic, hand-written model of the agent loop — no model calls, no network,
-nothing executes your input. Step through turns and watch context, tool calls, and
-budgets interact. This is the Module 02 loop, in JavaScript.</p>
-<div class="sim">
-  <div class="sim-controls">
-    <button id="sim-step" type="button">Step turn</button>
-    <button id="sim-run" type="button">Run to end</button>
-    <button id="sim-reset" type="button">Reset</button>
-    <span id="sim-status" class="sim-status">idle</span>
-  </div>
-  <ol id="sim-trace" class="sim-trace" aria-live="polite"></ol>
-</div>
-<p>Notice: the failing call repeats (loop pathology), the turn budget stops it, and the
-final answer is refused by verification because the artifact never existed. All three
-are harness decisions. <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-02/lesson.md">Read Module 02</a>.</p>
+<p>A deterministic, hand-written model of the Module 02 loop — no model calls, no network,
+nothing executes your input. Step through the turns and watch context, tool calls and
+budgets interact.</p>
+<p>
+  <button id="sim-step" type="button">Step</button>
+  <button id="sim-run" type="button">Run to end</button>
+  <button id="sim-reset" type="button">Reset</button>
+  <span id="sim-status"></span>
+</p>
+<ol id="sim-trace"></ol>
+<p>What you should notice: the failing call repeats (loop pathology), the duplicate guard
+breaks the loop, and the final answer is refused by verification because the artifact
+never existed. All three are harness decisions.
+<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-02/lesson.md">Read Module 02</a>.</p>
+
 </main>
-<footer class="site-footer">
-  <p>An open-source handbook, roadmap and research laboratory ·
-     <a href="https://github.com/AdilShamim8/Harness-Engineering">GitHub</a> ·
-     MIT license · offline, deterministic by design</p>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
 </footer>
-<script src="js/main.js"></script>
 </body>
 </html>

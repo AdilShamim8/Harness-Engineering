@@ -1,13 +1,12 @@
-// Agent loop simulator — a deterministic, hand-written model of the loop
-// (Module 02). No network, no model calls, nothing executes user input.
+// Agent loop simulator — a deterministic, hand-written model of the Module 02
+// loop. No network, no model calls, nothing executes user input.
 (function () {
   var traceList = document.getElementById("sim-trace");
   var statusEl = document.getElementById("sim-status");
   if (!traceList || !statusEl) return;
 
-  // The scripted story: a thrashing read (loop pathology caught by the
-  // duplicate guard), an adaptation, a write, and a dishonest "done" that
-  // verification refuses. All deterministic.
+  // Scripted story: a thrashing read (caught by the duplicate guard),
+  // an adaptation, a write, and a dishonest "done" that verification refuses.
   var TURNS = [
     { kind: "model", text: "turn 1 · model → tool_call read_file(path='missing.txt')" },
     { kind: "tool", text: "tool_result: ERROR FileNotFoundError: not found: missing.txt" },
@@ -36,7 +35,7 @@
     }
     traceList.scrollTop = traceList.scrollHeight;
     if (index === 0) {
-      statusEl.textContent = "idle — press Step turn";
+      statusEl.textContent = "idle — press Step";
     } else if (index < TURNS.length) {
       statusEl.textContent = "running — turn " + Math.ceil(index / 2);
     } else {

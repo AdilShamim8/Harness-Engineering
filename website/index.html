@@ -4,62 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home — Harness Engineering</title>
-<meta name="description" content="Learn the discipline">
 <link rel="stylesheet" href="css/style.css">
 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <a class="brand" href="index.html">Harness<span>Engineering</span></a>
-  <nav><a href="index.html" aria-current="page">Home</a>
-<a href="start-here.html">Start here</a>
-<a href="roadmap.html">Roadmap</a>
-<a href="build.html">Build MiniHarness</a>
-<a href="labs.html">Labs</a>
-<a href="experiments.html">Experiments</a>
-<a href="case-studies.html">Architectures</a>
-<a href="interviews.html">Interview prep</a>
-<a href="flashcards.html">Flashcards</a>
-<a href="glossary.html">Glossary</a>
-<a href="contribute.html">Contribute</a></nav>
-  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="index.html" aria-current="page">Home</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
 </header>
-<main id="main" class="wrap">
+<main id="main">
 
-<section class="hero">
-  <h1>A model can reason.<br>A harness makes its work reliable.</h1>
-  <p class="tagline">The free, open-source learning ecosystem for AI harness engineering —
-  the discipline of building the runtime around the model. <strong>Agent = Model + Harness.</strong></p>
-  <div class="cta-row">
-    <a class="cta" href="start-here.html">Start here</a>
-    <a class="cta secondary" href="roadmap.html">The curriculum</a>
-    <a class="cta secondary" href="simulator.html">Try the loop simulator</a>
-  </div>
-</section>
-<section aria-labelledby="h-subsys">
-  <h2 id="h-subsys">The five subsystems you will build</h2>
-  <div class="grid-5">
-    <div class="mini"><b>Instructions</b><span>what it knows</span></div>
-    <div class="mini"><b>State</b><span>what it remembers</span></div>
-    <div class="mini"><b>Verification</b><span>what "done" means</span></div>
-    <div class="mini"><b>Scope</b><span>what it may touch</span></div>
-    <div class="mini"><b>Lifecycle</b><span>how work survives</span></div>
-  </div>
-</section>
-<section aria-labelledby="h-loop">
-  <h2 id="h-loop">Read → Do → Break → Perform → Review</h2>
-  <p>Every concept is built, then deliberately broken, then measured under pressure —
-  because harness engineering is failure engineering. The whole curriculum runs offline
-  with a deterministic mock model: <strong>no API key, no GPU, no cost</strong>.</p>
-</section>
+<h1>Harness Engineering</h1>
+<p>A free, open-source course on building the runtime around an AI model —
+the part that makes an agent's work <em>reliable</em> instead of occasionally brilliant.
+The formula the course is built on: <strong>agent = model + harness</strong>.</p>
+
+<h2>What is here</h2>
+<table>
+<tr><td><a href="roadmap.html">Roadmap</a></td><td>15 modules in four levels, each with a lesson, quiz and lab</td></tr>
+<tr><td><a href="labs.html">Labs</a></td><td>16 hands-on labs — build it, then break it on purpose</td></tr>
+<tr><td><a href="experiments.html">Experiments</a></td><td>same model, different harness — the measured difference</td></tr>
+<tr><td><a href="interviews.html">Interviews</a></td><td>150 questions, 25 coding challenges, 10 mock sessions</td></tr>
+<tr><td><a href="flashcards.html">Flashcards</a></td><td>200 cards for spaced repetition</td></tr>
+<tr><td><a href="simulator.html">Simulator</a></td><td>step through an agent loop and watch it fail honestly</td></tr>
+</table>
+
+<h2>How to start</h2>
+<ol>
+<li>Read <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-01/lesson.md">Module 01 — fundamentals</a> (~4 h).</li>
+<li>Clone and run the reference runtime offline — no API key, no cost:
+<pre><code>git clone https://github.com/AdilShamim8/Harness-Engineering.git
+cd Harness-Engineering
+python -m harness.cli demo
+pip install -e ".[dev]"
+pytest</code></pre></li>
+<li>Build the loop yourself in <a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-01-minimal-agent-loop">Lab 01</a>, including the required break step.</li>
+</ol>
+<p>If you come from backend, ML or FDE work there are
+<a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/paths">role-based paths</a>; the vocabulary you need is in
+<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/GLOSSARY.md">the glossary</a>.</p>
+
+<h2>Who it is for</h2>
+<p>Engineers who will build or evaluate agent infrastructure: the loops, tool contracts,
+permissions, checkpoints, evaluation — everything except the model weights.
+Basic Python reading skill is enough to start; nothing needs a GPU or a paid API.
 
 </main>
-<footer class="site-footer">
-  <p>An open-source handbook, roadmap and research laboratory ·
-     <a href="https://github.com/AdilShamim8/Harness-Engineering">GitHub</a> ·
-     MIT license · offline, deterministic by design</p>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
 </footer>
-<script src="js/main.js"></script>
 </body>
 </html>

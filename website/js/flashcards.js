@@ -1,4 +1,4 @@
-// Flashcards app — loads deck JSON shipped with the site; progress saved locally.
+// Flashcards — loads deck JSON shipped with the site; position saved locally.
 (function () {
   var select = document.getElementById("deck-select");
   var card = document.getElementById("flash-card");
@@ -25,7 +25,7 @@
     index = Math.min(index, deck.cards.length - 1);
     var current = deck.cards[index];
     frontEl.textContent = flipped ? current.b : current.f;
-    card.setAttribute("aria-label", flipped ? "Answer. Press to see the question." : "Question. Press to reveal the answer.");
+    card.setAttribute("aria-label", flipped ? "Answer — press to see the question" : "Question — press to reveal the answer");
     progressEl.textContent = (index + 1) + " / " + deck.cards.length;
   }
 

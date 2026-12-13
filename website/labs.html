@@ -4,42 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Labs — Harness Engineering</title>
-<meta name="description" content="Labs">
 <link rel="stylesheet" href="css/style.css">
 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <a class="brand" href="index.html">Harness<span>Engineering</span></a>
-  <nav><a href="index.html">Home</a>
-<a href="start-here.html">Start here</a>
-<a href="roadmap.html">Roadmap</a>
-<a href="build.html">Build MiniHarness</a>
-<a href="labs.html" aria-current="page">Labs</a>
-<a href="experiments.html">Experiments</a>
-<a href="case-studies.html">Architectures</a>
-<a href="interviews.html">Interview prep</a>
-<a href="flashcards.html">Flashcards</a>
-<a href="glossary.html">Glossary</a>
-<a href="contribute.html">Contribute</a></nav>
-  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="index.html">Home</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html" aria-current="page">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
 </header>
-<main id="main" class="wrap">
+<main id="main">
+
 <h1>Labs</h1>
-<p>16 progressive labs, each with problem, setup, tasks, a mandatory <em>break step</em>,
-failure injection, and a rubric. Solutions and tests are included — attempt first.</p>
-<p>Highlights: build the loop (01), typed tools vs injection (02), permissions and pivots (03, 13),
-compaction with ledger (04), crash-and-resume (05), sandbox escapes (06), retry gauntlet (07),
-trace diagnosis (08, 15), the liar zoo (09), session handoff (10), concurrency (11),
-routing economics (12), coordination with epochs (14), regression eval (16).</p>
-<p>Run any lab's tests: <code>pytest labs/lab-01-minimal-agent-loop</code></p>
+<p>Sixteen progressive labs. Each states the problem, the setup and the tasks,
+then requires a <em>break step</em>: you make your own build fail on purpose,
+so you know which guard catches it. Solutions and tests are included — attempt first.</p>
+<p>All run offline: <code>pytest labs/lab-01-minimal-agent-loop</code> for any lab.</p>
+
+<h2>Level 1</h2>
+<ul>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-01-minimal-agent-loop">Lab 01 — the minimal agent loop</a>: build the loop, then break it (module 01)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-02-typed-tools">Lab 02 — typed tools</a>: turn a stringly-typed tool into typed tools (module 04)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-03-tool-permissions">Lab 03 — tool permissions</a>: deny by default, allow by rule (module 08)</li>
+</ul>
+
+<h2>Level 2</h2>
+<ul>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-04-context-compaction">Lab 04 — context compaction</a>: keep the action ledger when summarizing (module 03)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-05-persistent-state">Lab 05 — persistent state</a>: crash the process and resume cleanly (module 05)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-06-safe-file-editing">Lab 06 — safe file editing</a>: path rules and atomic writes (module 06)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-07-retry-timeout-recovery">Lab 07 — retry and timeouts</a>: idempotency-aware retry policy (module 07)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-08-tracing">Lab 08 — tracing</a>: structured events and what they reveal (module 10)</li>
+</ul>
+
+<h2>Level 3</h2>
+<ul>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-09-verification">Lab 09 — verification</a>: artifact criteria catch the liar (module 09)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-10-session-handoff">Lab 10 — session handoff</a>: a new session continues the work (module 05)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-11-concurrent-tools">Lab 11 — concurrent tools</a>: parallel calls, real races (module 11)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-12-model-routing-cost">Lab 12 — routing and cost</a>: prove a router saves money (module 12)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-13-prompt-injection-defense">Lab 13 — prompt injection defense</a>: layer the defenses (module 08)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-14-multi-agent-coordination">Lab 14 — multi-agent coordination</a>: ownership and epochs (module 11)</li>
+</ul>
+
+<h2>Level 4</h2>
+<ul>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-15-event-replay">Lab 15 — event replay</a>: diff two runs, build a regression guard (module 10)</li>
+<li><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-16-regression-eval">Lab 16 — regression evaluation</a>: the before/after table (module 09)</li>
+</ul>
+
 </main>
-<footer class="site-footer">
-  <p>An open-source handbook, roadmap and research laboratory ·
-     <a href="https://github.com/AdilShamim8/Harness-Engineering">GitHub</a> ·
-     MIT license · offline, deterministic by design</p>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
 </footer>
-<script src="js/main.js"></script>
 </body>
 </html>

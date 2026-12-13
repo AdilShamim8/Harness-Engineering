@@ -4,52 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiments — Harness Engineering</title>
-<meta name="description" content="Experiments">
 <link rel="stylesheet" href="css/style.css">
 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <a class="brand" href="index.html">Harness<span>Engineering</span></a>
-  <nav><a href="index.html">Home</a>
-<a href="start-here.html">Start here</a>
-<a href="roadmap.html">Roadmap</a>
-<a href="build.html">Build MiniHarness</a>
-<a href="labs.html">Labs</a>
-<a href="experiments.html" aria-current="page">Experiments</a>
-<a href="case-studies.html">Architectures</a>
-<a href="interviews.html">Interview prep</a>
-<a href="flashcards.html">Flashcards</a>
-<a href="glossary.html">Glossary</a>
-<a href="contribute.html">Contribute</a></nav>
-  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="index.html">Home</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html" aria-current="page">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
 </header>
-<main id="main" class="wrap">
-<h1>Same model, different harness</h1>
-<p>The flagship experiment: five harness configurations (A minimal → E combined) run
-identical scripted tasks. <strong>Executed result:</strong> the minimal loop reports
-<em>100%</em> success — it accepts the scripted liar's claim — while every verified
-harness reports 50%, catching exactly the dishonest task. The drop is honesty, not degradation.</p>
-<table class="data">
+<main id="main">
+
+<h1>Experiments</h1>
+<h2>Same model, different harness</h2>
+<p>Five harness configurations run identical scripted tasks. The minimal loop reports
+<em>100%</em> success — it believes the scripted liar — while every verified harness
+reports 50%, catching the dishonest task. The drop is honesty, not degradation.</p>
+<table>
 <tr><th>Config</th><th>Runs</th><th>Pass</th><th>Rate</th></tr>
-<tr><td>A — minimal</td><td>6</td><td>6</td><td>100.0%</td></tr>
-<tr><td>B — context</td><td>6</td><td>3</td><td>50.0%</td></tr>
-<tr><td>C — state</td><td>6</td><td>3</td><td>50.0%</td></tr>
-<tr><td>D — verify</td><td>6</td><td>3</td><td>50.0%</td></tr>
-<tr><td>E — combined</td><td>6</td><td>3</td><td>50.0%</td></tr>
+<tr><td>A — minimal</td><td class="num">6</td><td class="num">6</td><td class="num">100.0%</td></tr>
+<tr><td>B — context</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
+<tr><td>C — state</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
+<tr><td>D — verification</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
+<tr><td>E — combined</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
 </table>
-<p><strong>Labels:</strong> offline, deterministic mock model, synthetic tasks — a method
-demonstration, not a frontier-model benchmark. The hosted-model extension is documented
-as <strong>NOT RUN</strong> with reproduction commands.
-<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/report.md">Read the full report</a>
-(raw per-trial data included).</p>
+<p>Labels, honestly: offline, deterministic mock model, synthetic tasks — a method
+demonstration, not a frontier-model benchmark. The hosted-model extension is
+documented as NOT RUN, with reproduction commands.
+Full report and raw per-trial data: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/report.md">experiments/report.md</a>.</p>
+
+<h2>Architecture case studies</h2>
+<p>Ten open-source agent systems read through a harness lens (metadata observed 2026-12):
+Codex, Claude Code, OpenHands, Gemini CLI, Goose, Aider, SWE-agent, Pydantic AI,
+LangGraph, OpenAI Agents SDK. What everyone ships (typed tools, instruction files,
+git audit) and where they genuinely differ:
+<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/README.md">case studies</a>.</p>
+
 </main>
-<footer class="site-footer">
-  <p>An open-source handbook, roadmap and research laboratory ·
-     <a href="https://github.com/AdilShamim8/Harness-Engineering">GitHub</a> ·
-     MIT license · offline, deterministic by design</p>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
 </footer>
-<script src="js/main.js"></script>
 </body>
 </html>

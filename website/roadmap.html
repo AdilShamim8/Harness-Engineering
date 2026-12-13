@@ -4,159 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap — Harness Engineering</title>
-<meta name="description" content="The curriculum">
 <link rel="stylesheet" href="css/style.css">
 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <a class="brand" href="index.html">Harness<span>Engineering</span></a>
-  <nav><a href="index.html">Home</a>
-<a href="start-here.html">Start here</a>
-<a href="roadmap.html" aria-current="page">Roadmap</a>
-<a href="build.html">Build MiniHarness</a>
-<a href="labs.html">Labs</a>
-<a href="experiments.html">Experiments</a>
-<a href="case-studies.html">Architectures</a>
-<a href="interviews.html">Interview prep</a>
-<a href="flashcards.html">Flashcards</a>
-<a href="glossary.html">Glossary</a>
-<a href="contribute.html">Contribute</a></nav>
-  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="index.html">Home</a> · <a href="roadmap.html" aria-current="page">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
 </header>
-<main id="main" class="wrap">
+<main id="main">
 
-<h1>Curriculum roadmap</h1>
-<p>15 modules across 4 levels, ~96 hours with labs.
-Each module: lesson, runnable example, quiz, interview prep, lab.
-Follow a <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/paths/README.md">role path</a>
-or a 30/60/90-day schedule.</p>
+<h1>Roadmap</h1>
+<p>15 modules in four levels, about 96 hours with labs.
+Each module has a lesson, a runnable example, a quiz and interview prep.
+Or follow a <a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/paths">role path</a> / schedule instead.</p>
 
-<h2>Level 1 — Foundations</h2>
-<div class="module-grid">
-<a class="card module level-1" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-01/lesson.md">
-  <span class="module-number">01</span>
-  <span class="module-title">Harness engineering fundamentals</span>
-  <span class="module-question">What is the difference between a model, an agent and a harness — and why do strong models still fail?</span>
-  <span class="module-meta">Level 1 · ~4 h ·
-    <code>lab-01-minimal-agent-loop</code></span>
-</a>
-<a class="card module level-1" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-02/lesson.md">
-  <span class="module-number">02</span>
-  <span class="module-title">Agent loops and lifecycle</span>
-  <span class="module-question">How does a turn actually work — model call, tool call, observation, termination — and what can go wrong?</span>
-  <span class="module-meta">Level 1 · ~5 h ·
-    <code>lab-02-typed-tool-calling</code></span>
-</a>
-<a class="card module level-1" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-03/lesson.md">
-  <span class="module-number">03</span>
-  <span class="module-title">Specifications and context</span>
-  <span class="module-question">How do AGENTS.md, task specs, context budgets, retrieval and compaction keep an agent on track?</span>
-  <span class="module-meta">Level 1 · ~5 h ·
-    <code>lab-04-context-compaction</code></span>
-</a>
-</div>
-<h2>Level 2 — Core engineering</h2>
-<div class="module-grid">
-<a class="card module level-2" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-04/lesson.md">
-  <span class="module-number">04</span>
-  <span class="module-title">Tools, MCP and skills</span>
-  <span class="module-question">How do typed tool schemas, validation, permissions and MCP make model actions safe and debuggable?</span>
-  <span class="module-meta">Level 2 · ~6 h ·
-    <code>lab-02-typed-tool-calling</code></span>
-</a>
-<a class="card module level-2" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-05/lesson.md">
-  <span class="module-number">05</span>
-  <span class="module-title">State and memory</span>
-  <span class="module-question">How do checkpoints, event sourcing and session handoffs let an agent survive interruption?</span>
-  <span class="module-meta">Level 2 · ~6 h ·
-    <code>lab-05-persistent-state</code></span>
-</a>
-<a class="card module level-2" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-06/lesson.md">
-  <span class="module-number">06</span>
-  <span class="module-title">Execution environments</span>
-  <span class="module-question">Why is a subprocess not a sandbox — and what real isolation looks like?</span>
-  <span class="module-meta">Level 2 · ~5 h ·
-    <code>lab-06-safe-file-editing</code></span>
-</a>
-<a class="card module level-2" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-07/lesson.md">
-  <span class="module-number">07</span>
-  <span class="module-title">Planning and orchestration</span>
-  <span class="module-question">How do planners, executors, retries, idempotency and dependency graphs turn a loop into a workflow?</span>
-  <span class="module-meta">Level 2 · ~6 h ·
-    <code>lab-07-retry-timeout-recovery</code></span>
-</a>
-</div>
-<h2>Level 3 — Production engineering</h2>
-<div class="module-grid">
-<a class="card module level-3" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-08/lesson.md">
-  <span class="module-number">08</span>
-  <span class="module-title">Security and governance</span>
-  <span class="module-question">How do prompt injection, untrusted tool output and over-privileged tools break agents — and how do you defend?</span>
-  <span class="module-meta">Level 3 · ~6 h ·
-    <code>lab-13-prompt-injection-defense</code></span>
-</a>
-<a class="card module level-3" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-09/lesson.md">
-  <span class="module-number">09</span>
-  <span class="module-title">Evaluation and verification</span>
-  <span class="module-question">How do you prove an agent works — deterministic checks, LLM judges, benchmark design, leakage?</span>
-  <span class="module-meta">Level 3 · ~6 h ·
-    <code>lab-09-deterministic-verification</code></span>
-</a>
-<a class="card module level-3" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-10/lesson.md">
-  <span class="module-number">10</span>
-  <span class="module-title">Observability and debugging</span>
-  <span class="module-question">How do traces, metrics, token accounting and replay make agent failures diagnosable?</span>
-  <span class="module-meta">Level 3 · ~5 h ·
-    <code>lab-08-tracing</code></span>
-</a>
-<a class="card module level-3" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-11/lesson.md">
-  <span class="module-number">11</span>
-  <span class="module-title">Distributed and multi-agent systems</span>
-  <span class="module-question">What changes when several agents share state — concurrency, handoffs, deadlocks, ownership?</span>
-  <span class="module-meta">Level 3 · ~6 h ·
-    <code>lab-14-multi-agent-coordination</code></span>
-</a>
-</div>
-<h2>Level 4 — Advanced engineering</h2>
-<div class="module-grid">
-<a class="card module level-4" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-12/lesson.md">
-  <span class="module-number">12</span>
-  <span class="module-title">Performance and economics</span>
-  <span class="module-question">How do you measure and optimize cost per successful task, latency and token budgets?</span>
-  <span class="module-meta">Level 4 · ~5 h ·
-    <code>lab-12-model-routing-cost</code></span>
-</a>
-<a class="card module level-4" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-13/lesson.md">
-  <span class="module-number">13</span>
-  <span class="module-title">Long-running agents</span>
-  <span class="module-question">How do initializer agents, task inventories, progress records and session routines sustain work across days?</span>
-  <span class="module-meta">Level 4 · ~5 h ·
-    <code>lab-10-session-handoff</code></span>
-</a>
-<a class="card module level-4" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-14/lesson.md">
-  <span class="module-number">14</span>
-  <span class="module-title">Research and harness optimization</span>
-  <span class="module-question">What does the research say about ablations, automated harness search and overfitting?</span>
-  <span class="module-meta">Level 4 · ~6 h ·
-    <code>lab-16-regression-eval</code></span>
-</a>
-<a class="card module level-4" href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-15/lesson.md">
-  <span class="module-number">15</span>
-  <span class="module-title">Production capstones and career preparation</span>
-  <span class="module-question">Can you build and defend a complete, tested harness — and explain every decision?</span>
-  <span class="module-meta">Level 4 · ~20 h ·
-    <code>a-coding-agent</code></span>
-</a>
-</div>
+<h2>Level 1 — foundations</h2>
+<table>
+<tr><th>#</th><th>Module</th><th>Core question</th><th>Effort</th><th>Lab</th></tr>
+<tr><td>01</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-01/lesson.md">Harness engineering fundamentals</a></td><td>What is the difference between a model, an agent and a harness — and why do strong models still fail?</td><td class="num">4 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-01-minimal-agent-loop">Lab 01-minimal-agent-loop</a></td></tr>
+<tr><td>02</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-02/lesson.md">Agent loops and lifecycle</a></td><td>How does a turn actually work — model call, tool call, observation, termination — and what can go wrong?</td><td class="num">5 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-02-typed-tool-calling">Lab 02-typed-tool-calling</a></td></tr>
+<tr><td>03</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-03/lesson.md">Specifications and context</a></td><td>How do AGENTS.md, task specs, context budgets, retrieval and compaction keep an agent on track?</td><td class="num">5 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-04-context-compaction">Lab 04-context-compaction</a></td></tr>
+</table>
+
+<h2>Level 2 — core engineering</h2>
+<table>
+<tr><th>#</th><th>Module</th><th>Core question</th><th>Effort</th><th>Lab</th></tr>
+<tr><td>04</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-04/lesson.md">Tools, MCP and skills</a></td><td>How do typed tool schemas, validation, permissions and MCP make model actions safe and debuggable?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-02-typed-tool-calling">Lab 02-typed-tool-calling</a></td></tr>
+<tr><td>05</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-05/lesson.md">State and memory</a></td><td>How do checkpoints, event sourcing and session handoffs let an agent survive interruption?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-05-persistent-state">Lab 05-persistent-state</a></td></tr>
+<tr><td>06</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-06/lesson.md">Execution environments</a></td><td>Why is a subprocess not a sandbox — and what real isolation looks like?</td><td class="num">5 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-06-safe-file-editing">Lab 06-safe-file-editing</a></td></tr>
+<tr><td>07</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-07/lesson.md">Planning and orchestration</a></td><td>How do planners, executors, retries, idempotency and dependency graphs turn a loop into a workflow?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-07-retry-timeout-recovery">Lab 07-retry-timeout-recovery</a></td></tr>
+</table>
+
+<h2>Level 3 — production engineering</h2>
+<table>
+<tr><th>#</th><th>Module</th><th>Core question</th><th>Effort</th><th>Lab</th></tr>
+<tr><td>08</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-08/lesson.md">Security and governance</a></td><td>How do prompt injection, untrusted tool output and over-privileged tools break agents — and how do you defend?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-13-prompt-injection-defense">Lab 13-prompt-injection-defense</a></td></tr>
+<tr><td>09</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-09/lesson.md">Evaluation and verification</a></td><td>How do you prove an agent works — deterministic checks, LLM judges, benchmark design, leakage?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-09-deterministic-verification">Lab 09-deterministic-verification</a></td></tr>
+<tr><td>10</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-10/lesson.md">Observability and debugging</a></td><td>How do traces, metrics, token accounting and replay make agent failures diagnosable?</td><td class="num">5 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-08-tracing">Lab 08-tracing</a></td></tr>
+<tr><td>11</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-11/lesson.md">Distributed and multi-agent systems</a></td><td>What changes when several agents share state — concurrency, handoffs, deadlocks, ownership?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-14-multi-agent-coordination">Lab 14-multi-agent-coordination</a></td></tr>
+</table>
+
+<h2>Level 4 — advanced engineering</h2>
+<table>
+<tr><th>#</th><th>Module</th><th>Core question</th><th>Effort</th><th>Lab</th></tr>
+<tr><td>12</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-12/lesson.md">Performance and economics</a></td><td>How do you measure and optimize cost per successful task, latency and token budgets?</td><td class="num">5 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-12-model-routing-cost">Lab 12-model-routing-cost</a></td></tr>
+<tr><td>13</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-13/lesson.md">Long-running agents</a></td><td>How do initializer agents, task inventories, progress records and session routines sustain work across days?</td><td class="num">5 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-10-session-handoff">Lab 10-session-handoff</a></td></tr>
+<tr><td>14</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-14/lesson.md">Research and harness optimization</a></td><td>What does the research say about ablations, automated harness search and overfitting?</td><td class="num">6 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-16-regression-eval">Lab 16-regression-eval</a></td></tr>
+<tr><td>15</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-15/lesson.md">Production capstones and career preparation</a></td><td>Can you build and defend a complete, tested harness — and explain every decision?</td><td class="num">20 h</td><td><a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/capstones/a-coding-agent">a-coding-agent</a></td></tr>
+</table>
 
 </main>
-<footer class="site-footer">
-  <p>An open-source handbook, roadmap and research laboratory ·
-     <a href="https://github.com/AdilShamim8/Harness-Engineering">GitHub</a> ·
-     MIT license · offline, deterministic by design</p>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
 </footer>
-<script src="js/main.js"></script>
 </body>
 </html>
