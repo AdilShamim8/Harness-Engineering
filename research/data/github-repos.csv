@@ -1,0 +1,37 @@
+source_id,title,source_type,license,retrieved_at,verification_status,summary
+f96a62f05ebb,walkinglabs/learn-harness-engineering,github_repo,MIT,2026-12-13T06:47:56Z,verified,Harness engineering beginner tutorial; from 0 to 1
+997dd6abc61a,lopopolo/harness-engineering,github_repo,CC-BY-4.0,2026-12-13T06:47:56Z,verified,🐎 Ryan Lopopolo’s anthology; field guide; and agent context bundle for harness engineering
+88979ffc3837,Gloriaameng/Awesome-Agent-Harness,github_repo,CC-BY-4.0,2026-12-13T06:47:56Z,verified,The first survey dedicated to LLM agent harnesses — 168 references; 34 evidence-coded systems; and 30 evaluation entries.
+8b83de8bff89,harness-engineer/awesome-harness-engineering,github_repo,None,2026-12-13T06:47:56Z,verified,The comprehensive list about harness engineering
+41af3c624b61,yenanjing/awesome-harness-engineering,github_repo,None,2026-12-13T06:47:56Z,verified,A curated list of awesome harness engineering frameworks; libraries; tools and resources. 🛠️ 80+ repos covering agent harnesses; evaluation frameworks; CI/CD platforms & more
+fad1b6619331,to-real/awesome-agent-harness,github_repo,CC0-1.0,2026-12-13T06:47:56Z,verified,Agent = Model + Harness — the bilingual (EN/中文) curated list on harness engineering for AI PMs and agent product engineers: context; tools/MCP; skills; memory; evals; teardowns. Annotated; links CI-verified.
+a53af4b5fcbb,openai/codex,github_repo,Apache-2.0,2026-12-13T06:47:56Z,verified,Lightweight coding agent that runs in your terminal
+26b52d229f33,anthropics/claude-quickstarts,github_repo,MIT,2026-12-13T06:47:56Z,verified,A collection of projects designed to help developers quickly get started with building deployable applications using the Claude API
+878db8f9445a,harbor-framework/harbor,github_repo,Apache-2.0,2026-12-13T06:47:56Z,verified,Framework for evaluating and improving agents
+79514e5192c7,SWE-bench/SWE-bench,github_repo,MIT,2026-12-13T06:47:56Z,verified,SWE-bench: Can Language Models Resolve Real-world Github Issues?
+f3fc8d615e51,sierra-research/tau2-bench,github_repo,MIT,2026-12-13T06:47:56Z,verified,τ-Bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains
+a44248e361e3,OpenHands/OpenHands,github_repo,MIT,2026-12-13T06:47:56Z,verified,🙌 OpenHands: AI-Driven Development
+e4fbfae87319,aaif-goose/goose,github_repo,Apache-2.0,2026-12-13T06:47:56Z,verified,an open source; extensible AI agent that goes beyond code suggestions - install; execute; edit; and test with any LLM
+c09c7479ad1e,SWE-agent/SWE-agent,github_repo,MIT,2026-12-13T06:47:56Z,verified,SWE-agent takes a GitHub issue and tries to automatically fix it; using your LM of choice. It can also be employed for offensive cybersecurity or competitive coding challenges. [NeurIPS 2024]
+9ad5ce51a997,google-gemini/gemini-cli,github_repo,Apache-2.0,2026-12-13T06:47:56Z,verified,An open-source AI agent that brings the power of Gemini directly into your terminal.
+7182f3ec7c37,Aider-AI/aider,github_repo,Apache-2.0,2026-12-13T06:47:56Z,verified,aider is AI pair programming in your terminal
+7201a06db3ae,pydantic/pydantic-ai,github_repo,MIT,2026-12-13T06:47:56Z,verified,How Python does AI. Agents; realtime voice; image generation; embeddings. Every model; every interface; typed end to end.
+f46ea0410157,langchain-ai/langgraph,github_repo,MIT,2026-12-13T06:47:56Z,verified,Build resilient agents.
+a1e2c5f2d56a,openai/openai-agents-python,github_repo,MIT,2026-12-13T06:47:56Z,verified,A lightweight; powerful framework for multi-agent workflows
+e950f4980bd5,donnemartin/system-design-primer,github_repo,NOASSERTION,2026-12-13T06:47:56Z,verified,Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.
+5c33f079556c,codecrafters-io/build-your-own-x,github_repo,None,2026-12-13T06:47:56Z,verified,Master programming by recreating your favorite technologies from scratch.
+8c9f08f5cdec,sindresorhus/awesome,github_repo,CC0-1.0,2026-12-13T06:47:56Z,verified,😎 Awesome lists about all kinds of interesting topics [NOTE: Pull requests are temporarily disabled until I have a chance to catch up with the existing ones]
+cc9f7fd4b456,nilbuild/developer-roadmap,github_repo,NOASSERTION,2026-12-13T06:47:56Z,verified,Interactive roadmaps; guides and other educational content to help developers grow in their careers.
+59989e67869f,jwasham/coding-interview-university,github_repo,CC-BY-SA-4.0,2026-12-13T06:47:56Z,verified,A complete computer science study plan to become a software engineer.
+97c1a52e1c1b,microsoft/generative-ai-for-beginners,github_repo,MIT,2026-12-13T06:47:56Z,verified,21 Lessons; Get Started Building with Generative AI
+fa02ad3a6bcc,microsoft/ai-agents-for-beginners,github_repo,MIT,2026-12-13T06:47:56Z,verified,18 Lessons to Get Started Building AI Agents
+161709a34472,mlabonne/llm-course,github_repo,Apache-2.0,2026-12-13T06:47:56Z,verified,Course to get into Large Language Models (LLMs) with roadmaps and Colab notebooks.
+83e0a287e11f,karpathy/LLM101n,github_repo,None,2026-12-13T06:47:56Z,verified,LLM101n: Let's build a Storyteller
+2af26b77405a,AdilShamim8/System-Design-For-AI,github_repo,MIT,2026-12-13T06:47:56Z,verified,System design for AI; taught like a story — free; from zero to production.
+8c9176fc32b1,AdilShamim8/AI-Engineering,github_repo,MIT,2026-12-13T06:47:56Z,verified,Research into AI engineering interview assignments; take-home challenges; and hiring practices from Q4 2025 / Q1 2026 / Q2 2026 / Q3 2026 / Q4 2026
+9996fadf2037,AdilShamim8/Agentic-AI-Roadmap-with-Notes-and-Projects,github_repo,MIT,2026-12-13T06:47:56Z,verified,A comprehensive guide and resource collection for building sophisticated agentic AI systems with LangGraph.
+7b7779536a64,AdilShamim8/Context-Engineering,github_repo,None,2026-12-13T06:47:56Z,verified,A structured; end-to-end learning environment for Context Engineering — the discipline of deciding what information a model sees at inference time; obtaining it; assembling it safely; observing the result; and improving the system with evidence.
+2dcf50444bf2,AdilShamim8/Prompt-Engineering,github_repo,NOASSERTION,2026-12-13T06:47:56Z,verified,A repository dedicated to mastering prompt engineering with curated guides; examples; and best practices for optimizing AI interactions.
+4b2a994e2786,AdilShamim8/Agentic-AI-Eval-Harness,github_repo,MIT,2026-12-13T06:47:56Z,verified,Production-Agentic-AI-Eval-Harness
+4b0e1e4ad36a,AdilShamim8/FDE-Field-Guide,github_repo,MIT,2026-12-13T06:47:56Z,verified,A practical field guide to becoming and working as a Forward Deployed Engineer (FDE) - the engineer who gets embedded with customers to turn ambiguous business problems into working; production-ready systems.
+0caa1722df0e,AdilShamim8/GenAI-Roadmap-with-Notes-and-Projects,github_repo,MIT,2026-12-13T06:47:56Z,verified,A comprehensive learning path and practical guide for Generative AI development with hands-on LangChain implementations and detailed notes.
