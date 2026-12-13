@@ -1,0 +1,205 @@
+{
+  "deck": "Level 4 — Advanced engineering (modules 12-15)",
+  "cards": [
+    {
+      "f": "The metric that decides economics",
+      "b": "Cost per SUCCESSFUL task, per segment, with retries/verification/human minutes billed in."
+    },
+    {
+      "f": "Six optimization levers in ROI order",
+      "b": "Context shaping, routing, caching, parallelism, budget control, step-level model choice."
+    },
+    {
+      "f": "Prompt caching changes...",
+      "b": "The context-shaping calculus: repeated identical contexts get discounted; one-offs stay full price."
+    },
+    {
+      "f": "Retry spiral pricing",
+      "b": "N attempts x cost on an always-failing task + the human who finally looks; caps + escalation after failure 1."
+    },
+    {
+      "f": "Time-to-completion competes with cost because...",
+      "b": "The levers conflict (stronger model = faster, pricier); optimize cost per success AT a latency SLO."
+    },
+    {
+      "f": "The initializer session's four deliverables",
+      "b": "init.sh, guarded feature inventory, progress record, first commit."
+    },
+    {
+      "f": "Inventory format ranking (against the agent)",
+      "b": "Guarded JSON > database > free markdown (models rewrite prose; guards make weakening impossible)."
+    },
+    {
+      "f": "Session routine, five steps in order",
+      "b": "Ground truth first, pick ONE item, smoke test, implement+verify, guarded update + clean commit."
+    },
+    {
+      "f": "Why verify from a clean checkout",
+      "b": "The working tree can pass while main is broken; done is a property of the artifacts."
+    },
+    {
+      "f": "Three artifacts disagree (progress/git/inventory) - trust order",
+      "b": "Git > inventory > progress note; reconcile from the log; make updates transactional."
+    },
+    {
+      "f": "What OpenAI's build adds to the Anthropic pattern",
+      "b": "Long single sessions + per-worktree bootable apps + agent-queried observability + GC agents."
+    },
+    {
+      "f": "One item per session exists because...",
+      "b": "The context ceiling: nibbling many items does none of them verifiably."
+    },
+    {
+      "f": "Five rules of the ablation method",
+      "b": "One variable pinned, repeated trials, dev/held-out, both metric families, raw results committed."
+    },
+    {
+      "f": "The five SMDH variants",
+      "b": "A minimal, B context, C state, D verification+policy, E combined."
+    },
+    {
+      "f": "What our experiment does NOT claim",
+      "b": "Frontier-model performance - mock model, synthetic tasks: a method demonstration, not a leaderboard."
+    },
+    {
+      "f": "Where does the knee of the curve sit, and what determines it?",
+      "b": "Typically verification (D) for our mix; in general it's a function of the failure modes your tasks contain."
+    },
+    {
+      "f": "Threats to validity: the four biggest",
+      "b": "Task-mix dependence, model dependence, judge dependence, small n + environment drift."
+    },
+    {
+      "f": "Automated harness search: demand before trusting",
+      "b": "What metric, what tuning set, held-out it never saw, does the search space touch permissions, transfer across models."
+    },
+    {
+      "f": "Overlapping confidence intervals -> report",
+      "b": "'No significant difference' with intervals shown; more trials or decide on other criteria."
+    },
+    {
+      "f": "E-config scoring below D means...",
+      "b": "Interaction effects, task-mix mismatch, or budget starvation - check taxonomy and per-task flips."
+    },
+    {
+      "f": "The three capstones and their shapes",
+      "b": "A: reliable coding agent (SWE-agent shape). B: enterprise workflow (tau2-bench shape, simulated CRM). C: long-running research (Anthropic pattern)."
+    },
+    {
+      "f": "Capstone mandatory sections",
+      "b": "Architecture, threat model, evaluation methodology, failure scenarios, production-hardening-still-needed."
+    },
+    {
+      "f": "Five-part decision defense",
+      "b": "Requirement -> options -> decision+why -> cost -> re-decision trigger."
+    },
+    {
+      "f": "What most impresses in a capstone defense",
+      "b": "Threat model + evaluation depth - the judgment being hired; features and trivia are fakeable."
+    },
+    {
+      "f": "Behavioral answer shape for 'shipped something wrong'",
+      "b": "Trace -> layer-correct fix -> regression test -> process change."
+    },
+    {
+      "f": "Mock interview trap: 'biggest weakness'",
+      "b": "A real weakness with a remediation path; humblebrags are auto-fail signals."
+    },
+    {
+      "f": "Ashby's Law (cited in harness context)",
+      "b": "A regulator needs at least as much variety as the system it governs - hence diverse sensors."
+    },
+    {
+      "f": "Behaviour harness (Bockeler's open problem)",
+      "b": "Semantic quality control beyond structural checks - the unsolved 'elephant in the room'."
+    },
+    {
+      "f": "Harnessability",
+      "b": "How amenable a codebase is to harnessing: typing, module boundaries, testability."
+    },
+    {
+      "f": "Ambient affordances",
+      "b": "Environment properties making systems legible, navigable, tractable to agents."
+    },
+    {
+      "f": "Linter errors as guides ('positive prompt injection')",
+      "b": "Custom lint messages that inject remediation steps into agent context - sensors that teach."
+    },
+    {
+      "f": "Agent-to-agent review loops (OpenAI)",
+      "b": "An agent self-reviews, requests agent reviews, iterates - multi-agent as verification, not swarm."
+    },
+    {
+      "f": "The 200-feature JSON list lesson",
+      "b": "Machine-checkable inventory, all passing:false, updated only by verification - turned a failing one-shot into a shipping system."
+    },
+    {
+      "f": "Human-style testing (Anthropic)",
+      "b": "Use the app like a user (browser automation) - catches what unit tests miss."
+    },
+    {
+      "f": "Tech-debt garbage collection (OpenAI)",
+      "b": "Recurring background agents paying down debt in small increments - like GC, not Friday rituals."
+    },
+    {
+      "f": "Small LLMs are weak tool learners (2401.07324) implies",
+      "b": "Typed, narrow interfaces compensate; re-ablate harnesses when the model changes."
+    },
+    {
+      "f": "Production benchmarking is its own discipline (2609.21267)",
+      "b": "Track cost+quality together as agents evolve; separation of dev and held-out is process, not tooling."
+    },
+    {
+      "f": "A finding vs an overclaim (report writing)",
+      "b": "Finding: measured, labeled, limitations stated. Overclaim: frontier inference from mock data."
+    },
+    {
+      "f": "NOT RUN label discipline",
+      "b": "Anything unexecuted is labeled NOT RUN with reason + exact reproduction command (ADR-010)."
+    },
+    {
+      "f": "Where does the course's own repo apply its methods?",
+      "b": "AGENTS.md map, guarded inventory (PROGRESS), event log (git history), CI verification, ADRs."
+    },
+    {
+      "f": "Session startup sanity check purpose",
+      "b": "Catches inherited breakage before new work - a failing base poisons everything built on it."
+    },
+    {
+      "f": "Portfolio credibility comes from",
+      "b": "Runnable-from-clean-checkout, green CI, executed experiments, a written postmortem - evidence, not claims."
+    },
+    {
+      "f": "What would flip 'use a container' to 'use a microVM'?",
+      "b": "Hostile multi-tenant workloads - kernel attack surface becomes the deciding constraint."
+    },
+    {
+      "f": "Judge panel (3 judges) trades",
+      "b": "Variance reduction for 3x cost; panel composition is now a pinned experiment variable."
+    },
+    {
+      "f": "Held-out discipline in one line",
+      "b": "Touched once, at the end; every peek moves contamination."
+    },
+    {
+      "f": "Failure taxonomy is the evaluation's most useful output because...",
+      "b": "Pass rates without failure categories are unactionable."
+    },
+    {
+      "f": "Two research questions the course equips you to attack",
+      "b": "Component sensitivity by task shape; judge configuration as a harness component (also: single vs multi, long-running under degradation, optimization transfer)."
+    },
+    {
+      "f": "The research-path method commitments",
+      "b": "Deterministic baselines, raw data committed, threats written before results, NOT RUN labels."
+    },
+    {
+      "f": "Why defend costs and flip conditions out loud?",
+      "b": "Almost nobody volunteers them; they demonstrate judgment and engineering maturity - the senior separator."
+    },
+    {
+      "f": "What does 'humans steer, agents execute' imply for the engineer's job?",
+      "b": "Design environments, specify intent, and build feedback loops and guardrails - engineering moves to the scaffolding (OpenAI essay)."
+    }
+  ]
+}
