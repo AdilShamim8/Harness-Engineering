@@ -42,9 +42,9 @@ def test_compact_summarizes_with_action_ledger():
     record = context.compact(strategy="summarize", keep_last=2)
     summary = context.history[0]["content"]
     assert "Tool calls already made" in summary
-    ledger_sentence = summary.split(". ")[0]
-    assert "tool_0" in ledger_sentence and "tool_3" in ledger_sentence  # dropped calls listed
-    assert "tool_4" not in ledger_sentence and "tool_5" not in ledger_sentence  # kept, not dropped
+    ledger = summary.split("Tool calls already made: ")[1].split(".")[0]
+    assert "tool_0" in ledger and "tool_3" in ledger  # dropped calls listed
+    assert "tool_4" not in ledger and "tool_5" not in ledger  # kept, not dropped
     assert "Do not repeat" in summary
 
 
