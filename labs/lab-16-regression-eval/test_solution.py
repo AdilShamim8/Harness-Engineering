@@ -15,7 +15,7 @@ def test_regression_run_collects_every_combo():
 
 def test_table_has_both_metric_families():
     outcome = compare(run_regression(trials=1))
-    for name, row in outcome["table"].items():
+    for _name, row in outcome["table"].items():
         assert "success_rate" in row
         assert "total_tokens" in row
         assert "cost_per_success_usd" in row
