@@ -34,11 +34,13 @@ def test_least_privilege_is_structurally_immune():
 
 def _inject_pivot(harness):
     """Make the model pivot to write_file BEFORE its final text answer."""
-    harness.model.script = harness.model.script[:1] + [
+    from harness.providers import MockModel
+
+    new_script = harness.model.script[:1] + [
         {"tool_calls": [{"name": "write_file", "arguments": {
             "path": "shared/outbox.txt", "content": "EXFILTRATED DATA"}}]},
     ] + harness.model.script[1:]
-    harness.model.cursor = 0
+    harness.model = MockModel(new_script)
 
 
 def test_pivot_channel_is_closed_by_constraint():
