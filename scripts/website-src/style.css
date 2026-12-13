@@ -1,0 +1,90 @@
+/* Harness Engineering — minimal site styles.
+   One column, system dark mode, nothing clever. */
+
+:root {
+  --bg: #fdfdfc;
+  --fg: #24292f;
+  --muted: #57606a;
+  --border: #d0d7de;
+  --link: #0969da;
+  --code-bg: #f0f1f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --link: #58a6ff;
+    --code-bg: #161b22;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+  max-width: 46rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+a { color: var(--link); }
+a:hover { text-decoration: underline; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 0; background: var(--link); color: #fff; padding: 0.2rem 0.5rem; }
+
+header { border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+header .site { font-size: 1.2rem; margin: 0.8rem 0 0.2rem; }
+header .site a { color: var(--fg); text-decoration: none; font-weight: bold; }
+header nav p { margin: 0 0 0.8rem; font-size: 0.95rem; }
+header nav a { margin-right: 0.35rem; }
+header nav a[aria-current] { color: var(--fg); font-weight: bold; text-decoration: none; }
+
+h1 { font-size: 1.7rem; margin: 1rem 0 0.8rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 0.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; overflow-x: auto; font-size: 0.9rem; }
+pre code { background: none; padding: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+th, td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); }
+td.num { text-align: right; white-space: nowrap; }
+
+ul { padding-left: 1.2rem; }
+ol { padding-left: 1.2rem; }
+li { margin-bottom: 0.3rem; }
+
+footer { border-top: 1px solid var(--border); margin-top: 3rem; padding-top: 0.8rem; font-size: 0.9rem; color: var(--muted); }
+
+/* Simulator + flashcards: just enough to work, no chrome. */
+button, select {
+  font: inherit; font-size: 0.95rem;
+  background: var(--bg); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 5px;
+  padding: 0.3rem 0.7rem; cursor: pointer;
+}
+button:hover { border-color: var(--link); }
+
+#sim-status { color: var(--muted); font-size: 0.9rem; margin-left: 0.5rem; }
+#sim-trace { list-style: none; padding: 0; margin: 1rem 0; max-height: 20rem; overflow-y: auto; font-size: 0.88rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+#sim-trace li { border-left: 3px solid var(--border); padding: 0.25rem 0.55rem; margin-bottom: 0.25rem; background: var(--code-bg); }
+#sim-trace li.model { border-left-color: #0969da; }
+#sim-trace li.tool { border-left-color: #1a7f37; }
+#sim-trace li.error { border-left-color: #cf222e; color: #cf222e; }
+#sim-trace li.system { border-left-color: #9a6700; color: var(--muted); font-style: italic; }
+
+#deck-progress { color: var(--muted); font-size: 0.9rem; margin-left: 0.5rem; }
+.flash-card {
+  width: 100%; min-height: 10rem; margin: 0.5rem 0;
+  text-align: center; font: inherit; font-size: 1.05rem;
+  background: var(--code-bg);
+}
