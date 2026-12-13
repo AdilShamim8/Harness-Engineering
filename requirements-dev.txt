@@ -1,0 +1,6 @@
+# Development dependencies for Harness Engineering / MiniHarness.
+# Pinned to major-version ranges; CI installs exactly this set.
+# The runtime itself has zero dependencies (standard library only).
+
+pytest>=7.4,<9
+ruff>=0.4
