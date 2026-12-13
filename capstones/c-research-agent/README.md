@@ -3,7 +3,7 @@
 **Shape:** [Anthropic long-running pattern](../../case-studies/claude-code.md). Works on permitted research tasks across sessions: collects sources, persists progress, resumes after interruption, produces a verified report.
 
 ## Architecture
-Initializer session (task inventory + progress record + first commit-equivalent snapshot) → work sessions (startup routine: ground truth → one item → verify → guarded status update → clean state) → handoff package → verification from artifacts. See [agent.py](agent.py).
+Initializer session (task inventory + progress record + first commit-equivalent snapshot) → work sessions (startup routine: ground truth → one item → verify → guarded status update → clean state) → handoff package → verification from artifacts. See [research_agent.py](research_agent.py).
 
 ## Threat model
 Untrusted: collected source content (injection channel — bracketed, never executed). Guarded: inventory (pass-only updates; passed is final). Persistent state is validated at session start (no trusting stale claims).

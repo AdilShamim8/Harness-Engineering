@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from agent import handoff, initializer, run_session  # noqa: E402
+from research_agent import handoff, initializer, run_session  # noqa: E402
 
 from harness.inventory import InventoryError  # noqa: E402
 import pytest  # noqa: E402
