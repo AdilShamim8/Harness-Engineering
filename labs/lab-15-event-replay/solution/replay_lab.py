@@ -40,10 +40,14 @@ def assert_identical(one: EventLog, two: EventLog) -> None:
 
 def failure_signature(log: EventLog, repeat_threshold: int = 3) -> dict:
     """Compact pathology signature: kind counts + repeated tool-call arguments."""
-    calls = Counter(
-        f"{event.data.get('name')}({sorted(event.data.get('arguments', {}).items())})"
-        for event in log.events("tool_call")
-    )
+
+    def call_key(event) -> str:
+        arguments = ", ".join(
+            f"{key}={value!r}" for key, value in sorted(event.data.get("arguments", {}).items())
+        )
+        return f"{event.data.get('name')}({arguments})"
+
+    calls = Counter(call_key(event) for event in log.events("tool_call"))
     return {
         "kinds": dict(Counter(event.kind for event in log.events())),
         "repeated_calls": {sig: n for sig, n in calls.items() if n >= repeat_threshold},
