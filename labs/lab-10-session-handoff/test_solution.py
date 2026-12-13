@@ -5,10 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import pytest  # noqa: E402
 from handoff_lab import handoff_package, initializer, resume_session, run_session  # noqa: E402
 
-from harness.inventory import InventoryError, InventoryItem, TaskInventory  # noqa: E402
-import pytest  # noqa: E402
+from harness.inventory import InventoryError, InventoryItem  # noqa: E402
 
 FEATURES = [("f1", "chat history persists"), ("f2", "sidebar sorts by date"),
             ("f3", "export works")]
