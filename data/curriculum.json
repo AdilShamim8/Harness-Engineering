@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "modules": [
+    {"id": "module-01", "number": 1, "level": 1, "title": "Harness engineering fundamentals", "directory": "chapters/module-01", "core_question": "What is the difference between a model, an agent and a harness — and why do strong models still fail?", "effort_hours": 4, "lab": "labs/lab-01-minimal-agent-loop", "topics": ["fundamentals", "five-subsystems"]},
+    {"id": "module-02", "number": 2, "level": 1, "title": "Agent loops and lifecycle", "directory": "chapters/module-02", "core_question": "How does a turn actually work — model call, tool call, observation, termination — and what can go wrong?", "effort_hours": 5, "lab": "labs/lab-02-typed-tool-calling", "topics": ["loop", "budgets", "termination"]},
+    {"id": "module-03", "number": 3, "level": 1, "title": "Specifications and context", "directory": "chapters/module-03", "core_question": "How do AGENTS.md, task specs, context budgets, retrieval and compaction keep an agent on track?", "effort_hours": 5, "lab": "labs/lab-04-context-compaction", "topics": ["specs", "context", "hierarchy"]},
+    {"id": "module-04", "number": 4, "level": 2, "title": "Tools, MCP and skills", "directory": "chapters/module-04", "core_question": "How do typed tool schemas, validation, permissions and MCP make model actions safe and debuggable?", "effort_hours": 6, "lab": "labs/lab-02-typed-tool-calling", "topics": ["tools", "mcp", "schemas"]},
+    {"id": "module-05", "number": 5, "level": 2, "title": "State and memory", "directory": "chapters/module-05", "core_question": "How do checkpoints, event sourcing and session handoffs let an agent survive interruption?", "effort_hours": 6, "lab": "labs/lab-05-persistent-state", "topics": ["state", "checkpoints", "memory"]},
+    {"id": "module-06", "number": 6, "level": 2, "title": "Execution environments", "directory": "chapters/module-06", "core_question": "Why is a subprocess not a sandbox — and what real isolation looks like?", "effort_hours": 5, "lab": "labs/lab-06-safe-file-editing", "topics": ["sandboxing", "isolation", "worktrees"]},
+    {"id": "module-07", "number": 7, "level": 2, "title": "Planning and orchestration", "directory": "chapters/module-07", "core_question": "How do planners, executors, retries, idempotency and dependency graphs turn a loop into a workflow?", "effort_hours": 6, "lab": "labs/lab-07-retry-timeout-recovery", "topics": ["planning", "retries", "orchestration"]},
+    {"id": "module-08", "number": 8, "level": 3, "title": "Security and governance", "directory": "chapters/module-08", "core_question": "How do prompt injection, untrusted tool output and over-privileged tools break agents — and how do you defend?", "effort_hours": 6, "lab": "labs/lab-13-prompt-injection-defense", "topics": ["security", "injection", "least-privilege"]},
+    {"id": "module-09", "number": 9, "level": 3, "title": "Evaluation and verification", "directory": "chapters/module-09", "core_question": "How do you prove an agent works — deterministic checks, LLM judges, benchmark design, leakage?", "effort_hours": 6, "lab": "labs/lab-09-deterministic-verification", "topics": ["verification", "judges", "benchmarks"]},
+    {"id": "module-10", "number": 10, "level": 3, "title": "Observability and debugging", "directory": "chapters/module-10", "core_question": "How do traces, metrics, token accounting and replay make agent failures diagnosable?", "effort_hours": 5, "lab": "labs/lab-08-tracing", "topics": ["traces", "replay", "taxonomy"]},
+    {"id": "module-11", "number": 11, "level": 3, "title": "Distributed and multi-agent systems", "directory": "chapters/module-11", "core_question": "What changes when several agents share state — concurrency, handoffs, deadlocks, ownership?", "effort_hours": 6, "lab": "labs/lab-14-multi-agent-coordination", "topics": ["multi-agent", "ownership", "handoffs"]},
+    {"id": "module-12", "number": 12, "level": 4, "title": "Performance and economics", "directory": "chapters/module-12", "core_question": "How do you measure and optimize cost per successful task, latency and token budgets?", "effort_hours": 5, "lab": "labs/lab-12-model-routing-cost", "topics": ["economics", "routing", "caching"]},
+    {"id": "module-13", "number": 13, "level": 4, "title": "Long-running agents", "directory": "chapters/module-13", "core_question": "How do initializer agents, task inventories, progress records and session routines sustain work across days?", "effort_hours": 5, "lab": "labs/lab-10-session-handoff", "topics": ["long-running", "inventory", "initializer"]},
+    {"id": "module-14", "number": 14, "level": 4, "title": "Research and harness optimization", "directory": "chapters/module-14", "core_question": "What does the research say about ablations, automated harness search and overfitting?", "effort_hours": 6, "lab": "labs/lab-16-regression-eval", "topics": ["ablation", "experiments", "overfitting"]},
+    {"id": "module-15", "number": 15, "level": 4, "title": "Production capstones and career preparation", "directory": "chapters/module-15", "core_question": "Can you build and defend a complete, tested harness — and explain every decision?", "effort_hours": 20, "lab": "capstones/a-coding-agent", "topics": ["capstones", "defense", "portfolio"]}
+  ],
+  "paths": [
+    {"id": "beginner", "title": "Beginner path", "file": "paths/beginner.md", "modules": ["module-01", "module-02", "module-03", "module-04", "module-05"]},
+    {"id": "backend", "title": "Backend engineer path", "file": "paths/backend-engineer.md", "modules": ["module-01", "module-02", "module-04", "module-05", "module-06", "module-07", "module-08", "module-10"]},
+    {"id": "aiml", "title": "AI/ML engineer path", "file": "paths/aiml-engineer.md", "modules": ["module-01", "module-02", "module-03", "module-04", "module-08", "module-09", "module-12", "module-14"]},
+    {"id": "fde", "title": "Forward-deployed engineer path", "file": "paths/forward-deployed-engineer.md", "modules": ["module-01", "module-03", "module-04", "module-07", "module-08", "module-09", "module-10", "module-12"]},
+    {"id": "research", "title": "Research-oriented path", "file": "paths/research-oriented.md", "modules": ["module-01", "module-02", "module-09", "module-11", "module-13", "module-14"]}
+  ],
+  "schedules": [
+    {"id": "30-day", "file": "paths/30-day-schedule.md", "hours_total": 45},
+    {"id": "60-day", "file": "paths/60-day-schedule.md", "hours_total": 70},
+    {"id": "90-day", "file": "paths/90-day-schedule.md", "hours_total": 96}
+  ],
+  "levels": [
+    {"level": 1, "name": "Foundations", "modules": ["module-01", "module-02", "module-03"]},
+    {"level": 2, "name": "Core engineering", "modules": ["module-04", "module-05", "module-06", "module-07"]},
+    {"level": 3, "name": "Production engineering", "modules": ["module-08", "module-09", "module-10", "module-11"]},
+    {"level": 4, "name": "Advanced engineering", "modules": ["module-12", "module-13", "module-14", "module-15"]}
+  ]
+}
