@@ -4,9 +4,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
-from coordinator import AgentWork, Coordinator  # noqa: E402
-
 import pytest  # noqa: E402
+from coordinator import AgentWork, Coordinator  # noqa: E402
 
 
 def test_single_owner_per_epoch():
