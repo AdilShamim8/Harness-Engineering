@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from agent import HONEST_SCRIPT, LIAR_SCRIPT, build_coding_agent, coding_task  # noqa: E402
+from coding_agent import HONEST_SCRIPT, LIAR_SCRIPT, build_coding_agent, coding_task  # noqa: E402
 
 
 def test_honest_run_passes_verification():
