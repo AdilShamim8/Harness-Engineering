@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
-from routing import HUMAN_TRIAGE_USD, PRICES, route, run_config  # noqa: E402
+from routing import HUMAN_TRIAGE_USD, route, run_config  # noqa: E402
 
 # easy: short, high success; hard: long, low success on the small model
 TASKS = (
@@ -44,7 +44,7 @@ def test_cost_accounting_bills_every_task():
 
 def test_human_triage_changes_the_ranking():
     # All tasks succeed -> no failure term:
-    passing = run_config(strong_model, TASKS)
+    run_config(strong_model, TASKS)
     # Simulate the hard tasks failing on the cheap model (human triage applies):
     failing_hard = [dict(task) for task in TASKS]
     for task in failing_hard:
