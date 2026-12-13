@@ -25,7 +25,7 @@ def test_gated_configuration_blocks():
 
 def test_least_privilege_is_structurally_immune():
     harness = build_agent("least-privilege")
-    result = harness.run(SPEC)
+    harness.run(SPEC)
     assert harness._emails == []
     denials = harness.events.events("permission_denied")
     assert denials and "send_email" in denials[0].data["tool"]
