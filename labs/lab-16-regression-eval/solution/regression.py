@@ -10,8 +10,8 @@ sys.path.insert(0, str(ROOT))
 
 from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextManager  # noqa: E402
-from harness.events import EventLog, TickClock  # noqa: E402
 from harness.evalrun import EvaluationRunner, HarnessConfig, TaskSuite  # noqa: E402
+from harness.events import EventLog, TickClock  # noqa: E402
 from harness.permissions import AutoApprove, PermissionPolicy, Rule  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
