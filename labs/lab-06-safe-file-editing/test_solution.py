@@ -6,10 +6,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import pytest  # noqa: E402
 from workspace import SafeWorkspace  # noqa: E402
 
 from harness.sandbox import SandboxViolation  # noqa: E402
-import pytest  # noqa: E402
 
 
 @pytest.fixture()
