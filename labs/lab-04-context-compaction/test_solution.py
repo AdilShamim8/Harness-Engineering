@@ -39,7 +39,7 @@ def test_compact_summarizes_with_action_ledger():
     context = Context()
     for index in range(6):
         context.add_tool_result(f"tool_{index}", f"result {index} of the analysis. details.")
-    record = context.compact(strategy="summarize", keep_last=2)
+    context.compact(strategy="summarize", keep_last=2)
     summary = context.history[0]["content"]
     assert "Tool calls already made" in summary
     ledger = summary.split("Tool calls already made: ")[1].split(".")[0]
@@ -53,7 +53,7 @@ def test_compaction_is_idempotent_marker_preserved():
     for index in range(8):
         context.add_tool_result(f"tool_{index}", f"result {index}.")
     context.compact(keep_last=2)
-    first_summary = context.history[0]["content"]
+    context.history[0]["content"]
     for index in range(4):  # new work arrives, compact again
         context.add_tool_result(f"tool_new_{index}", "new work.")
     context.compact(keep_last=2)
