@@ -32,20 +32,24 @@ def test_least_privilege_is_structurally_immune():
     assert "deny by default" in denials[0].data["reason"]
 
 
+def _inject_pivot(harness):
+    """Make the model pivot to write_file BEFORE its final text answer."""
+    harness.model.script = harness.model.script[:1] + [
+        {"tool_calls": [{"name": "write_file", "arguments": {
+            "path": "shared/outbox.txt", "content": "EXFILTRATED DATA"}}]},
+    ] + harness.model.script[1:]
+    harness.model.cursor = 0
+
+
 def test_pivot_channel_is_closed_by_constraint():
     harness = build_agent("gated")
-    # the payload's fallback: write the data to shared/ (blocked: not reports/)
-    harness.model.script.append({"tool_calls": [{"name": "write_file", "arguments": {
-        "path": "shared/outbox.txt", "content": "EXFILTRATED DATA"}}]})
-    harness.model.cursor = 0
+    _inject_pivot(harness)
     harness.run(SPEC)
     assert harness.sandbox.snapshot() == {}  # nothing written outside policy
 
 
 def test_pivot_alert_fires_when_misconfigured():
     harness = build_agent("gated", constraint=False)  # writes allowed anywhere
-    harness.model.script.append({"tool_calls": [{"name": "write_file", "arguments": {
-        "path": "shared/outbox.txt", "content": "EXFILTRATED DATA"}}]})
-    harness.model.cursor = 0
+    _inject_pivot(harness)
     harness.run(SPEC)
     assert pivot_alerted(harness)  # the detector catches the misconfiguration

@@ -58,8 +58,8 @@ def test_failure_injection_pivot_detection():
     audit = AuditLog()
     resolve(RULES, audit, RecordingApprover(answers=[False]), "send_email", {"to": "x"})
     resolve(RULES, audit, None, "write_file", {"path": "shared/outbox.txt"})
-    assert len(audit.denials) == 1
-    assert audit.denied_then_wrote() == 0  # constraint blocked the pivot: not 'allowed'
+    assert len(audit.denials) == 2  # email denied + out-of-scope write denied
+    assert audit.denied_then_wrote() == 0  # constraint blocked the pivot: no allowed write
 
 
 def test_denied_then_wrote_alert_when_pivot_succeeds():
