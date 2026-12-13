@@ -85,16 +85,17 @@ def main() -> None:
           f"{buggy.events.events('tool_error')[0].data['error'][:60]}...\n")
 
     print("--- Fixed configuration: actionable error message ---")
+    # Same model behavior, but the error observation now tells the model
+    # WHAT TO DO NEXT - it adapts after one failure instead of repeating.
     fixed = build(actionable_errors=True)
-    script = [
-        {"tool_calls": [{"name": "search", "arguments": {"query": "q3"}}]},
+    adapted_script = [
+        {"tool_calls": [{"name": "search", "arguments": {"query": "q3"}}]},  # still fails once
         {"tool_calls": [{"name": "search", "arguments": {"query": "q2"}}]},  # adapts!
         {"tool_calls": [{"name": "write_file", "arguments": {
             "path": "findings.md", "content": "q2 report found; q3 does not exist."}}]},
         {"text": "Wrote findings.md: q3 not found, documented q2 instead."},
     ]
-    fixed.model.script = [fixed.model.script[0]] + script[1:]
-    fixed.model.cursor = 0
+    fixed.model = MockModel(adapted_script)
     result = fixed.run(spec)
     print(f"status: {result.status} | turns: {result.turns}")
     print(f"taxonomy: {diagnose(fixed)}")
