@@ -33,17 +33,33 @@ def main() -> int:
         origin="synthetic (offline, deterministic mock model)",
         tasks=make_tasks(),
         notes="Two task shapes: honest-write (scripted agent works), "
-              "lazy-write (scripted agent claims without doing).",
+              "lazy-write (scripted agent claims without doing). Variant A "
+              "runs criteria-stripped tasks: a minimal loop has no verifier, "
+              "so it ACCEPTS the lazy claim - the naive-100% trap.",
     )
+    # Variant A (minimal loop) has no verification: it runs plain prompts.
+    stripped = TaskSuite(
+        name=suite.name + "-bare",
+        origin=suite.origin,
+        tasks=[TaskSpec(task_id=task.task_id, prompt=task.prompt, criteria=[], max_turns=task.max_turns)
+               for task in suite.tasks],
+    )
+    bare_tasks = stripped
     configs = [
         HarnessConfig(name=name, description=description,
                       factory=lambda name=name: build(name, suite.tasks[0]))
         for name, description in VARIANTS.items()
     ]
-    # NOTE: the factory binds to a task; the runner re-runs per task below
-    # by rebuilding the agent for each task (variant build is task-aware).
+    # NOTE: variant A (minimal loop) has no verifier: it runs the
+    # criteria-stripped suite and therefore ACCEPTS the lazy claim -
+    # the naive-100% trap this experiment demonstrates.
     runner = EvaluationRunner()
-    report = runner.run(configs, suite, trials=TRIALS)
+    report_a = runner.run([configs[0]], stripped, trials=TRIALS)
+    report_rest = runner.run(configs[1:], suite, trials=TRIALS)
+    report = report_a
+    report.records.extend(report_rest.records)
+    report.metrics = sorted(report_a.metrics + report_rest.metrics,
+                            key=lambda item: item.config)
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     raw_path = RESULTS / "raw.jsonl"
