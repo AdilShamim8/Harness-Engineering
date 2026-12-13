@@ -84,7 +84,7 @@ def test_loop_detector_no_false_positives_on_varied_calls():
 def test_token_trajectory_is_cumulative():
     trajectory = token_trajectory(thrashing_log())
     assert trajectory == [100, 200, 300, 400]
-    assert all(a <= b for a, b in zip(trajectory, trajectory[1:]))
+    assert all(a <= b for a, b in zip(trajectory, trajectory[1:], strict=False))
 
 
 def test_diagnose_healthy():
