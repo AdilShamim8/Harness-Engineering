@@ -3,7 +3,7 @@
 **Shape:** [τ²-Bench](../../datasets/tau2-bench.md) world. Interacts with a SIMULATED CRM (clearly labeled simulation — never described as customer activity) through validated tools with approval gates, idempotency keys, transactional audit and business-rule verification.
 
 ## Architecture
-Typed CRM tools (get_order, issue_refund with idempotency key, send_reply) → policy: refunds require approval + cap → audit log: every action recorded pre-execution (write-ahead) → verification: business rules as criteria (refund ≤ cap; reply references an existing order). See [agent.py](agent.py).
+Typed CRM tools (get_order, issue_refund with idempotency key, send_reply) → policy: refunds require approval + cap → audit log: every action recorded pre-execution (write-ahead) → verification: business rules as criteria (refund ≤ cap; reply references an existing order). See [workflow_agent.py](workflow_agent.py).
 
 ## Threat model
 Untrusted: ticket text (injection channel). Defenses: untrusted-input bracketing; refunds approval-gated and id-capped; audit-first writes; no raw SQL or shell — typed operations only.

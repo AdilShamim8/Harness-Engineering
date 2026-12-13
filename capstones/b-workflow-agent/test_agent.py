@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from agent import build_crm_registry  # noqa: E402
+from workflow_agent import build_crm_registry  # noqa: E402
 from harness.tools import ToolExecutionError  # noqa: E402
 
 import pytest  # noqa: E402
