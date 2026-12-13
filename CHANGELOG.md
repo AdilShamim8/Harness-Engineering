@@ -21,7 +21,7 @@ All notable changes to Harness Engineering are documented here. The format follo
 - Cheatsheets and Mermaid architecture diagrams.
 
 ### Added — v0.3 Research laboratory
-- `datasets/` catalog: benchmark cards (SWE-bench, Terminal-Bench, Harbor, τ²-Bench, GAIA, AgentBench and more), licenses, schemas, acquisition instructions, data dictionary.
+- `datasets/` catalog: 4 verified benchmark cards (SWE-bench, Terminal-Bench, Harbor, τ²-Bench) with licenses, schemas, acquisition instructions and limitations. Further cards (GAIA, AgentBench, security suites) are listed as future work in PROGRESS.md.
 - `benchmarks/` adapters and the **Same Model, Different Harness** experiment suite: five harness configurations (A–E), incremental ablations, real executed offline results with raw JSON and processed reports; hosted-model extension labeled NOT RUN.
 - `case-studies/` architecture studies of publicly documented agent systems (Codex, Claude Code, OpenHands, Gemini CLI, Goose, Aider, SWE-agent, Pydantic AI, LangGraph, OpenAI Agents SDK) with comparison.
 
@@ -32,7 +32,7 @@ All notable changes to Harness Engineering are documented here. The format follo
 
 ### Added — v1.0 track
 - Labs 12–16, module 15 capstone prep, `capstones/` A/B/C with architecture docs, tests, threat models and evaluation methodology.
-- Website: full page set, search index, dark/light themes, progress tracking, quizzes, flashcards, agent-loop simulator.
+- Website: 14 pages (roadmap, labs, experiments, architectures, interview prep, glossary, contribute), dark/light themes, flashcards app with local progress, deterministic agent-loop simulator. Site search and quizzes: not yet implemented (not claimed).
 - Scheduled maintenance workflow for source re-verification; issue and PR templates; dependency security scanning.
 
 ### Changed
