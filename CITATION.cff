@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: Harness Engineering
+message: >-
+  An open-source, research-driven handbook for AI harness engineering.
+  Learn agent runtimes, tool execution, sandboxing, memory, evaluation,
+  observability, security and production reliability through hands-on
+  projects, real-world benchmarks and interview preparation.
+type: software
+authors:
+  - given-names: Adil
+    family-names: Shamim
+    orcid: ""
+repository-code: "https://github.com/AdilShamim8/Harness-Engineering"
+url: "https://adilshamim8.github.io/Harness-Engineering/"
+abstract: >-
+  Harness Engineering is a free, open-source learning ecosystem for
+  building reliable AI agents. It provides a 15-module curriculum, a
+  reference agent runtime (MiniHarness) that runs fully offline and
+  deterministically, 16 progressive labs, three capstone projects, a
+  benchmark catalog and a controlled experiment framework, architecture
+  case studies of real agent systems, and a provenance-labeled interview
+  preparation bank.
+keywords:
+  - ai-agents
+  - harness-engineering
+  - agent-infrastructure
+  - llm-agents
+  - education
+  - open-source
+license: MIT
+commit: "https://github.com/AdilShamim8/Harness-Engineering"
+version: 1.0.0
+date-released: "2026-12-13"
