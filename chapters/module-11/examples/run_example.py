@@ -14,6 +14,7 @@ Run from the repository root:
 
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -25,13 +26,8 @@ LOCKS: dict[str, threading.Lock] = {}
 def tool_increment(counter: str, amount: int) -> dict:
     """Simulated per-artifact tool call with per-key serialization."""
     with LOCKS.setdefault(counter, threading.Lock()):
-        # In a real system this would be an atomic store operation.
-        # The lock models compare-and-swap semantics for teaching.
-        import time
-
         time.sleep(0.0005)
-        result = {"counter": counter, "amount": amount}
-        return result
+        return {"counter": counter, "amount": amount}
 
 
 def run_concurrent() -> None:
@@ -53,8 +49,8 @@ def run_race(ownership: bool) -> int:
     def agent_racing():
         for _ in range(1000):
             value = counter["value"]          # read
-            value += 1                        # update
-            counter["value"] = value          # write - may clobber the other agent
+            time.sleep(0.0002)                # widen the read-modify-write window
+            counter["value"] = value + 1      # write - clobbers concurrent updates
 
     def agent_owned(start: int, end: int):
         # ownership: disjoint ranges assigned by a coordinator -
