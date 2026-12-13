@@ -21,8 +21,9 @@ sys.path.insert(0, str(ROOT))
 
 from experiments.tasks import TRIALS, make_tasks  # noqa: E402
 from experiments.variants import VARIANTS, build  # noqa: E402
-from harness.evalrun import HarnessConfig, TaskSuite  # noqa: E402
-from harness.evalrun import EvaluationRunner  # noqa: E402
+from harness.evalrun import EvaluationRunner, HarnessConfig, TaskSuite  # noqa: E402
+from harness.spec import TaskSpec  # noqa: E402
+
 
 RESULTS = Path(__file__).parent / "results"
 
