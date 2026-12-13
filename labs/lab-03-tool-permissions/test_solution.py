@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
-from policy import AuditLog, Decision, RecordingApprover, Rule, check, resolve  # noqa: E402
+from policy import AuditLog, RecordingApprover, Rule, check, resolve  # noqa: E402
 
 RULES = [
     Rule("read_*", "allow", "read-only"),
