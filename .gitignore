@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# Node (website uses no build step; ignore stray tooling anyway)
+node_modules/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Collected research data caches (snapshots are committed deliberately,
+# per-run caches and raw fetches are not)
+scripts/collectors/.cache/
+*.tmp
+
+# Local experiment scratch output; canonical results are committed
+# under experiments/results/ only after validation
+experiments/scratch/
