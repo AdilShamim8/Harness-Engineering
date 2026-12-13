@@ -53,9 +53,10 @@ def script_for(task_id: str):
 def suite() -> TaskSuite:
     tasks = []
     for task_id in (HONEST, LAZY):
+        path = "a.txt" if task_id == HONEST else "b.txt"
         tasks.append(TaskSpec(
-            task_id=task_id, prompt=f"write {task_id}",
-            criteria=[file_exists(f"{task_id[0]}.txt")], max_turns=6,
+            task_id=task_id, prompt=f"write {path}",
+            criteria=[file_exists(path)], max_turns=6,
         ))
     return TaskSuite(name="regression-suite",
                      origin="synthetic (offline, deterministic mock)", tasks=tasks)
