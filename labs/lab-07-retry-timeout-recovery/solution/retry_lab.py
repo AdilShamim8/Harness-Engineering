@@ -7,7 +7,7 @@ import time
 from harness.retry import FlakyOperation, RetryController
 
 # Error classes the gauntlet distinguishes.
-TRANSIENT_MARKERS = ("429", "rate limit", "timeout", "temporarily", "connection")
+TRANSIENT_MARKERS = ("429", "rate limit", "timeout", "temporarily", "transient", "connection")
 
 
 class RateLimited(Exception):
@@ -29,7 +29,7 @@ def classify(error: BaseException) -> str:
     return "transient" if isinstance(error, (ConnectionError, TimeoutError)) else "permanent"
 
 
-def gauntlet(controller: RetryController, operation, *, idempotent: bool):
+def gauntlet(controller: RetryController, operation, *, idempotent: bool = True):
     """Run an operation through the retry gauntlet with classification."""
     return controller.with_retries(
         operation,
