@@ -32,7 +32,7 @@ All notable changes to Harness Engineering are documented here. The format follo
 
 ### Added — v1.0 track
 - Labs 12–16, module 15 capstone prep, `capstones/` A/B/C with architecture docs, tests, threat models and evaluation methodology.
-- Website: 14 pages (roadmap, labs, experiments, architectures, interview prep, glossary, contribute), dark/light themes, flashcards app with local progress, deterministic agent-loop simulator. Site search and quizzes: not yet implemented (not claimed).
+- Website: 7 simple pages (home, roadmap, labs, experiments, interviews, flashcards, simulator) in a plain one-column design; dark mode follows the system preference; flashcards app keeps progress locally. Site search and quizzes: not yet implemented (not claimed).
 - Scheduled maintenance workflow for source re-verification; issue and PR templates; dependency security scanning.
 
 ### Changed
