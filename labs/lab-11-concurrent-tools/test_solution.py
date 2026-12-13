@@ -29,7 +29,7 @@ def test_identical_runs_produce_identical_results():
 
 def test_per_key_serialization_prevents_lost_updates():
     counter = {"value": 0}
-    lock_free = threading.Lock()  # simulates what happens WITHOUT per-key locks
+    threading.Lock()  # simulates what happens WITHOUT per-key locks
 
     def unlocked_increment():
         value = counter["value"]
@@ -38,7 +38,7 @@ def test_per_key_serialization_prevents_lost_updates():
         return counter["value"]
 
     # The lost-update demonstration (no serialization): updates vanish.
-    racing = [Call(key="shared", fn=unlocked_increment) for _ in range(50)]
+    [Call(key="shared", fn=unlocked_increment) for _ in range(50)]
     ParallelExecutor(workers=8).execute_parallel(
         [Call(key=f"pad{index}", fn=unlocked_increment) for index in range(0)]
     )
