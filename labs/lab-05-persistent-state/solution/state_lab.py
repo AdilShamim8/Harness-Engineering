@@ -15,7 +15,7 @@ from harness.events import EventLog, TickClock  # noqa: E402
 from harness.permissions import AutoApprove, PermissionPolicy, Rule  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
-from harness.spec import TaskSpec, file_exists  # noqa: E402
+from harness.spec import TaskSpec  # noqa: E402
 from harness.state import PersistentMemory, SessionState  # noqa: E402
 from harness.tools import ToolRegistry  # noqa: E402
 
