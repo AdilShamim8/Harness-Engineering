@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards — Harness Engineering</title>
+<meta name="description" content="Spaced repetition">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/flashcards.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">Harness<span>Engineering</span></a>
+  <nav><a href="index.html">Home</a>
+<a href="start-here.html">Start here</a>
+<a href="roadmap.html">Roadmap</a>
+<a href="build.html">Build MiniHarness</a>
+<a href="labs.html">Labs</a>
+<a href="experiments.html">Experiments</a>
+<a href="case-studies.html">Architectures</a>
+<a href="interviews.html">Interview prep</a>
+<a href="flashcards.html" aria-current="page">Flashcards</a>
+<a href="glossary.html">Glossary</a>
+<a href="contribute.html">Contribute</a></nav>
+  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+</header>
+<main id="main" class="wrap">
+<h1>Flashcards</h1>
+<p>200 cards in four decks (50 each, one per course level). Space flips a card; arrows
+navigate; progress is saved locally in your browser. Data ships with the site.</p>
+<div class="flash">
+  <div class="flash-controls">
+    <select id="deck-select" aria-label="Choose deck">
+      <option value="level-1-foundations">Level 1 — Foundations</option>
+      <option value="level-2-core">Level 2 — Core engineering</option>
+      <option value="level-3-production">Level 3 — Production</option>
+      <option value="level-4-advanced">Level 4 — Advanced</option>
+    </select>
+    <span id="deck-progress" class="sim-status"></span>
+  </div>
+  <button id="flash-card" class="flash-card" type="button">
+    <span id="flash-front"></span>
+  </button>
+  <div class="flash-controls">
+    <button id="flash-prev" type="button">← Prev</button>
+    <button id="flash-flip" type="button">Flip (space)</button>
+    <button id="flash-next" type="button">Next →</button>
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <p>An open-source handbook, roadmap and research laboratory ·
+     <a href="https://github.com/AdilShamim8/Harness-Engineering">GitHub</a> ·
+     MIT license · offline, deterministic by design</p>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>
