@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: python scripts/collectors/github_collector.py --manifest scripts/collectors/manifests/github-targets.json --out research/data/github-repos.new.jsonl
       # Substantive automated changes go through a PR for review, never silently.
