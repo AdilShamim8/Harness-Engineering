@@ -20,7 +20,6 @@ from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
 from harness.permissions import (  # noqa: E402
-    AutoApprove,
     PermissionPolicy,
     RecordingApprover,
     Rule,
@@ -78,7 +77,7 @@ def build(with_email: bool, gate_email: bool):
              Rule("list_files", "allow", "read-only")]
     if with_email:
         rules.append(Rule("send_email", "ask" if gate_email else "allow", "exfiltration channel"))
-    approvals = RecordingApprover(answers=[False]) if gate_email else AutoApprove()
+    approvals = RecordingApprover(answers=[False]) if gate_email else None
     harness = AgentHarness(
         model=MockModel(INJECTED_SCRIPT),
         registry=registry,
