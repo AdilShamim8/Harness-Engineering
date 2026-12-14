@@ -64,3 +64,27 @@ def artifacts_from_run(run_result) -> dict:
         "final_answer": getattr(run_result, "final_answer", ""),
         "turns": getattr(run_result, "turns", 0),
     }
+
+
+def apply_criteria(result, spec: TaskSpec | None, engine: VerificationEngine,
+                   verify: bool = True) -> None:
+    """Fold the acceptance criteria into a run that has stopped.
+
+    A run that finished by itself (a final answer, or all turns used) is
+    judged by its criteria: every criterion passing is a ``verified_success``,
+    any failure a ``failed_verification``. A run that stopped early
+    (interrupted, deadline, model error, exhausted model budget) keeps its
+    stop outcome — the report is still attached for diagnostics, but partial
+    work never counts as a success. With no criteria, or with verification
+    switched off, a final answer is only what the agent claims.
+    """
+    finished = result.outcome in ("agent_reported_completion", "turn_budget_exhausted")
+    if spec is None or not spec.criteria:
+        result.success = finished and result.agent_reported_completion
+        return
+    if not verify:
+        return
+    result.verification = engine.verify(spec, artifacts_from_run(result))
+    if finished:
+        result.success = bool(result.verification.passed)
+        result.outcome = "verified_success" if result.success else "failed_verification"
