@@ -19,7 +19,7 @@ from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextBudget, ContextManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
 from harness.inventory import InventoryItem, TaskInventory  # noqa: E402
-from harness.permissions import AutoApprove, PermissionPolicy, Rule  # noqa: E402
+from harness.permissions import PermissionPolicy, Rule  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.replay import replay  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
@@ -66,7 +66,6 @@ def main() -> None:
             Rule("write_file", "allow", "writes under src/",
                  argument_constraint=lambda args: str(args.get("path", "")).startswith("src/")),
         ]),
-        approvals=AutoApprove(),
         context=ContextManager(system_prompt="integrated demo", budget=ContextBudget()),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),

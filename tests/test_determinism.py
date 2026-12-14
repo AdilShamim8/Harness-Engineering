@@ -7,7 +7,7 @@ experiments honest (P4 in docs/QUALITY-STANDARDS.md).
 from harness.agent import AgentHarness
 from harness.context import ContextManager
 from harness.events import EventLog, TickClock
-from harness.permissions import AutoApprove, PermissionPolicy, Rule
+from harness.permissions import PermissionPolicy
 from harness.providers import MockModel
 from harness.replay import assert_identical
 from harness.sandbox import WorkspaceSandbox, workspace_tools
@@ -37,9 +37,8 @@ def run_once() -> tuple:
     harness = AgentHarness(
         model=MockModel([dict(step) for step in SCRIPT]),
         registry=registry,
-        policy=PermissionPolicy([Rule("*_file", "allow", "determinism test"),
-                                 Rule("list_files", "allow", "determinism test")]),
-        approvals=AutoApprove(),
+        policy=PermissionPolicy.allow("read_file", "write_file", "list_files",
+                                      reason="determinism test"),
         context=ContextManager(system_prompt="be reliable and deterministic"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),

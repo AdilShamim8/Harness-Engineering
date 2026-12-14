@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
-from harness.permissions import AutoApprove, PermissionPolicy, Rule  # noqa: E402
+from harness.permissions import PermissionPolicy, Rule  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
 from harness.spec import TaskSpec, file_exists  # noqa: E402
@@ -40,7 +40,6 @@ def build(script, max_turns=10):
         registry=registry,
         policy=PermissionPolicy([Rule("read_file", "allow", ""), Rule("list_files", "allow", ""),
                                  Rule("write_file", "allow", "")]),
-        approvals=AutoApprove(),
         context=ContextManager(system_prompt="loop demo"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),

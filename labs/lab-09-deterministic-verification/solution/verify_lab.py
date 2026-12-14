@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
-from harness.permissions import AutoApprove, PermissionPolicy, Rule  # noqa: E402
+from harness.permissions import PermissionPolicy  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
 from harness.spec import Criterion, TaskSpec  # noqa: E402
@@ -29,8 +29,8 @@ def build(script):
     return AgentHarness(
         model=MockModel([dict(step) for step in script]),
         registry=registry,
-        policy=PermissionPolicy([Rule("*_file", "allow", ""), Rule("list_files", "allow", "")]),
-        approvals=AutoApprove(),
+        policy=PermissionPolicy.allow("read_file", "write_file", "list_files",
+                                      reason="lab 09: workspace files only"),
         context=ContextManager(system_prompt="verification lab"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),

@@ -11,7 +11,7 @@ import pytest
 from harness.agent import AgentHarness
 from harness.context import ContextManager
 from harness.events import EventLog, TickClock
-from harness.permissions import AutoApprove, PermissionPolicy, Rule
+from harness.permissions import PermissionPolicy
 from harness.providers import HostedProvider, MockModel
 from harness.sandbox import WorkspaceSandbox, workspace_tools
 from harness.tools import ToolRegistry
@@ -40,8 +40,7 @@ def test_full_agent_run_needs_no_sockets(no_network):
             {"text": "written offline"},
         ]),
         registry=registry,
-        policy=PermissionPolicy([Rule("*_file", "allow", "offline test")]),
-        approvals=AutoApprove(),
+        policy=PermissionPolicy.allow("read_file", "write_file", reason="offline test"),
         context=ContextManager(system_prompt="offline"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),
