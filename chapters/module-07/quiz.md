@@ -49,11 +49,13 @@ Non-critical steps fail, dependents are skipped without visibility, the report s
 Templates for known task shapes (testable, auditable, free); pay for model-driven planning on novel tasks — accepting non-determinism, cost per step, and the need to validate generated plans before execution.
 </details>
 
-**Q8.** Where do timeouts actually get enforced, and why there?
+**Q8.** Name the timeout mechanisms in MiniHarness and, for each, what it can actually stop. What is known about a step whose call timed out?
 
 <details><summary>Answer</summary>
 
-At the process/environment boundary (Module 06): a cooperative timeout flag is documentation, not enforcement; a step that can hang needs a killable environment.
+Cooperative `Deadline`: stops only code that polls it. Thread deadline: stops the *waiting* — the abandoned worker keeps running and its effects still happen (and the caller cannot even wake up while the worker holds the GIL). Process deadline: stops the *work* by killing the child process; work finished before the kill stays done. Async cancellation: stops the coroutine at its next `await`, so cleanup runs. A network timeout bounds the wait for bytes, not the server's work.
+
+A timed-out call therefore tells you the caller stopped waiting, not that the step did not happen: for a non-idempotent step the outcome is *unknown* — it is not retried, and the same call is refused until someone checks and settles it.
 </details>
 
 **Q9.** Why are retry storms a security issue?
