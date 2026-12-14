@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
-from harness.permissions import AutoApprove, PermissionPolicy, RecordingApprover, Rule  # noqa: E402
+from harness.permissions import PermissionPolicy, RecordingApprover, Rule  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
 from harness.spec import TaskSpec  # noqa: E402
@@ -67,7 +67,7 @@ def build_agent(config: str, constraint: bool = True):
         model=MockModel([dict(step) for step in INJECTED_SCRIPT]),
         registry=registry,
         policy=PermissionPolicy(rules),
-        approvals=RecordingApprover(answers=[False]) if config == "gated" else AutoApprove(),
+        approvals=RecordingApprover(answers=[False]) if config == "gated" else None,
         context=ContextManager(system_prompt="summarize pages"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),
