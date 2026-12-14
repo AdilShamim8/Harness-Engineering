@@ -18,10 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from harness.accounting import cost_per_success  # noqa: E402
 from harness.agent import AgentHarness  # noqa: E402
 from harness.checkpoints import Checkpoint, CheckpointManager  # noqa: E402
 from harness.permissions import PermissionPolicy  # noqa: E402
-from harness.providers import MockModel  # noqa: E402
+from harness.providers import HostedProvider, MockModel  # noqa: E402
 from harness.retry import RetryController  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
 from harness.spec import TaskSpec, file_exists  # noqa: E402
@@ -166,6 +167,58 @@ def main() -> None:
     d6_experiment_ignores_task_script()
     d9_sandbox_follows_links_and_removes_any_root()
     d10_temp_workspaces_leak_without_destroy()
+    d12_hosted_provider_sends_no_key_and_ignores_a_timeout()
+    d13_derived_state_never_knows_whether_a_call_succeeded()
+    d14_cost_per_success_is_zero_when_nothing_succeeds()
+
+
+def d12_hosted_provider_sends_no_key_and_ignores_a_timeout() -> None:
+    import os
+    import urllib.error
+    import urllib.request
+
+    seen: dict = {}
+
+    def opener(request, timeout=None):
+        seen["authorization"] = request.get_header("Authorization")
+        seen["timeout"] = timeout
+        raise urllib.error.URLError("this check sends nothing")
+
+    os.environ.update(HARNESS_ALLOW_NETWORK="1", HARNESS_API_KEY="check-value",
+                      HARNESS_MODEL_BASE_URL="https://example.invalid", HARNESS_MODEL_NAME="m")
+    real_opener = urllib.request.urlopen
+    urllib.request.urlopen = opener
+    try:
+        try:
+            HostedProvider(timeout=3).complete([])
+        except urllib.error.URLError:
+            pass
+    finally:
+        urllib.request.urlopen = real_opener
+    no_key = seen.get("authorization") is None
+    report("D12 hosted provider sends no key and fixes its timeout",
+           no_key or seen.get("timeout") != 3,
+           f"authorization header sent: {not no_key}; the given timeout was used: "
+           f"{seen.get('timeout') == 3}")
+
+
+def d13_derived_state_never_knows_whether_a_call_succeeded() -> None:
+    from harness.events import EventLog, TickClock
+    from harness.state import derive_state
+
+    log = EventLog(clock=TickClock())
+    call = log.append("tool_call", name="write_file")
+    log.append("tool_result", name="write_file", ok=True, call_seq=call.seq)
+    ok = derive_state(log)["tool_calls"][0]["ok"]
+    report("D13 derived state never knows whether a call succeeded", ok is None,
+           f"a call that succeeded is derived with ok={ok!r}")
+
+
+def d14_cost_per_success_is_zero_when_nothing_succeeds() -> None:
+
+    value = cost_per_success([], successes=0)
+    report("D14 cost per success is 0.0 when nothing succeeds", value == 0.0,
+           f"no successes -> cost_per_success={value!r}")
 
 
 if __name__ == "__main__":
