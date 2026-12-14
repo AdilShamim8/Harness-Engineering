@@ -4,7 +4,7 @@ from harness.agent import AgentHarness
 from harness.context import ContextManager
 from harness.evalrun import EvaluationRunner, HarnessConfig, TaskSuite
 from harness.events import EventLog, TickClock
-from harness.permissions import AutoApprove, PermissionPolicy, Rule
+from harness.permissions import PermissionPolicy, Rule, allow_all
 from harness.providers import MockModel
 from harness.sandbox import WorkspaceSandbox, workspace_tools
 from harness.spec import TaskSpec, file_exists
@@ -17,13 +17,14 @@ def make_config(name, script, with_policy=True):
         registry = ToolRegistry()
         for tool in workspace_tools(sandbox):
             registry.register(tool)
+        # The ungated baseline must ask for "no policy" explicitly: the loop
+        # itself denies every tool call by default.
         policy = PermissionPolicy([Rule("*_file", "allow", "eval"), Rule("list_files", "allow", "eval")]) \
-            if with_policy else None
+            if with_policy else allow_all("eval baseline: loop without a permission policy")
         harness = AgentHarness(
             model=MockModel([dict(step) for step in script]),
             registry=registry,
             policy=policy,
-            approvals=AutoApprove() if with_policy else None,
             context=ContextManager(system_prompt="eval"),
             sandbox=sandbox,
             event_log=EventLog(clock=TickClock()),
