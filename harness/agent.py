@@ -21,11 +21,15 @@ Three defaults are safety properties rather than conveniences:
 A run can be checkpointed and continued later without losing the task,
 its acceptance criteria, the remaining budget or the record of which side
 effects already happened (:mod:`harness.resume`).
+
+Two different deadlines apply to a run, and they do different things.
+``deadline_seconds`` is cooperative: it is checked between calls. The
+per-call ``tool_timeout`` stops the *waiting* for a tool call that hangs,
+but abandons the thread running it rather than stopping it
+(:mod:`harness.timeouts`).
 """
 
 from __future__ import annotations
-
-import time
 
 from .accounting import Ledger
 from .calls import CallRunner
@@ -39,6 +43,7 @@ from .results import OUTCOMES, RunResult  # noqa: F401 - re-exported for callers
 from .resume import RecoveryMixin, introduce_task
 from .retry import RetryController
 from .spec import TaskSpec
+from .timeouts import Deadline
 from .tools import ToolCallRecord, ToolRegistry
 from .verify import VerificationEngine, apply_criteria
 
@@ -54,6 +59,8 @@ class AgentHarness(RecoveryMixin):
     every tool call. ``verify=False`` is the ablation used by the evaluation
     experiments ("the same loop without verification"); it is recorded in the
     ``task_start`` event so a log always shows whether verification was on.
+    ``tool_timeout`` (default: the retry controller's ``call_timeout``, 30 s;
+    ``None`` for no limit) is how long each tool call is waited for.
     """
 
     def __init__(
@@ -70,6 +77,7 @@ class AgentHarness(RecoveryMixin):
         system_prompt: str = "",
         max_turns: int = 10,
         verify: bool = True,
+        tool_timeout: float | None = None,
     ) -> None:
         self.model = model
         self.registry = registry
@@ -79,10 +87,12 @@ class AgentHarness(RecoveryMixin):
         self.events = event_log or EventLog(clock=TickClock())
         self.sandbox = sandbox
         self.retry = retry or RetryController()
+        self.tool_timeout = (tool_timeout if tool_timeout is not None
+                             else self.retry.call_timeout)
         self.max_turns = max_turns
         self.verify = bool(verify)
         self.engine = VerificationEngine()
-        self._deadline: float | None = None
+        self._deadline: Deadline | None = None
         # Bookkeeping of the current run (unset before the first run).
         self._spec: TaskSpec | None = None
         self._task_id: str | None = None
@@ -119,7 +129,7 @@ class AgentHarness(RecoveryMixin):
 
         if deadline_seconds is not None and deadline_seconds < 0:
             raise ValueError("deadline_seconds must be zero or positive")
-        self._deadline = None if deadline_seconds is None else time.monotonic() + deadline_seconds
+        self._deadline = None if deadline_seconds is None else Deadline(deadline_seconds)
         if context_budget is not None:
             self.context.budget = context_budget
 
@@ -213,11 +223,12 @@ class AgentHarness(RecoveryMixin):
     def _execute_call(self, call: ToolCall) -> ToolCallRecord:
         """Gate, guard, execute and record one tool call. Never raises."""
         return CallRunner(self.registry, self.policy, self.approvals, self.retry,
-                          self.context, self.events, self._recovery).execute(call)
+                          self.context, self.events, self._recovery,
+                          timeout=self.tool_timeout).execute(call)
 
     def _is_idempotent(self, tool_name: str) -> bool:
         tool = self.registry.get(tool_name)
         return bool(tool and tool.idempotent)
 
     def _deadline_passed(self) -> bool:
-        return self._deadline is not None and time.monotonic() >= self._deadline
+        return self._deadline is not None and self._deadline.expired
