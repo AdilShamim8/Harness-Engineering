@@ -52,11 +52,16 @@ def run_config(name: str, model_for: dict) -> None:
             else:
                 failures += 1
     spend = sum(ledger.cost_usd(PRICES) for ledger in ledgers)
-    per_success = cost_per_success(ledgers, successes, PRICES)
     tco = spend + failures * HUMAN_TRIAGE_USD
+    per_success = cost_per_success(ledgers, successes, PRICES)
     print(f"{name:12s} successes={successes:4d} failures={failures:4d} "
-          f"spend=${spend:8.2f}  per-SUCCESS=${per_success:.4f}  "
-          f"with human triage=${tco / successes:.4f}")
+          f"spend=${spend:8.2f}  per-SUCCESS={dollars(per_success)}  "
+          f"with human triage={dollars(tco / successes if successes else None)}")
+
+
+def dollars(value: float | None) -> str:
+    """A cost per success, or 'undefined' when no task succeeded."""
+    return "undefined" if value is None else f"${value:.4f}"
 
 
 def retry_spiral() -> None:
@@ -67,6 +72,8 @@ def retry_spiral() -> None:
     spend = sum(ledger.cost_usd(PRICES) for ledger in ledgers)
     print(f"\nretry spiral (always-failing task, 4 attempts): ${spend:.2f} spent, "
           f"0 successes - plus the human who finally looks at it")
+    print(f"cost per success: {dollars(cost_per_success(ledgers, 0, PRICES))} "
+          "(the spend is real; the ratio does not exist)")
     print("caps + escalation after failure 1 would have saved 75% of the spend.")
 
 
