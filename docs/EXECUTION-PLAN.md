@@ -47,7 +47,7 @@ Audit and evidence: [AUDIT.md](AUDIT.md). Status legend: ⬜ todo · 🔶 partia
 | Phase | Deliverable | Status | Remaining |
 | --- | --- | --- | --- |
 | 0 | Audit with reproduced defects (`docs/AUDIT.md`, `scripts/dev/reproduce_audit_defects.py`) | ✅ | — |
-| 1 | MiniHarness correctness: permissions, approvals, timeouts, sandbox, recovery, metrics | 🔶 | steps 1e and 1f (see the breakdown below) |
+| 1 | MiniHarness correctness: permissions, approvals, timeouts, sandbox, recovery, metrics | 🔶 | step 1f (see the breakdown below) |
 | 2 | Design tokens with validated contrast | ⬜ | all |
 | 3 | Content registry, derived counts, canonical experiment results | ⬜ | all |
 | 4 | Homepage | ⬜ | all |
@@ -73,7 +73,7 @@ Audit defect IDs refer to [AUDIT.md](AUDIT.md); `python scripts/dev/reproduce_au
 | 1b | Agent loop: deny by default, invalid calls, model errors, run deadline, separate run outcomes | ✅ |
 | 1c | Durable checkpoints and recovery: task spec, criteria, budgets and side-effect guards survive a restart (D4, D5) | ✅ |
 | 1d | Timeouts: cooperative deadline, thread abandon, process kill, async cancellation; an abandoned non-idempotent call has an unknown outcome (D2) | ✅ |
-| 1e | Sandbox: atomic writes, symlinks, size limits, safe cleanup (D9, D10); state, accounting and provider fixes (D12, D13, D14) | ⬜ |
+| 1e | Sandbox: atomic writes, symlinks, size limits, safe cleanup (D9, D10); state, accounting and provider fixes (D12, D13, D14); container adapter (a real container run is NOT RUN) | ✅ |
 | 1f | Evaluation: reliability over trials, undefined metrics, one external evaluation for every configuration (D3, D6, D7); remaining automatic approvals and the CLI (D8, D16) | ⬜ |
 
 ## Resuming after an interruption
