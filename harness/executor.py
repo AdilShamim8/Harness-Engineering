@@ -24,6 +24,7 @@ class StepResult:
     error: str | None = None
     skipped: bool = False
     attempts: int = 0
+    outcome_unknown: bool = False  # the step timed out and may still have taken effect
 
     @property
     def status(self) -> str:
@@ -86,8 +87,8 @@ class Executor:
             return StepResult(step.step_id, step.description, ok=True,
                               output=str(outcome.result.render()), attempts=outcome.attempts)
         error = str(outcome.result.error) if outcome.ok else str(outcome.error)
-        return StepResult(step.step_id, step.description, ok=False,
-                          error=error, attempts=outcome.attempts)
+        return StepResult(step.step_id, step.description, ok=False, error=error,
+                          attempts=outcome.attempts, outcome_unknown=outcome.outcome_unknown)
 
     def run_plan(self, plan, on_event=None) -> ExecutionReport:
         report = ExecutionReport(task_id=plan.task_id)
