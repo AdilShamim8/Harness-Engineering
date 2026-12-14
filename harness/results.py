@@ -74,6 +74,11 @@ class RunResult:
         """Calls skipped because the same side effect already happened."""
         return sum(1 for call in self.tool_calls if call.extra.get("suppressed"))
 
+    @property
+    def unknown_outcomes(self) -> int:
+        """Calls that timed out and may or may not have taken effect."""
+        return sum(1 for call in self.tool_calls if call.extra.get("unknown_outcome"))
+
     # -- how a run stops ----------------------------------------------------------------
 
     def stop_interrupted(self, events, *, during: str, after_turns: int) -> None:
