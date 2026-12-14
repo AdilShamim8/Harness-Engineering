@@ -50,6 +50,15 @@ Match level to threat model: a teaching lab on your laptop needs level 2; an int
 Coding agents need to *write code and run tests* — the most common isolation design:
 
 - **Workspace root**: all writes confined to a per-task directory (MiniHarness's sandbox API enforces traversal-proof resolution — a *policy* boundary, safe only because the tools cannot express paths outside it).
+
+MiniHarness's `WorkspaceSandbox` makes that directory well-behaved, which is worth having for its own sake — and adds nothing to isolation:
+
+- **Writes are atomic.** The content goes to a temporary file beside the target, which then replaces it in one step. A reader never sees a half-written file, and a write that fails or is interrupted leaves the previous content in place, so verification never judges a half-finished file.
+- **Symbolic links are refused, not followed.** A link placed in the workspace is not listed as a workspace file and cannot be read, written or deleted through the API — even when it points back into the workspace, so every entry is a regular file the tools put there.
+- **Size is bounded.** A file over one million bytes cannot be written or read into the context, and the workspace as a whole is capped at ten million bytes (both limits are constructor arguments).
+- **Cleanup removes only what the sandbox created.** `destroy()` keeps a directory that existed before the sandbox was built on it — a learner's project folder — unless the caller passes `force=True`. A sandbox that made its own temporary directory removes it on `destroy()`, when the object is garbage-collected, and at interpreter exit.
+
+None of that stops the process itself: every guarantee above is about what the *file tools* can do. For a boundary, MiniHarness has a second workspace with the same four operations, `ContainerWorkspace` in `harness/container.py`. Each operation runs in a fresh container with no network, a read-only root filesystem, all capabilities dropped, a memory cap and only the workspace mounted; the same sandbox code runs inside it, so the rules above are identical. It is a thin adapter — exactly as strong as those container flags — and slow, because each operation starts a container. In this repository its command line and result handling are tested with a recorded runner; a run against a real container runtime is `NOT RUN` in CI, which has none, and runs only when `MINIHARNESS_CONTAINER_TEST=1` is set on a machine that does.
 - **Git worktrees**: one worktree per agent task — parallel agents cannot stomp each other's checkout; clean state per task; `git diff` is the audit trail. The OpenAI essay describes per-worktree bootable apps for exactly this ([SOURCES.md #1](../../research/SOURCES.md)).
 - **Copy-on-write or ephemeral**: throwaway containers per run make "reset to clean" a one-liner.
 
@@ -136,6 +145,7 @@ This module *is* a security consideration; the checklist form:
 4. Shared long-lived containers accumulating state across tasks.
 5. Image pins that float ("latest") — irreproducible environments, invisible supply-chain drift.
 6. Testing isolation in staging with benign payloads, then meeting the adversarial payload in production.
+7. Reading a workspace's tidy behavior (atomic writes, path checks) as isolation. Those properties make the *tools* predictable; they say nothing about what the process running the tools can reach.
 
 ## 13. Interview questions
 
@@ -147,7 +157,7 @@ This module *is* a security consideration; the checklist form:
 
 ## 15. References
 
-Code: [`harness/sandbox.py`](../../harness/sandbox.py) (policy boundary, honestly labeled). Case studies: [Codex](../../case-studies/openai-codex.md) (per-worktree apps, sandboxed runs), [OpenHands](../../case-studies/openhands.md) (containerized runtime). Primary: [SOURCES.md #1](../../research/SOURCES.md). Benchmarks: [SWE-bench](../../datasets/swe-bench.md), [Terminal-Bench](../../datasets/terminal-bench.md) — container-per-task as method.
+Code: [`harness/sandbox.py`](../../harness/sandbox.py) (policy boundary, honestly labeled), [`harness/container.py`](../../harness/container.py) (the same file operations inside a container). Case studies: [Codex](../../case-studies/openai-codex.md) (per-worktree apps, sandboxed runs), [OpenHands](../../case-studies/openhands.md) (containerized runtime). Primary: [SOURCES.md #1](../../research/SOURCES.md). Benchmarks: [SWE-bench](../../datasets/swe-bench.md), [Terminal-Bench](../../datasets/terminal-bench.md) — container-per-task as method.
 
 ## 16. Completion criteria
 
