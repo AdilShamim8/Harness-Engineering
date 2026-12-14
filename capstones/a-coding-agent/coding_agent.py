@@ -7,14 +7,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from harness.agent import AgentHarness
 from harness.context import ContextManager
 from harness.events import EventLog, TickClock
-from harness.permissions import AutoApprove, PermissionPolicy, Rule
+from harness.permissions import AutoDeny, PermissionPolicy, Rule
 from harness.providers import MockModel
 from harness.sandbox import WorkspaceSandbox, workspace_tools
 from harness.spec import TaskSpec, file_exists, tool_called
 from harness.tools import ToolRegistry
 
 
-def build_coding_agent(script, write_scope="src/"):
+def build_coding_agent(script, write_scope="src/", approvals=None):
     sandbox = WorkspaceSandbox()
     registry = ToolRegistry()
     for tool in workspace_tools(sandbox):
@@ -29,7 +29,9 @@ def build_coding_agent(script, write_scope="src/"):
                  argument_constraint=lambda a: str(a.get("path", "")).startswith(write_scope)),
             Rule("delete_file", "ask", "destructive"),
         ]),
-        approvals=AutoApprove(),
+        # Deletes need a human. The offline capstone has none, so it refuses
+        # them; an interactive deployment supplies a real ApprovalInterface.
+        approvals=approvals or AutoDeny(),
         context=ContextManager(system_prompt="coding agent: small verified changes"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),
