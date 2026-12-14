@@ -52,16 +52,14 @@ def d1_default_harness_runs_any_tool() -> None:
 
 
 def d2_with_timeout_never_times_out() -> None:
-    controller = RetryController()
+    controller = RetryController(call_timeout=0.05)
     start = time.monotonic()
-    try:
-        controller.with_timeout(0.05, time.sleep, 0.4)
-        timed_out = False
-    except TimeoutError:
-        timed_out = True
+    outcome = controller.with_retries(time.sleep, 0.4, idempotent=False)
     elapsed = time.monotonic() - start
-    report("D2 with_timeout does not enforce its deadline", not timed_out and elapsed >= 0.3,
-           f"timeout=0.05s, call returned after {elapsed:.2f}s, raised={timed_out}")
+    report("D2 with_timeout does not enforce its deadline",
+           elapsed >= 0.3,
+           f"call_timeout=0.05s, the caller is back after {elapsed:.2f}s, "
+           f"outcome_unknown={outcome.outcome_unknown}")
 
 
 def d3_metrics_stubs() -> None:
