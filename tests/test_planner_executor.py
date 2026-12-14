@@ -3,7 +3,7 @@
 import pytest
 
 from harness.executor import Executor
-from harness.permissions import PermissionPolicy, Rule
+from harness.permissions import PermissionPolicy, Rule, allow_all
 from harness.planner import TemplatePlanner
 from harness.retry import RetryController
 from harness.sandbox import WorkspaceSandbox, workspace_tools
@@ -58,7 +58,8 @@ def _registry_with_failing_tool(fail_times: int):
 
 def test_executor_runs_steps_with_retries():
     registry, sandbox = _registry_with_failing_tool(1)
-    executor = Executor(registry, retry=RetryController(max_attempts=3, base_delay=0.0))
+    executor = Executor(registry, policy=allow_all("test: retry behaviour only"),
+                        retry=RetryController(max_attempts=3, base_delay=0.0))
     plan = TemplatePlanner().plan("t", hint_steps=[
         {"step_id": "flaky", "description": "call flaky", "tool": "flaky_tool"},
     ])
@@ -116,8 +117,9 @@ def test_executor_events_are_emitted():
     registry = ToolRegistry()
     for tool in workspace_tools(sandbox):
         registry.register(tool)
-    executor = Executor(registry, retry=RetryController(max_attempts=1, base_delay=0.0))
     events: list[tuple] = []
+    executor = Executor(registry, policy=allow_all("test: event emission only"),
+                        retry=RetryController(max_attempts=1, base_delay=0.0))
     plan = TemplatePlanner().plan("t", hint_steps=[
         {"step_id": "one", "description": "list", "tool": "list_files"},
     ])
@@ -138,3 +140,19 @@ def test_executor_unknown_tool_fails_step():
     report = executor.run_plan(plan)
     assert not report.all_ok
     assert "unknown tool" in report.results[0].error
+
+
+def test_executor_without_a_policy_denies_every_step():
+    sandbox = WorkspaceSandbox()
+    registry = ToolRegistry()
+    for tool in workspace_tools(sandbox):
+        registry.register(tool)
+    executor = Executor(registry, retry=RetryController(max_attempts=1, base_delay=0.0))
+    plan = TemplatePlanner().plan("t", hint_steps=[
+        {"step_id": "read", "description": "read", "tool": "read_file",
+         "arguments": {"path": "x.txt"}},
+    ])
+    report = executor.run_plan(plan)
+    assert not report.all_ok
+    assert "denied: no rule allows tool 'read_file'" in report.results[0].error
+    sandbox.destroy()
