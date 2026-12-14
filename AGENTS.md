@@ -17,7 +17,7 @@ An open-source handbook, roadmap and research laboratory for **AI harness engine
 | `paths/` | Role-based learning paths and 30/60/90-day schedules. |
 | `research/` | Verified sources, literature review, competitive analysis, gap analysis. `research/SOURCES.md` is the evidence registry. |
 | `datasets/` | Benchmark dataset catalog, cards, manifests, data dictionary. |
-| `benchmarks/`, `experiments/` | Benchmark adapters and reproducible experiment runners + results. |
+| `experiments/` | The **Same Model, Different Harness** suite: reproducible experiment runners, committed raw results and reports. |
 | `case-studies/` | Publicly documented architecture studies of real agent systems. |
 | `interviews/` | Question bank (provenance-labeled), coding challenges, system-design cases, mock interviews. |
 | `flashcards/` | Spaced-repetition decks (JSON, Anker-compatible plain JSON). |
