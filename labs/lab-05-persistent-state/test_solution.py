@@ -5,7 +5,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "solution"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from state_lab import MemoryBook, audit, build, run_with_recovery  # noqa: E402
+from state_lab import (  # noqa: E402
+    MemoryBook,
+    audit,
+    build,
+    resume_from,
+    run_with_recovery,
+)
 
 from harness.checkpoints import CheckpointManager  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
@@ -35,12 +41,29 @@ def test_interrupt_capture_and_resume_finishes(tmp_path):
     assert report["status"] == "interrupted"
     assert report["files_so_far"] == ["a.txt"]
     assert report["context_messages_saved"] >= 2
+    # The checkpoint carries the task itself, not just the conversation.
+    assert report["criteria_saved"] == 2
+    assert report["turns_completed"] == 1
 
-    from state_lab import resume_from
+    # A fresh harness: empty context, but the workspace the checkpoint names.
+    outcome = resume_from(manager, lambda root=None: build(RESUME_SCRIPT, workspace_root=root))
+    assert outcome["status"] == "verified"
+    assert outcome["outcome"] == "verified_success"
+    assert outcome["verified"] is True
+    assert outcome["files"] == ["a.txt", "b.txt"]
+    assert outcome["resumed_from"] == "two-step-cp001"
 
-    outcome = resume_from(manager, lambda: build(RESUME_SCRIPT))
-    assert outcome["status"] in ("completed", "verified")
-    assert "b.txt" in outcome["files"]
+
+def test_resume_into_an_empty_workspace_fails_verification(tmp_path):
+    """A checkpoint names the workspace; it does not contain the files."""
+    manager = CheckpointManager(tmp_path / "cps")
+    run_with_recovery(build(FULL_SCRIPT), make_spec(), manager, interrupt_after=1)
+
+    # The factory ignores the recorded root, so this harness gets a new workspace.
+    outcome = resume_from(manager, lambda root=None: build(RESUME_SCRIPT))
+    assert outcome["status"] == "failed_verification"
+    assert outcome["files"] == ["b.txt"]  # a.txt from session 1 is not here
+    assert outcome["verified"] is False
 
 
 def test_resume_without_checkpoint_redoes_work(tmp_path):
