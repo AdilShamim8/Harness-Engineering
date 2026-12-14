@@ -15,6 +15,12 @@ Whatever happens, the call ends as a :class:`ToolCallRecord` plus one event
 that closes the ``tool_call`` event (``tool_result``, ``tool_error``,
 ``permission_denied``, ``duplicate_suppressed`` or ``retry_refused``), each
 tagged with the sequence number of the call it closes.
+
+Each attempt is waited for for ``timeout`` seconds. A call that runs longer
+is *abandoned, not stopped* (:mod:`harness.timeouts`): its thread keeps
+running, so for a non-idempotent tool the outcome is unknown. Such a call
+is recorded as ``outcome_unknown`` and the same call is refused until
+``resolve_pending_operation()`` settles it.
 """
 
 from __future__ import annotations
@@ -29,7 +35,7 @@ class CallRunner:
     """Executes one call against a registry under a policy and recovery state."""
 
     def __init__(self, registry: ToolRegistry, policy, approvals, retry, context,
-                 events, recovery: RunRecovery) -> None:
+                 events, recovery: RunRecovery, timeout: float | None = None) -> None:
         self.registry = registry
         self.policy = policy
         self.approvals = approvals
@@ -37,6 +43,7 @@ class CallRunner:
         self.context = context
         self.events = events
         self.recovery = recovery
+        self.timeout = timeout  # seconds to wait per attempt; None for no limit
 
     def execute(self, call: ToolCall) -> ToolCallRecord:
         """Run one tool call through every check. Never raises."""
@@ -69,7 +76,7 @@ class CallRunner:
 
         outcome = self.retry.with_retries(
             lambda name=call.name, args=arguments: self.registry.execute(name, args),
-            idempotent=bool(tool.idempotent),
+            idempotent=bool(tool.idempotent), timeout=self.timeout,
         )
         if outcome.ok and bool(outcome.result.ok):
             rendered = outcome.result.render()
@@ -78,7 +85,14 @@ class CallRunner:
             self.recovery.note_completed(call.name, arguments, bool(tool.idempotent))
             return ToolCallRecord(call.id, call.name, call.arguments, ok=True, rendered=rendered)
         error = str(outcome.result.error) if outcome.ok else str(outcome.error)
-        return self._record_tool_error(call, call_event.seq, error, attempts=outcome.attempts)
+        if outcome.outcome_unknown:
+            # The call was abandoned, not stopped: its effect may still land,
+            # so the same call may not be repeated until someone settles it.
+            self.recovery.refuse(operation_signature(call.name, arguments))
+            error += ("; check whether its effect already happened — resolve_pending_operation() "
+                      "settles it before the call may be repeated")
+        return self._record_tool_error(call, call_event.seq, error, attempts=outcome.attempts,
+                                       outcome_unknown=outcome.outcome_unknown)
 
     def _refuse_repeat(self, call: ToolCall, call_seq: int, arguments: dict,
                        guard: str) -> ToolCallRecord:
@@ -102,9 +116,13 @@ class CallRunner:
         return ToolCallRecord(call.id, call.name, call.arguments, ok=ok, rendered=observation,
                               extra=extra)
 
-    def _record_tool_error(self, call: ToolCall, call_seq: int, error: str,
-                           attempts: int) -> ToolCallRecord:
+    def _record_tool_error(self, call: ToolCall, call_seq: int, error: str, attempts: int,
+                           outcome_unknown: bool = False) -> ToolCallRecord:
         self.context.add_tool_result(call.name, f"TOOL ERROR: {error}")
+        unknown = {"outcome_unknown": True,
+                   "signature": operation_signature(call.name, call.arguments)} if outcome_unknown else {}
         self.events.append("tool_error", name=call.name, error=error, attempts=attempts,
-                           call_seq=call_seq)
-        return ToolCallRecord(call.id, call.name, call.arguments, ok=False, rendered=str(error))
+                           call_seq=call_seq, **unknown)
+        extra = {"unknown_outcome": True} if outcome_unknown else {}
+        return ToolCallRecord(call.id, call.name, call.arguments, ok=False, rendered=str(error),
+                              extra=extra)
