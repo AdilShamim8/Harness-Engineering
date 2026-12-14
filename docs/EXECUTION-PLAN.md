@@ -40,6 +40,29 @@ The persistent, append-only work log. A session picks up from here — do not re
 2. Longitudinal re-verification cadence for the evidence registry (scheduled workflow exists; data accrues over time).
 3. First external contributor cycle: triage good-first-issues, apply the contribution guide in practice.
 
+## Mission: a world-class learning platform (started 2026-12-14)
+
+Audit and evidence: [AUDIT.md](AUDIT.md). Status legend: ⬜ todo · 🔶 partial · ✅ done. The "Remaining" column lists what is still open, so a new session can resume without re-deriving anything.
+
+| Phase | Deliverable | Status | Remaining |
+| --- | --- | --- | --- |
+| 0 | Audit with reproduced defects (`docs/AUDIT.md`, `scripts/dev/reproduce_audit_defects.py`) | ✅ | — |
+| 1 | MiniHarness correctness: permissions, approvals, timeouts, sandbox, recovery, metrics | ⬜ | all |
+| 2 | Design tokens with validated contrast | ⬜ | all |
+| 3 | Content registry, derived counts, canonical experiment results | ⬜ | all |
+| 4 | Homepage | ⬜ | all |
+| 5 | Handbook rendering | ⬜ | all |
+| 6 | Local search | ⬜ | all |
+| 7 | Learning paths and local progress | ⬜ | all |
+| 8 | Simulators | ⬜ | all |
+| 9 | Interview study mode and spaced repetition | ⬜ | all |
+| 10 | Research library and dataset explorer | ⬜ | all |
+| 11 | Experiments repaired and regenerated | ⬜ | all |
+| 12 | Curriculum depth | ⬜ | all |
+| 13 | README | ⬜ | all |
+| 14 | CI gates and browser tests | ⬜ | all |
+| 15 | Visual verification and delivery report | ⬜ | all |
+
 ## Resuming after an interruption
 
 1. Read [PROGRESS.md](../PROGRESS.md) (state) and this file's phase table.
