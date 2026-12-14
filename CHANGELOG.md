@@ -39,7 +39,13 @@ All notable changes to Harness Engineering are documented here. The format follo
 - n/a
 
 ### Fixed
-- n/a
+- Permissions: rules are the documented glob style, a rule or approval interface that raises no longer crashes a run, automatic approval is scoped to named tools, and destructive tools are no longer auto-approved in examples and labs.
+- Agent loop: built without a policy it allows no tool call; unknown tools, invalid arguments and model errors end the run with a distinct outcome; a run deadline and a per-call tool timeout are separate.
+- Timeouts: a call that exceeds its limit is abandoned, not stopped. A timed-out non-idempotent call has an unknown outcome, is never retried, and stays refused until someone settles it (`resolve_pending_operation`).
+- Recovery: a checkpoint carries the task, its criteria, the remaining budget and the side-effect guards, so a resumed run is verified against the original criteria and does not repeat a completed side effect.
+- Workspace: writes are atomic, symbolic links are refused, files and the workspace have size limits, and a sandbox removes only a directory it created.
+- Metrics: cost per success is `None` (undefined) when nothing succeeded, and derived state reads each call's outcome from the event that closes it.
+- Hosted provider: sends a bearer token from `HARNESS_API_KEY` and takes a configurable network timeout.
 
 ## Versioning promise
 
