@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .permissions import enforce
+from .permissions import PermissionPolicy, enforce
 from .retry import RetryController
 from .tools import ToolRegistry
 
@@ -53,10 +53,13 @@ class ExecutionReport:
 
 
 class Executor:
+    """Runs plan steps. Like the agent loop, the executor denies by default:
+    built without a policy, it allows no tool call."""
+
     def __init__(self, registry: ToolRegistry, policy=None, approvals=None,
                  retry: RetryController | None = None) -> None:
         self.registry = registry
-        self.policy = policy
+        self.policy = policy if policy is not None else PermissionPolicy()
         self.approvals = approvals
         self.retry = retry or RetryController()
 
@@ -64,16 +67,16 @@ class Executor:
         if step.tool is None:
             return StepResult(step.step_id, step.description, ok=True,
                               output="no tool assigned; considered complete")
-        # permission gate
-        if self.policy is not None:
-            decision = enforce(self.policy, self.approvals, step.tool, step.arguments)
-            if not decision.allowed:
-                return StepResult(step.step_id, step.description, ok=False,
-                                  error=f"denied: {decision.reason}")
+        # A capability that does not exist is a tool error, not a policy decision.
         tool = self.registry.get(step.tool)
         if tool is None:
             return StepResult(step.step_id, step.description, ok=False,
                               error=f"unknown tool '{step.tool}'")
+        # permission gate
+        decision = enforce(self.policy, self.approvals, step.tool, step.arguments)
+        if not decision.allowed:
+            return StepResult(step.step_id, step.description, ok=False,
+                              error=f"denied: {decision.reason}")
         outcome = self.retry.with_retries(
             lambda: self.registry.execute(step.tool, step.arguments),
             idempotent=tool.idempotent,
