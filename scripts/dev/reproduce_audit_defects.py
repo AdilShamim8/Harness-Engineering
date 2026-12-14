@@ -125,15 +125,36 @@ def d6_experiment_ignores_task_script() -> None:
            not same, "per-task scripts exist, but the runner never passes the task to the factory")
 
 
-def d7_temp_workspaces_leak_without_destroy() -> None:
-    import glob
+def d9_sandbox_follows_links_and_removes_any_root() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        (base / "outside.txt").write_text("outside", encoding="utf-8")
+        box = WorkspaceSandbox(root=base / "ws")
+        try:
+            (base / "ws" / "link.txt").symlink_to(base / "outside.txt")
+            link_listed = "link.txt" in box.list_files()
+        except OSError:
+            link_listed = False  # this platform cannot create links
+        (base / "project").mkdir()
+        (base / "project" / "work.txt").write_text("work", encoding="utf-8")
+        project = WorkspaceSandbox(base / "project")
+        removed_someone_elses_directory = project.destroy() and not (base / "project").exists()
+        report("D9 sandbox follows links and removes any root",
+               link_listed or removed_someone_elses_directory,
+               f"a link to an outside file is listed as a workspace file: {link_listed}; "
+               f"destroy() removed a directory it did not create: {removed_someone_elses_directory}")
 
-    before = set(glob.glob("/tmp/miniharness-workspace-*"))
-    for _ in range(3):
-        WorkspaceSandbox()  # caller forgets destroy(): the temp dir stays forever
-    leaked = set(glob.glob("/tmp/miniharness-workspace-*")) - before
-    report("D7 default sandboxes leak temp directories", len(leaked) == 3,
-           f"3 sandboxes created, {len(leaked)} temp dirs left behind without destroy()")
+
+def d10_temp_workspaces_leak_without_destroy() -> None:
+    import gc
+
+    boxes = [WorkspaceSandbox() for _ in range(3)]  # the caller forgets destroy()
+    roots = [box.root for box in boxes]
+    del boxes
+    gc.collect()
+    left = sum(1 for root in roots if root.exists())
+    report("D10 default sandboxes leak temp directories", left == 3,
+           f"3 sandboxes created and dropped without destroy(): {left} temp dirs left behind")
 
 
 def main() -> None:
@@ -143,7 +164,8 @@ def main() -> None:
     d4_resume_drops_criteria_and_budget()
     d5_checkpoint_id_escapes_directory()
     d6_experiment_ignores_task_script()
-    d7_temp_workspaces_leak_without_destroy()
+    d9_sandbox_follows_links_and_removes_any_root()
+    d10_temp_workspaces_leak_without_destroy()
 
 
 if __name__ == "__main__":
