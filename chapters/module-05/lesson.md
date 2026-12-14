@@ -34,10 +34,19 @@ Append every meaningful action (model call, tool call, observation, decision) to
 
 ### 4.3 Checkpoints: snapshots plus offsets
 
-A checkpoint is a durable snapshot of *volatile* state: the context messages, system prompt, scratchpad, pending steps, plus the event-log position. MiniHarness's `CheckpointManager` writes JSON snapshots to disk (`capture`, `save`, `load`, `latest`). Two disciplines make checkpoints trustworthy:
+A checkpoint is a durable snapshot of *volatile* state: the context messages, system prompt, scratchpad, pending steps, plus the event-log position. A snapshot of the conversation alone is not enough to resume *the same run*. The fresh session would not know what "done" means (no acceptance criteria), how much turn budget is left, or which operations already happened — so it could finish unchecked, overrun its budget, or repeat a side effect such as sending the same email twice. `harness.checkpoint(manager)` therefore also stores the task spec, the turns already completed, the calls that completed and the call that was in flight when the run stopped. `CheckpointManager` writes the record as JSON (`save`, `load`, `latest`).
+
+The recovery state is derived from the event log (`harness/recovery.py`), never from the loop's memory: the log is the source of truth (ADR-003), so a process that dies takes nothing with it. On resume (`harness.resume(checkpoint)`) two guards follow from that state:
+
+- A **completed** non-idempotent call is not repeated: an exact repeat is skipped as a duplicate.
+- An **interrupted** non-idempotent call has an *unknown* outcome. It stays refused until someone checks whether the effect happened and settles it with `resolve_pending_operation(completed=True_or_False)`. The harness cannot guess.
+
+One thing a checkpoint does not contain is the workspace. It stores the path; the new harness must be pointed at it, or the resumed run is verified against an empty directory (Lab 05 shows both outcomes).
+
+Two disciplines make checkpoints trustworthy:
 
 1. **Checkpoint before risky operations**, not after — the window where you lose work is between the last checkpoint and the crash.
-2. **Resumability must be tested**: `test_agent.py::test_resume_continues_from_checkpoint` runs interrupt → capture → resume and asserts the resumed agent finishes the job. If you cannot demonstrate resume, you do not have resume.
+2. **Resumability must be tested**: `tests/test_agent_recovery.py` runs interrupt → checkpoint → resume and asserts that the resumed run keeps its criteria and its remaining budget and never repeats a completed side effect. If you cannot demonstrate resume, you do not have resume.
 
 ### 4.4 The §3 answer: inventory + summary beats raw context
 
@@ -71,9 +80,9 @@ flowchart TD
 
 `examples/run_example.py` performs a full crash-and-resume cycle:
 
-1. An agent starts a two-file task and is **interrupted** after the first file (cooperative cancellation — Module 02).
-2. A **checkpoint** is captured (context + pending steps) and saved.
-3. A **fresh harness** — new process, empty context — resumes from the checkpoint and finishes.
+1. An agent starts a two-file task that has acceptance criteria and is **interrupted** after the first file (cooperative cancellation — Module 02).
+2. One **checkpoint** is saved: the conversation, the task with its criteria, the turns already used and the record of the calls that completed.
+3. A **fresh harness** — new process, empty context, the same workspace — resumes from the checkpoint, finishes the task and is **verified** against the original criteria.
 4. The event log's `derive_state` shows what each session did; the inventory records item-level progress.
 
 ```bash
@@ -124,6 +133,7 @@ You find a checkpoint file with 400 KB of context messages and `pending_steps: [
 3. "Resume" that is actually "restart from scratch, hoping the files line up" — untested.
 4. Resuming full stale context instead of rebuilding from inventory — paying tokens to inherit old mistakes.
 5. No retention policy on event logs until disk fills mid-task.
+6. A checkpoint that saves only the chat: the resumed run has no acceptance criteria, no budget and no memory of the side effects it already caused.
 
 ## 13. Interview questions
 
@@ -135,7 +145,7 @@ You find a checkpoint file with 400 KB of context messages and `pending_steps: [
 
 ## 15. References
 
-Code: [`harness/state.py`](../../harness/state.py), [`harness/checkpoints.py`](../../harness/checkpoints.py), [`harness/inventory.py`](../../harness/inventory.py). Primary: [SOURCES.md #2](../../research/SOURCES.md) (Anthropic long-running pattern). Durable-execution comparison in [case-studies/README.md](../../case-studies/README.md).
+Code: [`harness/state.py`](../../harness/state.py), [`harness/checkpoints.py`](../../harness/checkpoints.py), [`harness/recovery.py`](../../harness/recovery.py), [`harness/resume.py`](../../harness/resume.py), [`harness/inventory.py`](../../harness/inventory.py). Primary: [SOURCES.md #2](../../research/SOURCES.md) (Anthropic long-running pattern). Durable-execution comparison in [case-studies/README.md](../../case-studies/README.md).
 
 ## 16. Completion criteria
 
