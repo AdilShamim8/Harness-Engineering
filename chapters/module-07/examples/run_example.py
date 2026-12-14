@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from harness.executor import Executor  # noqa: E402
+from harness.permissions import PermissionPolicy, Rule  # noqa: E402
 from harness.planner import TemplatePlanner  # noqa: E402
 from harness.retry import FlakyOperation, RetryController  # noqa: E402
 from harness.tools import Tool, ToolRegistry  # noqa: E402
@@ -67,7 +68,16 @@ PLAN_STEPS = [
 def run_configuration(name: str, fail_times: int) -> None:
     print(f"--- {name} ---")
     registry = build_registry(fail_times)
-    executor = Executor(registry, retry=RetryController(max_attempts=3, base_delay=0.0))
+    # The executor denies by default, so the plan states what it may do. A
+    # deployment would put email_report on an "ask" rule with a human approver.
+    executor = Executor(
+        registry,
+        policy=PermissionPolicy([
+            Rule("fetch_*", "allow", "read-only data fetches"),
+            Rule("email_report", "allow", "offline example: no human in the loop"),
+        ]),
+        retry=RetryController(max_attempts=3, base_delay=0.0),
+    )
     plan = TemplatePlanner().plan("weekly report", hint_steps=PLAN_STEPS)
     report = executor.run_plan(plan)
     for result in report.results:
