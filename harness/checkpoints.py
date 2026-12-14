@@ -26,7 +26,8 @@ _CHECKPOINT_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
 _FIELDS = (
     "checkpoint_id", "task_id", "created_at", "context_messages", "system_prompt", "scratch",
     "pending_steps", "status", "note", "spec", "turns_completed", "event_offset",
-    "pending_operation", "prior_tool_calls", "prior_ledger", "workspace_root",
+    "pending_operation", "completed_operations", "prior_tool_calls", "refused_operations",
+    "prior_ledger", "workspace_root",
 )
 
 
@@ -57,7 +58,9 @@ class Checkpoint:
     turns_completed: int = 0  # turns finished before the checkpoint
     event_offset: int = 0  # number of events logged before the checkpoint
     pending_operation: dict | None = None  # tool call in flight when the run stopped
+    completed_operations: list[dict] = field(default_factory=list)  # successful non-idempotent calls
     prior_tool_calls: list[dict] = field(default_factory=list)  # [{"name", "ok"}] from earlier sessions
+    refused_operations: list[str] = field(default_factory=list)  # signatures that must not be replayed
     prior_ledger: dict = field(default_factory=dict)  # token/cost totals from earlier sessions
     workspace_root: str = ""  # where the run's files live; the workspace is restored separately
 
@@ -128,8 +131,9 @@ class CheckpointManager:
         """Convenience: snapshot current context and session state.
 
         ``recovery`` carries the durable fields (``spec``, ``turns_completed``,
-        ``event_offset``, ``pending_operation``, ``prior_tool_calls``,
-        ``prior_ledger``, ``workspace_root``).
+        ``event_offset``, ``pending_operation``, ``completed_operations``,
+        ``prior_tool_calls``, ``refused_operations``, ``prior_ledger``,
+        ``workspace_root``).
         """
         return Checkpoint(
             checkpoint_id=self.make_id(task_id, sequence),
