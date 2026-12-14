@@ -12,7 +12,7 @@ from harness.agent import AgentHarness  # noqa: E402
 from harness.context import ContextManager  # noqa: E402
 from harness.evalrun import EvaluationRunner, HarnessConfig, TaskSuite  # noqa: E402
 from harness.events import EventLog, TickClock  # noqa: E402
-from harness.permissions import AutoApprove, PermissionPolicy, Rule  # noqa: E402
+from harness.permissions import PermissionPolicy, Rule, allow_all  # noqa: E402
 from harness.providers import MockModel  # noqa: E402
 from harness.sandbox import WorkspaceSandbox, workspace_tools  # noqa: E402
 from harness.spec import TaskSpec, file_exists  # noqa: E402
@@ -31,8 +31,8 @@ def _agent(script, with_policy: bool):
     return AgentHarness(
         model=MockModel([dict(step) for step in script]),
         registry=registry,
-        policy=PermissionPolicy(rules) if with_policy else None,
-        approvals=AutoApprove() if with_policy else None,
+        # "No policy" is now an explicit allow-all: the loop denies by default.
+        policy=PermissionPolicy(rules) if with_policy else allow_all("lab 16 ungated baseline"),
         context=ContextManager(system_prompt="regression lab"),
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),
