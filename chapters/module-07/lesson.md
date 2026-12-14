@@ -40,7 +40,17 @@ The three-part contract from Modules 02/04, now at orchestration level:
 2. **Non-idempotent + any failure** → *no* automatic retry — surface to a decision (human gate or plan policy). A retried `send_email` is two emails; a retried `charge` is two charges.
 3. **Permanent failures** (schema rejections, unknown tools) → never retry; the step (not the call) needs repair.
 
-Timeouts belong to the *process boundary* (Module 06): a cooperative timeout flag is documentation, not enforcement. A step that can hang needs a killable environment.
+Timeouts are the part of this contract most often written down and least often honored, because "a timeout" names several mechanisms that differ in exactly one thing: *what each one can stop*.
+
+- **Cooperative `Deadline`** — the operation polls `deadline.check()` between units of work. It stops only code that asks; a cooperative flag is a protocol between two pieces of your own code, not enforcement.
+- **Thread deadline** (`run_with_thread_deadline`) — *the caller stops waiting; the work does not stop.* Python cannot kill a thread, so the abandoned handler runs to completion and its side effects still happen. The deadline is also only as prompt as the GIL allows: a worker inside a long C call keeps the caller blocked until it finishes, and the caller then gets the late result with no exception.
+- **Process deadline** (`run_with_process_deadline`) — the only mechanism that stops a synchronous call: it runs in a child process that is killed at the deadline. Work finished before the kill stays done (a kill is not a rollback); the call must be importable and picklable, and starting the process counts against the deadline.
+- **Async cancellation** (`with_timeout_async`) — the coroutine is cancelled at its next `await`, so its `finally` blocks run and it can clean up. A coroutine that never awaits cannot be interrupted.
+- **A network timeout** is a fifth kind: `urlopen(timeout=...)` bounds how long the caller waits for bytes and says nothing about whether the server finished the request.
+
+The rule that follows: whenever a timeout stops the *waiting* rather than the *work*, a timed-out non-idempotent step has an **unknown outcome** — it may have taken effect. MiniHarness's retry controller therefore retries a timed-out idempotent step and never retries a non-idempotent one. The step is reported with `outcome_unknown=True`, the same call is refused until someone checks whether the effect happened and settles it (`resolve_pending_operation(completed=True)` or `completed=False`), and that refusal survives a checkpoint and resume. A step that must actually be *stopped* — a CPU-bound call, a hanging native library, a regular expression with catastrophic backtracking — needs the process boundary (Module 06).
+
+`examples/timeouts.py` runs the same operation under each mechanism and prints what had finished when the caller returned.
 
 ### 4.4 The §3 answer: failure is routed, not absorbed
 
@@ -77,6 +87,12 @@ flowchart TD
 
 ```bash
 python chapters/module-07/examples/run_example.py
+```
+
+A second example isolates the timeout contract. `examples/timeouts.py` renders a three-step report under each mechanism and prints the log of finished steps when the caller gets control back: the cooperative deadline stops where it asks, the abandoned thread finishes the remaining step anyway, the killed process does not, the cancelled coroutine runs its cleanup, and a network timeout returns while the server is still working.
+
+```bash
+python chapters/module-07/examples/timeouts.py
 ```
 
 ## 7. Realistic industry application
@@ -125,6 +141,8 @@ Report: `step c: failed (not retryable: non-idempotent) — email send: 429 rate
 4. One giant step ("do the migration") — no cheap verify, no narrow retry.
 5. Cycles or implicit ordering assumptions in hand-written plans (test for both).
 6. The planner doing execution work (e.g., calling tools to "check") — keep the boundary testable.
+7. Treating a timeout as proof that the step did not happen. A thread or network timeout stops the waiting, not the work: the handler may finish later. A timed-out non-idempotent step has an unknown outcome and must be checked, not retried.
+8. Expecting a thread deadline to interrupt anything. It cannot kill the worker, and while the worker holds the GIL the caller cannot even wake up; only a process boundary stops a synchronous call.
 
 ## 13. Interview questions
 
@@ -136,12 +154,13 @@ Report: `step c: failed (not retryable: non-idempotent) — email send: 429 rate
 
 ## 15. References
 
-Code: [`harness/planner.py`](../../harness/planner.py), [`harness/executor.py`](../../harness/executor.py), [`harness/retry.py`](../../harness/retry.py). Case studies: [LangGraph](../../case-studies/langgraph.md) (graph orchestration), [OpenAI Codex](../../case-studies/openai-codex.md) (small-steps throughput). Primary: [SOURCES.md #1, #2](../../research/SOURCES.md).
+Code: [`harness/planner.py`](../../harness/planner.py), [`harness/executor.py`](../../harness/executor.py), [`harness/retry.py`](../../harness/retry.py), [`harness/timeouts.py`](../../harness/timeouts.py), [`examples/timeouts.py`](examples/timeouts.py) (each timeout mechanism, demonstrated). Case studies: [LangGraph](../../case-studies/langgraph.md) (graph orchestration), [OpenAI Codex](../../case-studies/openai-codex.md) (small-steps throughput). Primary: [SOURCES.md #1, #2](../../research/SOURCES.md).
 
 ## 16. Completion criteria
 
 - [ ] Wrote a plan with explicit dependencies and a critical step, and ran it
 - [ ] Explained the three-part retry contract (idempotent/permanent/non-idempotent)
+- [ ] Ran `examples/timeouts.py` and said, for each mechanism, whether the work stopped or only the waiting — and what happens to a timed-out non-idempotent step
 - [ ] Answered §3 correctly and justified the policy answer
 - [ ] Modified the example so the failing step is non-critical and explained the report
 - [ ] Scored ≥ 8/10 on the quiz
