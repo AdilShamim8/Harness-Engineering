@@ -293,10 +293,14 @@ def judge_panel_vote(scores: dict[str, list[int]]) -> dict[str, int]:
 
 
 def cost_per_success(spend: float, successes: int, failures: int,
-                     human_triage_usd: float = 5.0) -> float:
-    """Total cost (spend + human failure term) per successful task."""
+                     human_triage_usd: float = 5.0) -> float | None:
+    """Total cost (spend + human failure term) per successful task.
+
+    ``None`` when nothing succeeded: the ratio is undefined, and ``0.0``
+    would describe the worst outcome as the cheapest one.
+    """
     if successes <= 0:
-        return 0.0
+        return None
     return round((spend + failures * human_triage_usd) / successes, 4)
 
 

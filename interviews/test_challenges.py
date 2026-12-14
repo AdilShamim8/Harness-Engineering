@@ -200,7 +200,8 @@ def test_22_judge_panel_vote():
 def test_23_cost_per_success():
     # spend 10, 2 successes, 8 failures at $5 human triage:
     assert cost_per_success(10.0, 2, 8) == round((10 + 40) / 2, 4)
-    assert cost_per_success(10.0, 0, 10) == 0.0
+    # no successes: the ratio is undefined (None), never 0.0
+    assert cost_per_success(10.0, 0, 10) is None
 
 
 def test_24_lease_epoch():
