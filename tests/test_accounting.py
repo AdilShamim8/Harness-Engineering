@@ -41,8 +41,14 @@ def test_summary_shape():
     assert "cost_usd" in summary
 
 
-def test_cost_per_success_handles_zero_successes():
-    assert cost_per_success([], successes=0) == 0.0
+def test_cost_per_success_is_undefined_when_nothing_succeeds():
+    ledgers = []
+    for _ in range(3):
+        ledger = Ledger(task_id="t")
+        ledger.record("frontier-hosted", TokenUsage(1000, 1000))  # $18 each, all failed
+        ledgers.append(ledger)
+    assert cost_per_success(ledgers, successes=0) is None  # not 0.0: that would read as free
+    assert sum(ledger.cost_usd() for ledger in ledgers) == 54.0  # the spend itself is known
 
 
 def test_cost_per_success_divides_total():

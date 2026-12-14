@@ -73,8 +73,14 @@ class Ledger:
 
 
 def cost_per_success(ledgers: list[Ledger], successes: int,
-                     prices: dict[str, tuple[float, float]] | None = None) -> float:
-    """Cost per successful task. Returns 0.0 when nothing succeeded (avoid inf)."""
+                     prices: dict[str, tuple[float, float]] | None = None) -> float | None:
+    """Cost per successful task, or ``None`` when nothing succeeded.
+
+    With no successes the ratio is undefined. Returning ``0.0`` would read
+    as "free" for the most expensive outcome there is: every task failed
+    and all of the spend is still in the ledgers. Callers that need a
+    number must decide what an undefined value means for them and say so.
+    """
     if successes <= 0:
-        return 0.0
+        return None
     return round(sum(ledger.cost_usd(prices) for ledger in ledgers) / successes, 6)
