@@ -15,8 +15,12 @@ Three layers (Module 05):
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from .recovery import TERMINAL_EVENTS
 
 
 @dataclass
@@ -57,8 +61,22 @@ class PersistentMemory:
         return sorted(self._data)
 
     def save(self) -> None:
+        """Write atomically: a reader or a crashed process never finds a
+        half-written memory file; the previous content stays until the new
+        content is complete."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self._data, sort_keys=True, indent=2), encoding="utf-8")
+        content = json.dumps(self._data, sort_keys=True, indent=2)
+        handle, temp = tempfile.mkstemp(dir=self.path.parent, prefix=f".{self.path.name}.",
+                                        suffix=".tmp")
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8") as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp, self.path)
+        except BaseException:
+            Path(temp).unlink(missing_ok=True)
+            raise
 
     def as_dict(self) -> dict:
         return dict(self._data)
@@ -70,6 +88,14 @@ def derive_state(event_log) -> dict:
     Event-sourced reconstruction: the log is the truth; this shows what a
     fresh session could learn by reading it — exactly the recovery story
     of Module 05 and the long-running pattern of Module 13.
+
+    A tool call has no outcome when it starts, so ``ok`` is read from the
+    event that closes the call (``call_seq`` names it): ``True`` for a result
+    or for a repeat that was suppressed as a duplicate, ``False`` for an
+    error, a refusal or a denial. A call still open when the log ends has
+    ``ok=None``. ``outcome`` names the closing event, and
+    ``outcome_unknown`` marks a call that timed out and may still have
+    taken effect.
     """
     summary: dict = {
         "turns": 0,
@@ -79,18 +105,33 @@ def derive_state(event_log) -> dict:
         "denied": [],
         "final_answer": None,
     }
+    open_calls: dict[int, dict] = {}  # by the sequence number of the ``tool_call`` event
+    last_opened: dict | None = None  # logs written before calls were numbered
     for event in event_log.events():
-        kind = event.kind
+        kind, data = event.kind, event.data
+        # Pair each call with the event that closes it...
+        if kind == "tool_call":
+            call = {"name": data.get("name"), "ok": None, "outcome": "open"}
+            summary["tool_calls"].append(call)
+            open_calls[event.seq] = call
+            last_opened = call
+        elif kind in TERMINAL_EVENTS:
+            call = open_calls.pop(data["call_seq"], None) if "call_seq" in data else last_opened
+            if call is not None:
+                call["ok"] = kind in ("tool_result", "duplicate_suppressed")
+                call["outcome"] = kind
+                if data.get("outcome_unknown"):
+                    call["outcome_unknown"] = True
+            last_opened = None
+        # ...and collect the run-level facts.
         if kind == "turn_start":
             summary["turns"] += 1
         elif kind == "model_call":
             summary["model_calls"] += 1
-        elif kind == "tool_call":
-            summary["tool_calls"].append({"name": event.data.get("name"), "ok": event.data.get("ok")})
         elif kind == "tool_error":
-            summary["errors"].append(event.data.get("error", ""))
+            summary["errors"].append(data.get("error", ""))
         elif kind == "permission_denied":
-            summary["denied"].append(event.data.get("tool", ""))
+            summary["denied"].append(data.get("tool", ""))
         elif kind == "final_answer":
-            summary["final_answer"] = event.data.get("answer")
+            summary["final_answer"] = data.get("answer")
     return summary
