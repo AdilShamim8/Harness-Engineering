@@ -22,7 +22,7 @@ All notable changes to Harness Engineering are documented here. The format follo
 
 ### Added — v0.3 Research laboratory
 - `datasets/` catalog: 4 verified benchmark cards (SWE-bench, Terminal-Bench, Harbor, τ²-Bench) with licenses, schemas, acquisition instructions and limitations. Further cards (GAIA, AgentBench, security suites) are listed as future work in PROGRESS.md.
-- `benchmarks/` adapters and the **Same Model, Different Harness** experiment suite: five harness configurations (A–E), incremental ablations, real executed offline results with raw JSON and processed reports; hosted-model extension labeled NOT RUN.
+- `experiments/` adapters and the **Same Model, Different Harness** experiment suite: five harness configurations (A–E), incremental ablations, real executed offline results with raw JSON and processed reports; hosted-model extension labeled NOT RUN.
 - `case-studies/` architecture studies of publicly documented agent systems (Codex, Claude Code, OpenHands, Gemini CLI, Goose, Aider, SWE-agent, Pydantic AI, LangGraph, OpenAI Agents SDK) with comparison.
 
 ### Added — v0.4 Career preparation
