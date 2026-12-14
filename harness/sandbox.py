@@ -174,8 +174,13 @@ class WorkspaceSandbox:
         self.destroy()
 
 
-def workspace_tools(sandbox: WorkspaceSandbox) -> list:
-    """Build the standard file tools bound to a sandbox (Module 04 style)."""
+def workspace_tools(sandbox):
+    """Build the standard file tools bound to a workspace (Module 04 style).
+
+    Any object with the four file operations works: a :class:`WorkspaceSandbox`
+    here, or a :class:`harness.container.ContainerWorkspace` that runs each of
+    them inside a container.
+    """
     from .tools import Tool  # local import to avoid cycles in docs examples
 
     return [
