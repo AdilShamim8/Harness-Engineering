@@ -20,6 +20,7 @@
 
 - [lesson.md](lesson.md) — the full lesson
 - [examples/run_example.py](examples/run_example.py) — a dependency graph under failure
+- [examples/timeouts.py](examples/timeouts.py) — each timeout mechanism and what it really stops
 - [quiz.md](quiz.md) — 10 questions
 - [interview-prep.md](interview-prep.md) — 8 questions with rubrics
 - Hands-on: [Lab 08](../../labs/lab-08-tracing)
