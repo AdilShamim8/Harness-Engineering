@@ -105,9 +105,17 @@ class HostedProvider(ModelProvider):
     core never instantiates this class — the gate itself demonstrates the
     harness principle that network access is a policy decision, not a
     default. No credentials are ever read from files or committed.
+
+    When ``HARNESS_API_KEY`` is set it is sent as a bearer token (a local
+    server may not need one). The key is read from the environment when a
+    request is made and is never stored on the object, logged or written to
+    an event. ``timeout`` bounds how long each request waits for a
+    response; like any network timeout it says nothing about whether the
+    server finished the request (Module 07).
     """
 
-    def __init__(self, base_url: str | None = None, model_name: str | None = None) -> None:
+    def __init__(self, base_url: str | None = None, model_name: str | None = None,
+                 timeout: float = 60.0) -> None:
         if os.environ.get("HARNESS_ALLOW_NETWORK") != "1":
             raise PermissionError(
                 "HostedProvider requires HARNESS_ALLOW_NETWORK=1 — "
@@ -115,6 +123,7 @@ class HostedProvider(ModelProvider):
             )
         self.base_url = base_url or os.environ.get("HARNESS_MODEL_BASE_URL")
         self.model_name = model_name or os.environ.get("HARNESS_MODEL_NAME")
+        self.timeout = timeout
         if not self.base_url or not self.model_name:
             raise ValueError("HARNESS_MODEL_BASE_URL and HARNESS_MODEL_NAME must be set")
 
@@ -122,13 +131,17 @@ class HostedProvider(ModelProvider):
         payload = {"model": self.model_name, "messages": messages}
         if tools:
             payload["tools"] = tools
+        headers = {"Content-Type": "application/json"}
+        api_key = os.environ.get("HARNESS_API_KEY")
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
         request = urllib.request.Request(
             f"{self.base_url.rstrip('/')}/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - explicit opt-in
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
             body = json.loads(response.read().decode("utf-8"))
         choice = body["choices"][0]["message"]
         calls = [
