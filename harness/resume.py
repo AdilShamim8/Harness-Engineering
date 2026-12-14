@@ -11,7 +11,7 @@ and :mod:`harness.recovery` (the state derived from events).
 from __future__ import annotations
 
 from .checkpoints import Checkpoint, CheckpointManager
-from .recovery import RunRecovery
+from .recovery import RunRecovery, operation_signature
 from .results import RunResult
 from .spec import TaskSpec
 from .tools import ToolCallRecord
@@ -155,20 +155,35 @@ class RecoveryMixin:
                                extra={"prior_session": True}))
         result.resumed_from = resume_summary(checkpoint)
 
-    def resolve_pending_operation(self, completed: bool) -> bool:
-        """Settle the interrupted call a checkpoint carried into this session.
+    def resolve_pending_operation(self, completed: bool, *, name: str | None = None,
+                                  arguments: dict | None = None) -> bool:
+        """Settle a call whose outcome is unknown.
 
-        ``completed=True`` records that its effect did happen (a retry is then
-        suppressed as a duplicate); ``completed=False`` records that it did
-        not (a retry is allowed). Returns ``False`` when there is nothing to
-        settle.
+        Called without ``name`` this is the interrupted call a checkpoint
+        carried into the session; with ``name`` and ``arguments`` it is that
+        exact call (for example one that timed out). ``completed=True``
+        records that its effect did happen — a repeat is then suppressed as
+        a duplicate. ``completed=False`` records that it did not, and the call
+        may be made again. Returns ``False`` when there is nothing to settle.
         """
-        pending = self._recovery.pending
-        if pending is None or pending["signature"] not in self._recovery.refused:
-            return False
-        self._recovery.resolve(pending["signature"], bool(completed))
-        self.events.append("pending_resolved", name=pending["name"],
-                           signature=pending["signature"], completed=bool(completed))
+        recovery = self._recovery
+        settled: dict = {}
+        if name is None:
+            pending = recovery.pending
+            if pending is None or pending["signature"] not in recovery.refused:
+                return False
+            signature, label = pending["signature"], pending["name"]
+        else:
+            arguments = arguments or {}
+            signature, label = operation_signature(name, arguments), name
+            if signature not in recovery.refused:
+                return False
+            settled = {"arguments": arguments}
+            if completed:
+                recovery.note_completed(name, arguments, idempotent=False)
+        recovery.resolve(signature, bool(completed))
+        self.events.append("pending_resolved", name=label, signature=signature,
+                           completed=bool(completed), **settled)
         return True
 
 
