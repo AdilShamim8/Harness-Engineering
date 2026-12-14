@@ -17,7 +17,7 @@ from pathlib import Path
 from .agent import AgentHarness
 from .context import ContextManager
 from .events import EventLog, TickClock
-from .permissions import AutoApprove, PermissionPolicy, Rule
+from .permissions import AutoApprove, PermissionPolicy, Rule, allow_all
 from .providers import MockModel
 from .replay import replay
 from .sandbox import WorkspaceSandbox, workspace_tools
@@ -103,7 +103,8 @@ def cmd_eval(args: argparse.Namespace) -> int:
     from .spec import TaskSpec, tool_called
 
     def config_minimal() -> AgentHarness:
-        """Bare loop: tools, no policy, no sandbox discipline."""
+        """Bare loop: tools, no policy (an explicit allow-all — the loop itself
+        denies by default), no verification mindset, no read-back."""
         from .tools import ToolRegistry
 
         sandbox = WorkspaceSandbox()
@@ -113,7 +114,10 @@ def cmd_eval(args: argparse.Namespace) -> int:
         script = [{"tool_calls": [{"name": "write_file", "arguments": {
             "path": "out.txt", "content": "result"}}]},
             {"text": "done"}]
-        return AgentHarness(model=MockModel(script), registry=registry, sandbox=sandbox)
+        return AgentHarness(
+            model=MockModel(script), registry=registry, sandbox=sandbox,
+            policy=allow_all("ablation: bare loop without a permission policy"),
+        )
 
     def config_verified() -> AgentHarness:
         """Full loop: policy + verification mindset + read-back."""
