@@ -1,7 +1,10 @@
 """Tests for state, memory and checkpoints."""
 
+import json
 
-from harness.checkpoints import Checkpoint, CheckpointManager
+import pytest
+
+from harness.checkpoints import Checkpoint, CheckpointManager, validate_checkpoint_id
 from harness.events import EventLog, TickClock
 from harness.state import PersistentMemory, SessionState, derive_state
 
@@ -99,3 +102,104 @@ def test_checkpoint_capture_snapshots_context(tmp_path):
     assert checkpoint.pending_steps == ["s2"]
     manager.save(checkpoint)
     assert manager.load("t9-cp001").note == "interrupted mid-plan"
+
+
+# -- durable recovery -------------------------------------------------------------------
+
+def _recovery_checkpoint(**overrides) -> Checkpoint:
+    fields = dict(
+        checkpoint_id="task-cp001", task_id="task", created_at=5.0,
+        spec={"task_id": "task", "prompt": "write a.txt",
+              "criteria": [{"kind": "file_exists", "params": {"path": "a.txt"}}]},
+        turns_completed=2, event_offset=14,
+        pending_operation={"name": "write_file", "arguments": {"path": "a.txt"},
+                           "idempotent": True},
+        prior_tool_calls=[{"name": "read_file", "ok": True}],
+        prior_ledger={"total_tokens": 120}, workspace_root="/tmp/ws",
+    )
+    fields.update(overrides)
+    return Checkpoint(**fields)
+
+
+def test_checkpoint_round_trip_keeps_recovery_fields(tmp_path):
+    manager = CheckpointManager(tmp_path / "cps")
+    manager.save(_recovery_checkpoint(note="crashed mid-write"))
+    loaded = manager.load("task-cp001")
+    assert loaded.spec["criteria"][0]["kind"] == "file_exists"
+    assert loaded.turns_completed == 2
+    assert loaded.event_offset == 14
+    assert loaded.pending_operation["name"] == "write_file"
+    assert loaded.prior_tool_calls == [{"name": "read_file", "ok": True}]
+    assert loaded.prior_ledger == {"total_tokens": 120}
+    assert loaded.workspace_root == "/tmp/ws"
+    assert loaded.note == "crashed mid-write"
+
+
+def test_checkpoint_written_before_recovery_fields_still_loads(tmp_path):
+    path = tmp_path / "legacy.json"
+    path.write_text(json.dumps({
+        "checkpoint_id": "legacy", "task_id": "t", "created_at": 1.0,
+        "context_messages": [{"role": "user", "content": "hi"}],
+    }), encoding="utf-8")
+    loaded = CheckpointManager(tmp_path).load("legacy")
+    assert loaded.spec is None
+    assert loaded.turns_completed == 0
+    assert loaded.event_offset == 0
+    assert loaded.pending_operation is None
+    assert loaded.prior_tool_calls == []
+
+
+@pytest.mark.parametrize("bad_id", ["../escaped", "../../etc/passwd", "a/b", "", ".hidden", "a b", "x" * 101])
+def test_checkpoint_ids_cannot_escape_the_directory(tmp_path, bad_id):
+    with pytest.raises(ValueError, match="invalid checkpoint id"):
+        validate_checkpoint_id(bad_id)
+    with pytest.raises(ValueError):
+        _recovery_checkpoint(checkpoint_id=bad_id)
+    manager = CheckpointManager(tmp_path / "cps")
+    with pytest.raises(ValueError):
+        manager.load(bad_id)
+
+
+def test_traversal_checkpoint_never_leaves_the_directory(tmp_path):
+    manager = CheckpointManager(tmp_path / "cps")
+    manager.save(_recovery_checkpoint())
+    assert sorted(p.name for p in tmp_path.rglob("*.json")) == ["task-cp001.json"]
+
+
+def test_make_id_sanitizes_task_ids():
+    assert CheckpointManager.make_id("../escape/attempt", 7) == "escape_attempt-cp007"
+    assert CheckpointManager.make_id("task", 1) == "task-cp001"
+    assert CheckpointManager.make_id("...", 1) == "task-cp001"
+
+
+def test_unknown_checkpoint_fields_are_reported(tmp_path):
+    path = tmp_path / "newer.json"
+    path.write_text(json.dumps({
+        "checkpoint_id": "newer", "task_id": "t", "created_at": 1.0, "teleport": True,
+    }), encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown fields \\['teleport'\\]"):
+        CheckpointManager(tmp_path).load("newer")
+
+
+def test_save_is_atomic_and_leaves_no_partial_file(tmp_path):
+    manager = CheckpointManager(tmp_path / "cps")
+    manager.save(_recovery_checkpoint())
+    manager.save(_recovery_checkpoint(turns_completed=3))
+    names = sorted(p.name for p in (tmp_path / "cps").iterdir())
+    assert names == ["task-cp001.json"]
+    assert manager.load("task-cp001").turns_completed == 3
+
+
+def test_capture_carries_recovery_fields(tmp_path):
+    from harness.context import ContextManager
+
+    context = ContextManager(system_prompt="sys")
+    context.add_user("task")
+    checkpoint = CheckpointManager(tmp_path / "cps").capture(
+        task_id="t9", sequence=2, context=context, session=SessionState(task_id="t9"),
+        spec={"task_id": "t9", "prompt": "task"}, turns_completed=1, event_offset=9,
+        pending_operation={"name": "write_file"}, prior_tool_calls=[{"name": "list_files", "ok": True}],
+    )
+    assert checkpoint.checkpoint_id == "t9-cp002"
+    assert checkpoint.event_offset == 9 and checkpoint.turns_completed == 1
+    assert checkpoint.pending_operation == {"name": "write_file"}
