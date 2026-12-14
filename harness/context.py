@@ -127,6 +127,20 @@ class ContextManager:
         return f"{len(messages)} messages compacted ({counts}); earliest: " + " | ".join(first_lines)
 
 
+def compact_if_crowded(manager: ContextManager, events, threshold: float = 0.8) -> dict:
+    """Compact ``manager`` when its assembled context nears the total budget.
+
+    Returns the compaction record, or an empty record when nothing was done.
+    ``events`` is the run's event log (anything with ``append(kind, **data)``).
+    """
+    tokens = sum(_tokens(str(message.get("content", ""))) for message in manager.messages())
+    if tokens <= int(manager.budget.total * threshold):
+        return {"strategy": "", "dropped": 0, "summary": ""}
+    record = manager.compact(strategy="summarize")
+    events.append("context_compacted", **record)
+    return record
+
+
 @dataclass
 class ContextStats:
     assembled_tokens: int = 0
