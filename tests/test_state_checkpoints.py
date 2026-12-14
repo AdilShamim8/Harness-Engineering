@@ -115,6 +115,8 @@ def _recovery_checkpoint(**overrides) -> Checkpoint:
         pending_operation={"name": "write_file", "arguments": {"path": "a.txt"},
                            "idempotent": True},
         prior_tool_calls=[{"name": "read_file", "ok": True}],
+        completed_operations=[{"name": "send_email", "signature": "sig-1"}],
+        refused_operations=["sig-2"],
         prior_ledger={"total_tokens": 120}, workspace_root="/tmp/ws",
     )
     fields.update(overrides)
@@ -130,6 +132,8 @@ def test_checkpoint_round_trip_keeps_recovery_fields(tmp_path):
     assert loaded.event_offset == 14
     assert loaded.pending_operation["name"] == "write_file"
     assert loaded.prior_tool_calls == [{"name": "read_file", "ok": True}]
+    assert loaded.completed_operations == [{"name": "send_email", "signature": "sig-1"}]
+    assert loaded.refused_operations == ["sig-2"]
     assert loaded.prior_ledger == {"total_tokens": 120}
     assert loaded.workspace_root == "/tmp/ws"
     assert loaded.note == "crashed mid-write"
