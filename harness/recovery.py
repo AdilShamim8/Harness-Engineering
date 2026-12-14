@@ -13,9 +13,10 @@ Two rules make recovery safe:
   from the events alone. A process that dies can take nothing with it.
 * **A repeated side effect is refused, not replayed.** An exact repeat of a
   completed non-idempotent call is suppressed (its earlier result is already
-  in the context). A non-idempotent call that was interrupted has an
-  *unknown* outcome: it stays refused until someone settles it with
-  :meth:`AgentHarness.resolve_pending_operation` — after checking whether the
+  in the context). A non-idempotent call that was interrupted — or that
+  timed out and was abandoned while it might still finish — has an *unknown*
+  outcome: it stays refused until someone settles it with
+  :meth:`AgentHarness.resolve_pending_operation`, after checking whether the
   effect already happened. The harness cannot guess that (Modules 05, 07).
 """
 
@@ -88,6 +89,9 @@ class RunRecovery:
                     state.completed.append(open_call)
                 if kind in ("tool_result", "duplicate_suppressed"):
                     state.tool_calls[-1]["ok"] = True
+                if kind == "tool_error" and data.get("outcome_unknown"):
+                    # Abandoned, not stopped: the effect may still land.
+                    state.refused.add(str(data.get("signature", "")))
                 open_call = None
             elif kind == "turn_start" and not saw_turn_end:
                 state.turns_completed += 1  # legacy logs: a started turn counts...
@@ -98,10 +102,16 @@ class RunRecovery:
             elif kind == "retry_refused":
                 state.refused.add(str(data.get("signature", "")))
             elif kind == "pending_resolved":
-                state.refused.discard(str(data.get("signature", "")))
-                if data.get("completed") and state.pending is not None \
-                        and state.pending["signature"] == data.get("signature"):
-                    state.completed.append(dict(state.pending))
+                signature = str(data.get("signature", ""))
+                state.refused.discard(signature)
+                settled = None
+                if state.pending is not None and state.pending["signature"] == signature:
+                    settled = dict(state.pending)
+                elif "arguments" in data:
+                    settled = {"name": str(data.get("name", "")), "arguments": data["arguments"],
+                               "signature": signature}
+                if data.get("completed") and settled is not None:
+                    state.completed.append(settled)
         if open_call is not None:
             # A call without an end event was in flight when the run stopped.
             state.pending = open_call
