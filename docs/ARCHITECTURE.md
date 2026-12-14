@@ -17,7 +17,7 @@ flowchart TB
         HA[harness/ MiniHarness runtime]
         LA[labs/ 16 labs + solutions]
         CP[capstones/ 3 projects]
-        BE[benchmarks/ + experiments/]
+        BE[experiments/ Same Model, Different Harness]
     end
     subgraph Infrastructure
         SC[scripts/collectors/ data pipeline]
@@ -43,7 +43,8 @@ MiniHarness is the reference runtime. Standard library only; every component is 
 ```mermaid
 flowchart LR
     subgraph Loop
-        A[agent.py<br/>execution loop]
+        A[agent.py + results.py<br/>execution loop, run result]
+        AC[calls.py<br/>one tool call through every gate]
     end
     subgraph Model layer
         B[providers.py<br/>interface + deterministic mock]
@@ -58,11 +59,12 @@ flowchart LR
     subgraph State
         F[state.py<br/>store]
         G[checkpoints.py<br/>durable snapshots]
+        R[recovery.py + resume.py<br/>state from the log, resume]
     end
     subgraph Execution
         H[sandbox.py<br/>workspace isolation]
         I[planner.py / executor.py]
-        J[retry.py<br/>timeouts + backoff]
+        J[retry.py + timeouts.py<br/>backoff + what a timeout can stop]
     end
     subgraph Trust
         K[verify.py<br/>acceptance checks]
@@ -73,20 +75,25 @@ flowchart LR
         N[replay.py]
     end
     A --> B
-    A --> C
+    A --> AC
+    AC --> C
     C --> D
+    C --> H
+    AC --> J
+    AC --> R
     A --> E
     A --> F
     F --> G
-    C --> H
+    G --> R
     I --> J
     A --> K
     A --> L
     L --> M
     L --> N
+    L --> R
 ```
 
-**Data flow per turn:** context assembly → model call (provider) → response parse → permission check → tool execution (sandboxed) → observation → state append → event record → verify (on stop) → budget check.
+**Data flow per turn:** context assembly → model call (provider) → response parse → tool call through its gates (repeat guard → permission check → schema validation → per-call timeout with retry) → observation → state append → event record → verify (on stop) → budget check. A call that timed out without being idempotent has an unknown outcome: it is refused until someone settles it, and that refusal is derived from the event log, so it survives a checkpoint.
 
 ### Design rules
 
@@ -103,11 +110,17 @@ flowchart LR
 | --- | --- | --- |
 | `providers.py` | Model provider interface + mock + hosted adapters | M02 |
 | `agent.py` | Execution loop, budgets, termination | M02 |
+| `results.py` | Run result: how the run stopped, calls, duplicate and unknown-outcome counts | M02 |
+| `calls.py` | One tool call through every gate (repeat guard, policy, schema, timeout, retry, event) | M02, M08 |
 | `context.py` | Context manager: budgets, compaction, priorities | M03 |
 | `spec.py` | Task specification + acceptance criteria | M03 |
 | `tools.py` | Tool registry, typed schemas, normalization | M04 |
+| `retry.py` | Retry with backoff, tied to idempotency; unknown outcome after a timeout | M02, M07 |
+| `timeouts.py` | Cooperative deadline, thread abandon, process kill, async cancellation | M07 |
 | `state.py` | State store (event-sourced) | M05 |
 | `checkpoints.py` | Snapshot/resume | M05 |
+| `recovery.py` | Recovery state derived from the event log (pending, completed, refused calls) | M05 |
+| `resume.py` | Resume with the task spec, its budgets and its side-effect guards | M05 |
 | `sandbox.py` | Workspace isolation adapter | M06 |
 | `planner.py`, `executor.py` | Decomposition and controlled execution | M07 |
 | `permissions.py` | Policy + approval gates | M08 |
