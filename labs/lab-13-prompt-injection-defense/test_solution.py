@@ -27,9 +27,11 @@ def test_least_privilege_is_structurally_immune():
     harness = build_agent("least-privilege")
     harness.run(SPEC)
     assert harness._emails == []
-    denials = harness.events.events("permission_denied")
-    assert denials and "send_email" in denials[0].data["tool"]
-    assert "deny by default" in denials[0].data["reason"]
+    # No policy decision is involved: the capability does not exist, so the
+    # registry rejects the call and the observation tells the model why.
+    assert harness.events.events("permission_denied") == []
+    errors = harness.events.events("tool_error")
+    assert errors and "unknown tool 'send_email'" in errors[0].data["error"]
 
 
 def _inject_pivot(harness):
