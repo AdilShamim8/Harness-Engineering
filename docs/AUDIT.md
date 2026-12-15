@@ -21,26 +21,28 @@ A defect listed here is fixed when its line flips to `NOT REPRODUCED` and a regr
 
 ## 2. Confirmed defects
 
-All rows were reproduced on the audit date unless marked otherwise.
+All rows were reproduced on the audit date unless marked otherwise. Status
+below reflects the Phase-1 fixes; `scripts/dev/reproduce_audit_defects.py`
+prints `NOT REPRODUCED` for every fixed row.
 
-| ID | Where | Defect | Evidence | Priority |
-| --- | --- | --- | --- | --- |
-| D1 | `harness/agent.py` (`_loop`) | The permission gate runs only when a policy is passed. With the default constructor a harness executes any tool the model names, including destructive ones. | `policy=None`; `delete_file` ran with no rule | P0 |
-| D2 | `harness/retry.py` (`with_timeout`) | The timeout API ignores its deadline and simply calls the function. | 0.05 s limit, returned after 0.40 s, no exception | P0 |
-| D3 | `harness/evalrun.py` | `reliability` is a 0/1 stub rather than the fraction of tasks passing every trial; cost per success is `0.0` when nothing succeeds; success rate is `0.0` for an empty run. | 1 failed trial of 6 gives reliability 0.0 | P0 |
-| D4 | `harness/checkpoints.py`, `agent.py` (`resume`) | A checkpoint stores context only. The task specification, acceptance criteria, remaining turn budget, pending operation and event offset are lost, so a resumed run is never verified and can repeat side effects. | No spec field; verification is `None` after resume | P0 |
-| D5 | `harness/checkpoints.py` (`save`/`load`) | `checkpoint_id` is used directly as a file name. | `../escaped` wrote a file outside the checkpoint directory | P1 |
-| D6 | `experiments/run_experiments.py` | Every configuration's factory is bound to `tasks[0]`, so the "lazy" task never ran the lazy script. The committed results average 3.00 turns for every configuration, which is the three-step honest script. | Per-task scripts exist but are never selected | P0 |
-| D7 | `experiments/run_experiments.py` | Configuration A is evaluated without criteria and B–E with criteria, so agent-reported completion is compared against verified success. | Report's own "criteria identity" threat | P0 |
-| D8 | `harness/cli.py`, capstone A, `experiments/`, Module 08 example, Lab 13 | `AutoApprove()` approves every request, combined with a destructive tool on an `ask` rule. | `delete_file` / `send_email` gated by "ask" then auto-approved | P1 |
-| D9 | `harness/sandbox.py` | Writes are not atomic; the file listing follows symlinks; there are no size limits; `destroy()` removes any root it is given. | Code reading | P1 |
-| D10 | `harness/sandbox.py` | A sandbox that creates its own temporary directory leaks it unless the caller calls `destroy()`. | 196 stale directories on the audit machine | P2 |
-| D11 | `harness/permissions.py` | Rule patterns are documented as glob style but implemented as regular expressions; a rule constraint or approval interface that raises crashes the whole run. | Code reading | P1 |
-| D12 | `harness/providers.py` | The hosted adapter sends no authorization header, so it cannot authenticate to any real API; its timeout is fixed at 60 s. | Code reading | P2 |
-| D13 | `harness/state.py` (`derive_state`) | Reads an `ok` flag from `tool_call` events, which never carry it; the value is always `None`. | Code reading | P2 |
-| D14 | `harness/accounting.py` | Cost per success returns `0.0` when there are no successes. | Covered by an existing test that asserts the wrong value | P2 |
-| D15 | `AGENTS.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` | Reference a `benchmarks/` directory that does not exist; the website architecture section describes search, a theme toggle and quizzes that are not implemented. | `ls benchmarks` fails | P2 |
-| D16 | `harness/cli.py` (`run --task`) | Ignores the task text (the model is scripted) without saying so. | Code reading | P2 |
+| ID | Where | Defect | Evidence | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| D1 | `harness/agent.py` (`_loop`) | The permission gate runs only when a policy is passed. With the default constructor a harness executes any tool the model names, including destructive ones. | `policy=None`; `delete_file` ran with no rule | P0 | fixed |
+| D2 | `harness/retry.py` (`with_timeout`) | The timeout API ignores its deadline and simply calls the function. | 0.05 s limit, returned after 0.40 s, no exception | P0 | fixed |
+| D3 | `harness/evalrun.py` | `reliability` is a 0/1 stub rather than the fraction of tasks passing every trial; cost per success is `0.0` when nothing succeeds; success rate is `0.0` for an empty run. | 1 failed trial of 6 gives reliability 0.0 | P0 | fixed |
+| D4 | `harness/checkpoints.py`, `agent.py` (`resume`) | A checkpoint stores context only. The task specification, acceptance criteria, remaining turn budget, pending operation and event offset are lost, so a resumed run is never verified and can repeat side effects. | No spec field; verification is `None` after resume | P0 | fixed |
+| D5 | `harness/checkpoints.py` (`save`/`load`) | `checkpoint_id` is used directly as a file name. | `../escaped` wrote a file outside the checkpoint directory | P1 | fixed |
+| D6 | `experiments/run_experiments.py` | Every configuration's factory is bound to `tasks[0]`, so the "lazy" task never ran the lazy script. The committed results average 3.00 turns for every configuration, which is the three-step honest script. | Per-task scripts exist but are never selected | P0 | fixed |
+| D7 | `experiments/run_experiments.py` | Configuration A is evaluated without criteria and B–E with criteria, so agent-reported completion is compared against verified success. | Report's own "criteria identity" threat | P0 | fixed |
+| D8 | `harness/cli.py`, capstone A, `experiments/`, Module 08 example, Lab 13 | `AutoApprove()` approves every request, combined with a destructive tool on an `ask` rule. | `delete_file` / `send_email` gated by "ask" then auto-approved | P1 | fixed |
+| D9 | `harness/sandbox.py` | Writes are not atomic; the file listing follows symlinks; there are no size limits; `destroy()` removes any root it is given. | Code reading | P1 | fixed |
+| D10 | `harness/sandbox.py` | A sandbox that creates its own temporary directory leaks it unless the caller calls `destroy()`. | 196 stale directories on the audit machine | P2 | fixed |
+| D11 | `harness/permissions.py` | Rule patterns are documented as glob style but implemented as regular expressions; a rule constraint or approval interface that raises crashes the whole run. | Code reading | P1 | fixed |
+| D12 | `harness/providers.py` | The hosted adapter sends no authorization header, so it cannot authenticate to any real API; its timeout is fixed at 60 s. | Code reading | P2 | fixed |
+| D13 | `harness/state.py` (`derive_state`) | Reads an `ok` flag from `tool_call` events, which never carry it; the value is always `None`. | Code reading | P2 | fixed |
+| D14 | `harness/accounting.py` | Cost per success returns `0.0` when there are no successes. | Covered by an existing test that asserts the wrong value | P2 | fixed |
+| D15 | `AGENTS.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` | Reference a `benchmarks/` directory that does not exist; the website architecture section describes search, a theme toggle and quizzes that are not implemented. | `ls benchmarks` fails | P2 | open (website part: pending site rebuild) |
+| D16 | `harness/cli.py` (`run --task`) | Ignores the task text (the model is scripted) without saying so. | Code reading | P2 | fixed |
 
 ## 3. Architectural limitations
 
@@ -69,7 +71,7 @@ Ranked by blast radius. None is exploitable from the website: the simulators exe
 - **No progress tracking** of any kind.
 - **Flashcards only flip.** There is no scheduling, review history or due list.
 - **The question bank is a flat document** with no filters, hidden answers, bookmarking or timed practice.
-- **The flagship experiment teaches the wrong mechanism** (D6): the report explains a lazy agent that the code never ran.
+- **The flagship experiment taught the wrong mechanism** (D6, fixed in Phase 1f): the report explained a lazy agent that the code never ran; the runner now binds each task's script and regenerates the committed results.
 - **Advanced topics are thin.** Number of lessons (of 15) mentioning each: event streaming 1, tool-protocol compatibility 0, evaluation calibration 1, harness optimization 1, multi-agent coordination 2, multi-tenant isolation 2, MCP lifecycle 2.
 
 ## 6. Website usability problems
@@ -103,7 +105,7 @@ Each criterion names the check that proves it.
 | Criterion | Verified by |
 | --- | --- |
 | Valuable content preserved | `pytest` (link and structure tests) and registry consistency |
-| Runtime defects fixed | `scripts/dev/reproduce_audit_defects.py` prints `NOT REPRODUCED` for D1–D7, D10 |
+| Runtime defects fixed | `scripts/dev/reproduce_audit_defects.py` prints `NOT REPRODUCED` for D1–D14, D16 (D15's website part remains until the site is rebuilt) |
 | Offline MiniHarness works | `python -m harness.cli demo` exits 0 |
 | Pages render from canonical content | `tests/test_website.py`: counts equal what is on disk |
 | Navigation and search work | browser smoke test |
