@@ -17,17 +17,23 @@
 
 <h1>Experiments</h1>
 <h2>Same model, different harness</h2>
-<p>Five harness configurations run identical scripted tasks. The minimal loop reports
-<em>100%</em> success — it believes the scripted liar — while every verified harness
-reports 50%, catching the dishonest task. The drop is honesty, not degradation.</p>
+<p>Five harness configurations run identical scripted tasks (2 task shapes
+× 3 trials each), and every configuration is scored by the <em>same external
+evaluator</em> against the same acceptance criteria — so the comparison is fair.
+What differs is each harness's own outcome record: the minimal loop (A) stops at
+“agent-reported completion” when the scripted liar claims success, while verified
+harnesses record a failed verification. The claim/verification gap — not the
+scoreboard — is the trap.</p>
 <table>
-<tr><th>Config</th><th>Runs</th><th>Pass</th><th>Rate</th></tr>
-<tr><td>A — minimal</td><td class="num">6</td><td class="num">6</td><td class="num">100.0%</td></tr>
-<tr><td>B — context</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
-<tr><td>C — state</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
-<tr><td>D — verification</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
-<tr><td>E — combined</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
+<tr><th>Config</th><th>Runs</th><th>Pass</th><th>Verified rate</th><th>Reliability</th></tr>
+<tr><td>A-minimal — minimal</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td><td class="num">50.0%</td></tr>
+<tr><td>B-context — context</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td><td class="num">50.0%</td></tr>
+<tr><td>C-state — state</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td><td class="num">50.0%</td></tr>
+<tr><td>D-verify — verify</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td><td class="num">50.0%</td></tr>
+<tr><td>E-combined — combined</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td><td class="num">50.0%</td></tr>
 </table>
+<p>Agent-reported completions across all configs: 30 — recorded separately,
+never counted as success.</p>
 <p>Labels, honestly: offline, deterministic mock model, synthetic tasks — a method
 demonstration, not a frontier-model benchmark. The hosted-model extension is
 documented as NOT RUN, with reproduction commands.

@@ -218,20 +218,43 @@ so you know which guard catches it. Solutions and tests are included — attempt
 
 
 def build_experiments() -> None:
+    """Experiment table is derived from experiments/results/summary.json —
+    the file the runner writes — never typed by hand (counts that drift are
+    the audit's D15-class defect)."""
+    summary = json.loads((ROOT / "experiments" / "results" / "summary.json")
+                         .read_text(encoding="utf-8"))
+    rows = []
+    for variant in summary["variants"]:
+        name = variant["config"]
+        label = name.split("-", 1)[1] if "-" in name else name
+        rate = variant["success_rate"]
+        rate_text = f"{rate * 100:.1f}%" if rate is not None else "undefined"
+        reliable = variant.get("reliability")
+        reliable_text = f"{reliable * 100:.1f}%" if reliable is not None else "undefined"
+        rows.append(
+            f"<tr><td>{name} — {label}</td><td class=\"num\">{variant['runs']}</td>"
+            f"<td class=\"num\">{variant['successes']}</td><td class=\"num\">{rate_text}</td>"
+            f"<td class=\"num\">{reliable_text}</td></tr>"
+        )
+    trials = summary["trials"]
+    task_count = summary["task_count"]
+    reported = sum(variant.get("agent_reported_completions", 0) for variant in summary["variants"])
     body = f"""
 <h1>Experiments</h1>
 <h2>Same model, different harness</h2>
-<p>Five harness configurations run identical scripted tasks. The minimal loop reports
-<em>100%</em> success — it believes the scripted liar — while every verified harness
-reports 50%, catching the dishonest task. The drop is honesty, not degradation.</p>
+<p>Five harness configurations run identical scripted tasks ({task_count} task shapes
+× {trials} trials each), and every configuration is scored by the <em>same external
+evaluator</em> against the same acceptance criteria — so the comparison is fair.
+What differs is each harness's own outcome record: the minimal loop (A) stops at
+“agent-reported completion” when the scripted liar claims success, while verified
+harnesses record a failed verification. The claim/verification gap — not the
+scoreboard — is the trap.</p>
 <table>
-<tr><th>Config</th><th>Runs</th><th>Pass</th><th>Rate</th></tr>
-<tr><td>A — minimal</td><td class="num">6</td><td class="num">6</td><td class="num">100.0%</td></tr>
-<tr><td>B — context</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
-<tr><td>C — state</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
-<tr><td>D — verification</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
-<tr><td>E — combined</td><td class="num">6</td><td class="num">3</td><td class="num">50.0%</td></tr>
+<tr><th>Config</th><th>Runs</th><th>Pass</th><th>Verified rate</th><th>Reliability</th></tr>
+{chr(10).join(rows)}
 </table>
+<p>Agent-reported completions across all configs: {reported} — recorded separately,
+never counted as success.</p>
 <p>Labels, honestly: offline, deterministic mock model, synthetic tasks — a method
 demonstration, not a frontier-model benchmark. The hosted-model extension is
 documented as NOT RUN, with reproduction commands.
