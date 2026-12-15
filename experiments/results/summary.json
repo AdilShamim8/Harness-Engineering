@@ -5,69 +5,79 @@
   "trials": 3,
   "variants": [
     {
-      "avg_tokens": 96.0,
-      "avg_turns": 3.0,
+      "agent_reported_completions": 6,
+      "avg_tokens": 59.0,
+      "avg_turns": 2.0,
       "config": "A-minimal",
       "cost_per_success_usd": 0.0,
+      "reliability": 0.5,
       "runs": 6,
-      "success_rate": 1.0,
-      "successes": 6,
+      "success_rate": 0.5,
+      "successes": 3,
       "tool_failures": 0,
       "total_cost_usd": 0.0,
-      "total_tokens": 576,
-      "total_turns": 18
+      "total_tokens": 354,
+      "total_turns": 12
     },
     {
-      "avg_tokens": 96.0,
-      "avg_turns": 3.0,
+      "agent_reported_completions": 6,
+      "avg_tokens": 59.0,
+      "avg_turns": 2.0,
       "config": "B-context",
       "cost_per_success_usd": 0.0,
+      "reliability": 0.5,
       "runs": 6,
       "success_rate": 0.5,
       "successes": 3,
       "tool_failures": 0,
       "total_cost_usd": 0.0,
-      "total_tokens": 576,
-      "total_turns": 18
+      "total_tokens": 354,
+      "total_turns": 12
     },
     {
-      "avg_tokens": 94.5,
-      "avg_turns": 3.0,
+      "agent_reported_completions": 6,
+      "avg_tokens": 59.0,
+      "avg_turns": 2.0,
       "config": "C-state",
       "cost_per_success_usd": 0.0,
+      "reliability": 0.5,
       "runs": 6,
       "success_rate": 0.5,
       "successes": 3,
       "tool_failures": 0,
       "total_cost_usd": 0.0,
-      "total_tokens": 567,
-      "total_turns": 18
+      "total_tokens": 354,
+      "total_turns": 12
     },
     {
-      "avg_tokens": 95.0,
-      "avg_turns": 3.0,
+      "agent_reported_completions": 6,
+      "avg_tokens": 59.0,
+      "avg_turns": 2.0,
       "config": "D-verify",
       "cost_per_success_usd": 0.0,
+      "reliability": 0.5,
       "runs": 6,
       "success_rate": 0.5,
       "successes": 3,
       "tool_failures": 0,
       "total_cost_usd": 0.0,
-      "total_tokens": 570,
-      "total_turns": 18
+      "total_tokens": 354,
+      "total_turns": 12
     },
     {
-      "avg_tokens": 96.5,
-      "avg_turns": 3.0,
+      "agent_reported_completions": 6,
+      "avg_tokens": 59.0,
+      "avg_turns": 2.0,
       "config": "E-combined",
       "cost_per_success_usd": 0.0,
+      "reliability": 0.5,
       "runs": 6,
       "success_rate": 0.5,
       "successes": 3,
       "tool_failures": 0,
       "total_cost_usd": 0.0,
-      "total_tokens": 579,
-      "total_turns": 18
+      "total_tokens": 354,
+      "total_turns": 12
     }
   ]
 }
