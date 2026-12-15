@@ -48,16 +48,16 @@ Audit and evidence: [AUDIT.md](AUDIT.md). Status legend: ⬜ todo · 🔶 partia
 | --- | --- | --- | --- |
 | 0 | Audit with reproduced defects (`docs/AUDIT.md`, `scripts/dev/reproduce_audit_defects.py`) | ✅ | — |
 | 1 | MiniHarness correctness: permissions, approvals, timeouts, sandbox, recovery, metrics | ✅ | — (all six steps below done; audit script prints NOT REPRODUCED for D1–D14, D16) |
-| 2 | Design tokens with validated contrast | ⬜ | all |
-| 3 | Content registry, derived counts, canonical experiment results | ⬜ | all |
-| 4 | Homepage | ⬜ | all |
-| 5 | Handbook rendering | ⬜ | all |
+| 2 | Design tokens with validated contrast | ✅ | — (`scripts/check_contrast.py`: 20 pairings, WCAG 2.1 AA) |
+| 3 | Content registry, derived counts, canonical experiment results | ✅ | — (19 derived counts; experiment table generated from `results/summary.json`) |
+| 4 | Homepage | 🔶 | hero + verification experiment + journey + derived stats + Start Here done; search and pathways pending |
+| 5 | Handbook rendering | ✅ | 15 lessons on site; TOC, prev/next, breadcrumbs, mark-complete; known residual: module-08 15px overflow at 375px |
 | 6 | Local search | ⬜ | all |
 | 7 | Learning paths and local progress | ⬜ | all |
 | 8 | Simulators | ⬜ | all |
 | 9 | Interview study mode and spaced repetition | ⬜ | all |
 | 10 | Research library and dataset explorer | ⬜ | all |
-| 11 | Experiments repaired and regenerated | ⬜ | all |
+| 11 | Experiments repaired and regenerated | ✅ | Phase 1f; results regenerated 2026-12-15 |
 | 12 | Curriculum depth | ⬜ | all |
 | 13 | README | ⬜ | all |
 | 14 | CI gates and browser tests | ⬜ | all |
