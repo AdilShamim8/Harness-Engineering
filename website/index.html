@@ -5,42 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home — Harness Engineering</title>
 <link rel="stylesheet" href="css/style.css">
-
+<script src="js/verify.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <p class="site"><a href="index.html">Harness Engineering</a></p>
-  <nav><p><a href="index.html" aria-current="page">Home</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
+  <nav><p><a href="index.html" aria-current="page">Home</a> · <a href="start.html">Start Here</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
 </header>
 <main id="main">
 
-<h1>Harness Engineering</h1>
-<p>A free, open-source course on building the runtime around an AI model —
-the part that makes an agent's work <em>reliable</em> instead of occasionally brilliant.
-The formula the course is built on: <strong>agent = model + harness</strong>.</p>
+<h1>Beyond the model.</h1>
+<p class="hero">Learn to engineer the systems that make AI agents reliable,
+one component at a time.</p>
+<p><a class="primary" href="start.html">Start learning</a> ·
+<a href="roadmap.html">Explore the handbook</a></p>
+<p class="muted">Free, open source, runs offline — no API key, no cost.
+15 modules · 16 labs · 3 capstones ·
+150 interview questions · about 96 hours.</p>
 
-<h2>What is here</h2>
+<h2>Why this exists</h2>
+<p>A strong model is not a reliable agent. An agent is a model plus a
+harness — the loop, tools, context, state, permissions and verification
+around it — and reliability is engineered <em>there</em>, or not at all.
+This course teaches you to build that harness from first principles:
+build it, break it on purpose, verify it, measure it.</p>
+
+<h2>Try it: is the agent's word enough?</h2>
+<p>An agent is asked to create a file. It claims completion. Toggle
+independent verification and watch the same run get a different outcome —
+because the file never existed.</p>
+<div class="experiment">
+  <p class="ask" id="vx-ask">
+    <label><input type="checkbox" id="vx-toggle"> verify artifacts independently</label>
+    <button id="vx-run" type="button">Run the task</button>
+    <strong id="vx-outcome" class="vx-pass" aria-live="polite"></strong>
+  </p>
+  <ul id="vx-events" aria-label="run events"></ul>
+  <p class="muted">The completion message was never evidence. This is the
+  first idea of the course — and the reason every claim in it is
+  verified against artifacts.</p>
+</div>
+
+<h2>The learning journey</h2>
+<ol class="journey">
+  <li>Understand the fundamentals — model, agent, harness, and why 90% per step compounds into failure.</li>
+  <li>Build your first agent loop — turns, budgets, termination.</li>
+  <li>Add tools and context — typed calls, schemas, budgets, compaction.</li>
+  <li>Introduce persistent state — checkpoints, event sourcing, session handoffs.</li>
+  <li>Add permissions and execution controls — deny by default, scoped approval, isolation.</li>
+  <li>Add verification and recovery — artifact criteria, retry, unknown outcomes.</li>
+  <li>Operate and observe the harness — traces, replay, token accounting.</li>
+  <li>Evaluate and improve it — reliability, cost per success, controlled ablations.</li>
+  <li>Complete production-oriented projects — the capstones.</li>
+</ol>
+
+<h2>Entry points</h2>
 <table>
-<tr><td><a href="roadmap.html">Roadmap</a></td><td>15 modules in four levels, each with a lesson, quiz and lab</td></tr>
+<tr><td><a href="start.html">Start Here</a></td><td>new to agents — the 30-second first step, no prerequisites</td></tr>
+<tr><td><a href="roadmap.html">Roadmap</a></td><td>the 15 modules in four levels, each with lesson, quiz and lab</td></tr>
 <tr><td><a href="labs.html">Labs</a></td><td>16 hands-on labs — build it, then break it on purpose</td></tr>
 <tr><td><a href="experiments.html">Experiments</a></td><td>same model, different harness — the measured difference</td></tr>
 <tr><td><a href="interviews.html">Interviews</a></td><td>150 questions, 25 coding challenges, 10 mock sessions</td></tr>
 <tr><td><a href="flashcards.html">Flashcards</a></td><td>200 cards for spaced repetition</td></tr>
 <tr><td><a href="simulator.html">Simulator</a></td><td>step through an agent loop and watch it fail honestly</td></tr>
 </table>
-
-<h2>How to start</h2>
-<ol>
-<li>Read <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/module-01/lesson.md">Module 01 — fundamentals</a> (~4 h).</li>
-<li>Clone and run the reference runtime offline — no API key, no cost:
-<pre><code>git clone https://github.com/AdilShamim8/Harness-Engineering.git
-cd Harness-Engineering
-python -m harness.cli demo
-pip install -e ".[dev]"
-pytest</code></pre></li>
-<li>Build the loop yourself in <a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/labs/lab-01-minimal-agent-loop">Lab 01</a>, including the required break step.</li>
-</ol>
 <p>If you come from backend, ML or FDE work there are
 <a href="https://github.com/AdilShamim8/Harness-Engineering/tree/main/paths">role-based paths</a>; the vocabulary you need is in
 <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/GLOSSARY.md">the glossary</a>.</p>

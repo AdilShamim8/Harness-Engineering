@@ -22,6 +22,7 @@ REPO_TREE = "https://github.com/AdilShamim8/Harness-Engineering/tree/main"
 
 NAV = [
     ("index.html", "Home"),
+    ("start.html", "Start Here"),
     ("roadmap.html", "Roadmap"),
     ("labs.html", "Labs"),
     ("experiments.html", "Experiments"),
@@ -83,33 +84,68 @@ def module_rows(curriculum: dict) -> str:
 
 
 def build_index() -> None:
+    registry = json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))
+    counts = registry["counts"]
+    total_hours = sum(
+        m["effort_hours"] for m in json.loads((ROOT / "data" / "curriculum.json")
+                                              .read_text(encoding="utf-8"))["modules"]
+    )
     body = f"""
-<h1>Harness Engineering</h1>
-<p>A free, open-source course on building the runtime around an AI model —
-the part that makes an agent's work <em>reliable</em> instead of occasionally brilliant.
-The formula the course is built on: <strong>agent = model + harness</strong>.</p>
+<h1>Beyond the model.</h1>
+<p class="hero">Learn to engineer the systems that make AI agents reliable,
+one component at a time.</p>
+<p><a class="primary" href="start.html">Start learning</a> ·
+<a href="roadmap.html">Explore the handbook</a></p>
+<p class="muted">Free, open source, runs offline — no API key, no cost.
+{counts['modules']} modules · {counts['labs']} labs · {counts['capstones']} capstones ·
+{counts['interview_questions']} interview questions · about {total_hours} hours.</p>
 
-<h2>What is here</h2>
+<h2>Why this exists</h2>
+<p>A strong model is not a reliable agent. An agent is a model plus a
+harness — the loop, tools, context, state, permissions and verification
+around it — and reliability is engineered <em>there</em>, or not at all.
+This course teaches you to build that harness from first principles:
+build it, break it on purpose, verify it, measure it.</p>
+
+<h2>Try it: is the agent's word enough?</h2>
+<p>An agent is asked to create a file. It claims completion. Toggle
+independent verification and watch the same run get a different outcome —
+because the file never existed.</p>
+<div class="experiment">
+  <p class="ask" id="vx-ask">
+    <label><input type="checkbox" id="vx-toggle"> verify artifacts independently</label>
+    <button id="vx-run" type="button">Run the task</button>
+    <strong id="vx-outcome" class="vx-pass" aria-live="polite"></strong>
+  </p>
+  <ul id="vx-events" aria-label="run events"></ul>
+  <p class="muted">The completion message was never evidence. This is the
+  first idea of the course — and the reason every claim in it is
+  verified against artifacts.</p>
+</div>
+
+<h2>The learning journey</h2>
+<ol class="journey">
+  <li>Understand the fundamentals — model, agent, harness, and why 90% per step compounds into failure.</li>
+  <li>Build your first agent loop — turns, budgets, termination.</li>
+  <li>Add tools and context — typed calls, schemas, budgets, compaction.</li>
+  <li>Introduce persistent state — checkpoints, event sourcing, session handoffs.</li>
+  <li>Add permissions and execution controls — deny by default, scoped approval, isolation.</li>
+  <li>Add verification and recovery — artifact criteria, retry, unknown outcomes.</li>
+  <li>Operate and observe the harness — traces, replay, token accounting.</li>
+  <li>Evaluate and improve it — reliability, cost per success, controlled ablations.</li>
+  <li>Complete production-oriented projects — the capstones.</li>
+</ol>
+
+<h2>Entry points</h2>
 <table>
-<tr><td><a href="roadmap.html">Roadmap</a></td><td>15 modules in four levels, each with a lesson, quiz and lab</td></tr>
-<tr><td><a href="labs.html">Labs</a></td><td>16 hands-on labs — build it, then break it on purpose</td></tr>
+<tr><td><a href="start.html">Start Here</a></td><td>new to agents — the 30-second first step, no prerequisites</td></tr>
+<tr><td><a href="roadmap.html">Roadmap</a></td><td>the {counts['modules']} modules in four levels, each with lesson, quiz and lab</td></tr>
+<tr><td><a href="labs.html">Labs</a></td><td>{counts['labs']} hands-on labs — build it, then break it on purpose</td></tr>
 <tr><td><a href="experiments.html">Experiments</a></td><td>same model, different harness — the measured difference</td></tr>
-<tr><td><a href="interviews.html">Interviews</a></td><td>150 questions, 25 coding challenges, 10 mock sessions</td></tr>
-<tr><td><a href="flashcards.html">Flashcards</a></td><td>200 cards for spaced repetition</td></tr>
+<tr><td><a href="interviews.html">Interviews</a></td><td>{counts['interview_questions']} questions, {counts['coding_challenges']} coding challenges, {counts['mock_interviews']} mock sessions</td></tr>
+<tr><td><a href="flashcards.html">Flashcards</a></td><td>{counts['flashcards']} cards for spaced repetition</td></tr>
 <tr><td><a href="simulator.html">Simulator</a></td><td>step through an agent loop and watch it fail honestly</td></tr>
 </table>
-
-<h2>How to start</h2>
-<ol>
-<li>Read <a href="{REPO}/chapters/module-01/lesson.md">Module 01 — fundamentals</a> (~4 h).</li>
-<li>Clone and run the reference runtime offline — no API key, no cost:
-<pre><code>git clone https://github.com/AdilShamim8/Harness-Engineering.git
-cd Harness-Engineering
-python -m harness.cli demo
-pip install -e ".[dev]"
-pytest</code></pre></li>
-<li>Build the loop yourself in <a href="{REPO_TREE}/labs/lab-01-minimal-agent-loop">Lab 01</a>, including the required break step.</li>
-</ol>
 <p>If you come from backend, ML or FDE work there are
 <a href="{REPO_TREE}/paths">role-based paths</a>; the vocabulary you need is in
 <a href="{REPO}/GLOSSARY.md">the glossary</a>.</p>
@@ -119,7 +155,76 @@ pytest</code></pre></li>
 permissions, checkpoints, evaluation — everything except the model weights.
 Basic Python reading skill is enough to start; nothing needs a GPU or a paid API.
 """
-    (WEB / "index.html").write_text(layout("index.html", "Home", body), encoding="utf-8")
+    (WEB / "index.html").write_text(
+        layout("index.html", "Home", body, '<script src="js/verify.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_start() -> None:
+    body = f"""
+<h1>Start Here</h1>
+<p class="hero">New to agents? This page gets you from zero to your first
+verified harness decision in a few minutes — no prerequisites, no
+installation, no API key.</p>
+
+<h2>Four ideas, in plain language</h2>
+<dl class="start-terms">
+<dt>What is an AI model?</dt>
+<dd>A model is a function: text in, text out. It has no memory between calls,
+no hands, and no way to check its own work. Everything it "knows" about your
+task must be in the text you send it.</dd>
+<dt>What is an AI agent?</dt>
+<dd>An agent is a model put in a loop: it calls a model, reads the response,
+takes actions (through tools), and repeats until the task is done. The loop
+is what turns a one-shot answerer into a doer — and what introduces every
+failure mode this course teaches.</dd>
+<dt>What is a harness?</dt>
+<dd>The harness is everything around the model: the loop, the tools and their
+contracts, the context it sees, the state it keeps, the permissions that gate
+its actions, the verification that checks its claims. The agent = model +
+harness formula: you buy the model; you <em>engineer</em> the harness.</dd>
+<dt>Why is tool calling alone not enough?</dt>
+<dd>A model with tools can act, but nothing checks that the actions worked,
+that they were allowed, that state survived a crash, or that the final claim
+is true. Those guarantees come from the harness — not from the model, and
+never from the model's own confidence.</dd>
+</dl>
+
+<h2>Your first 30 seconds</h2>
+<p>The homepage experiment is the whole course in miniature: an agent claims
+a file exists; toggling independent verification changes the outcome.
+<a href="index.html#try-it">Do it now</a> if you skipped it.</p>
+
+<h2>Your first offline exercise</h2>
+<p>Run the reference harness — deterministically, offline, no key:</p>
+<pre><code>git clone https://github.com/AdilShamim8/Harness-Engineering.git
+cd Harness-Engineering
+python -m harness.cli demo</code></pre>
+<p>Then <a href="{REPO}/chapters/module-01/lesson.md">read Module 01</a> (~4 h)
+and <a href="{REPO_TREE}/labs/lab-01-minimal-agent-loop">build the loop yourself
+in Lab 01</a>, including the required break step: you make your own build fail
+on purpose, so you know which guard catches it.</p>
+
+<h2>Quick prerequisite check</h2>
+<p>You are ready if you can read simple Python (a <code>for</code> loop, a
+<code>dict</code>, a function call) and you know what a file path is. You do
+<em>not</em> need: machine learning theory, GPU access, a paid API key, MCP,
+orchestration frameworks, or distributed systems. Terms like those are
+introduced in the course only when they become relevant, with definitions in
+<a href="{REPO}/GLOSSARY.md">the glossary</a>.</p>
+
+<h2>Pick your pathway</h2>
+<table>
+<tr><td><a href="roadmap.html">Complete beginner</a></td><td>Modules 01→15 in order; every term defined on first use</td></tr>
+<tr><td><a href="{REPO}/paths/backend-engineer.md">Python / backend engineer</a></td><td>you know processes and files; skip to what agents add</td></tr>
+<tr><td><a href="{REPO}/paths/aiml-engineer.md">AI/ML engineer</a></td><td>you know models; learn the runtime around them</td></tr>
+<tr><td><a href="{REPO}/paths/forward-deployed-engineer.md">Forward-deployed engineer</a></td><td>reliability, permissions and verification first</td></tr>
+<tr><td><a href="{REPO_TREE}/interviews">Interview candidate</a></td><td>question bank, challenges, mocks — all provenance-labeled</td></tr>
+</table>
+<p class="muted">Researcher, infra or other roles: the
+<a href="{REPO_TREE}/paths">paths directory</a> lists every route.</p>
+"""
+    (WEB / "start.html").write_text(layout("start.html", "Start Here", body), encoding="utf-8")
 
 
 def build_roadmap(curriculum: dict) -> None:
@@ -348,6 +453,7 @@ def build_assets() -> None:
     shutil.copy(src / "style.css", WEB / "css" / "style.css")
     shutil.copy(src / "flashcards.js", WEB / "js" / "flashcards.js")
     shutil.copy(src / "simulator.js", WEB / "js" / "simulator.js")
+    shutil.copy(src / "verify.js", WEB / "js" / "verify.js")
     for deck in sorted((ROOT / "flashcards").glob("*.json")):
         shutil.copy(deck, WEB / "data" / deck.name)
 
@@ -358,6 +464,7 @@ def main() -> None:
     WEB.mkdir()
     curriculum = load_curriculum()
     build_index()
+    build_start()
     build_roadmap(curriculum)
     build_labs()
     build_experiments()
