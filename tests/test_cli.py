@@ -20,10 +20,12 @@ def test_demo_trace_is_deterministic(capsys):
     assert first == second
 
 
-def test_run_reports_answer(capsys):
+def test_run_reports_answer_and_script_limit(capsys):
     assert main(["run", "--task", "write the note"]) == 0
     out = capsys.readouterr().out
-    assert "answer:" in out
+    assert "final answer :" in out
+    # D16: the CLI must say that the scripted model ignores the task text
+    assert "scripted" in out and "ignores the" in out
 
 
 def test_replay_renders_log(tmp_path, capsys):

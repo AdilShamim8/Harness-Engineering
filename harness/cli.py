@@ -17,7 +17,7 @@ from pathlib import Path
 from .agent import AgentHarness
 from .context import ContextManager
 from .events import EventLog, TickClock
-from .permissions import AutoApprove, PermissionPolicy, Rule, allow_all
+from .permissions import PermissionPolicy, RecordingApprover, Rule, allow_all
 from .providers import MockModel
 from .replay import replay
 from .sandbox import WorkspaceSandbox, workspace_tools
@@ -41,8 +41,11 @@ def build_demo_harness(workspace_root: Path | None = None) -> AgentHarness:
         Rule("read_file", "allow", "read-only within sandbox"),
         Rule("list_files", "allow", "listing within sandbox"),
         Rule("write_file", "allow", "writes confined to sandbox"),
-        Rule("delete_file", "ask", "destructive action requires approval"),
+        Rule("delete_file", "deny", "destructive tools are out of scope for the demo"),
     ])
+    approvals = RecordingApprover([True])  # scripted, not automatic: one grant,
+    # then the queue runs dry and further asks are refused — approval here is
+    # a recorded decision, never a standing "yes"
 
     script = [
         {"tool_calls": [{"name": "list_files", "arguments": {}}]},
@@ -62,7 +65,7 @@ def build_demo_harness(workspace_root: Path | None = None) -> AgentHarness:
         model=MockModel(script),
         registry=registry,
         policy=policy,
-        approvals=AutoApprove(),
+        approvals=approvals,
         context=context,
         sandbox=sandbox,
         event_log=EventLog(clock=TickClock()),
@@ -87,8 +90,11 @@ def cmd_demo(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     harness = build_demo_harness()
     result = harness.run(args.task)
-    print(f"status: {result.status}")
-    print(f"answer: {result.final_answer}")
+    print("note         : the model is scripted (deterministic demo); it ignores the")
+    print("               task text and replays the built-in demo trajectory. Pass a")
+    print("               hosted model (HARNESS_ALLOW_NETWORK=1) for a real task run.")
+    print(f"status       : {result.status}")
+    print(f"final answer : {result.final_answer}")
     return 0 if result.success else 1
 
 
@@ -102,7 +108,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
     from .evalrun import EvaluationRunner, HarnessConfig, TaskSuite
     from .spec import TaskSpec, tool_called
 
-    def config_minimal() -> AgentHarness:
+    def config_minimal(task) -> AgentHarness:
         """Bare loop: tools, no policy (an explicit allow-all — the loop itself
         denies by default), no verification mindset, no read-back."""
         from .tools import ToolRegistry
@@ -119,7 +125,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
             policy=allow_all("ablation: bare loop without a permission policy"),
         )
 
-    def config_verified() -> AgentHarness:
+    def config_verified(task) -> AgentHarness:
         """Full loop: policy + verification mindset + read-back."""
         return build_demo_harness()
 
