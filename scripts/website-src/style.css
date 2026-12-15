@@ -153,6 +153,8 @@ button.primary {
   border-color: var(--accent);
 }
 button.primary:hover { color: var(--on-accent); opacity: 0.92; }
+button.danger { color: var(--error); border-color: var(--error); }
+button.danger:hover { border-color: var(--error); color: var(--error); }
 
 /* simulator + flashcards */
 #sim-status { color: var(--secondary); font-size: 0.9rem; margin-left: var(--space-2); }
@@ -241,4 +243,43 @@ dl.start-terms dd { margin: var(--space-1) 0 0 0; }
 .code-block .code-lang {
   display: inline-block; font-family: var(--font-mono); font-size: 0.78rem;
   color: var(--secondary); margin-bottom: var(--space-1);
+}
+
+/* local search overlay */
+.search-overlay {
+  position: fixed; inset: 0; background: rgba(20, 22, 26, 0.4);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 10vh; z-index: 50;
+}
+.search-overlay[hidden] { display: none; }
+.search-panel {
+  width: min(34rem, calc(100vw - 2rem));
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: var(--space-3);
+}
+.search-panel input {
+  width: 100%; font: inherit; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--page); color: var(--text);
+}
+#search-results { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+#search-results li a {
+  display: block; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius); text-decoration: none; color: var(--text);
+}
+#search-results li a:hover { background: var(--code-bg); }
+#search-results li strong { display: block; }
+#search-results .search-kind {
+  font-family: var(--font-mono); font-size: 0.72rem; color: var(--secondary);
+  margin-left: var(--space-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0 var(--space-2);
+}
+#search-results .search-snippet {
+  display: block; font-size: 0.84rem; color: var(--secondary); margin-top: var(--space-1);
+}
+.search-empty { padding: var(--space-2) var(--space-3); color: var(--secondary); }
+.search-hint { margin: var(--space-2) 0 0; font-size: 0.78rem; color: var(--secondary); }
+.search-trigger {
+  font: inherit; font-size: 0.88rem; padding: var(--space-1) var(--space-3);
+  color: var(--secondary);
 }

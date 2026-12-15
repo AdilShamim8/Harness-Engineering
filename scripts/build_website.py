@@ -12,6 +12,7 @@ Flashcard data is copied from flashcards/ into website/data/.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -30,6 +31,8 @@ NAV = [
     ("start.html", "Start Here"),
     ("handbook.html", "Handbook"),
     ("roadmap.html", "Roadmap"),
+    ("paths.html", "Paths"),
+    ("progress.html", "Progress"),
     ("labs.html", "Labs"),
     ("experiments.html", "Experiments"),
     ("interviews.html", "Interviews"),
@@ -61,8 +64,9 @@ def layout(active: str, title: str, body: str, extra_head: str = "", assets: str
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <p class="site"><a href="index.html">Harness Engineering</a></p>
-  <nav><p>{links}</p></nav>
+  <p class="site"><a href="{assets}index.html">Harness Engineering</a></p>
+  <nav><p>{links}</p>
+  <p><button class="search-trigger" type="button" data-search-open>Search ⌘K</button></p></nav>
 </header>
 <main id="main">
 {body}
@@ -70,6 +74,7 @@ def layout(active: str, title: str, body: str, extra_head: str = "", assets: str
 <footer>
   <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
 </footer>
+<script src="{assets}js/search.js" defer></script>
 </body>
 </html>"""
 
@@ -286,6 +291,65 @@ mark-as-complete control (kept in your browser only).</p>
 lesson in the repository — every lesson page links to its source.</p>
 """
     (WEB / "handbook.html").write_text(layout("handbook.html", "Handbook", body), encoding="utf-8")
+
+
+def build_paths() -> None:
+    """Learning paths page, derived from the paths directory contents."""
+    paths_dir = ROOT / "paths"
+    role_paths = sorted(
+        p for p in paths_dir.glob("*.md")
+        if p.stem not in ("README", "30-day-schedule", "60-day-schedule", "90-day-schedule")
+    )
+    rows = []
+    for path_file in role_paths:
+        name = path_file.stem.replace("-", " ").title()
+        first = path_file.read_text(encoding="utf-8").strip().splitlines()
+        summary = next(
+            (line.strip().lstrip("#").strip() for line in first[1:3] if line.strip()),
+            f"{name} pathway",
+        )
+        rows.append(
+            f'<tr><td><a href="{REPO}/paths/{path_file.name}">{name}</a></td>'
+            f"<td>{summary[:120]}</td></tr>"
+        )
+    schedules = sorted(p.name for p in paths_dir.glob("*day-schedule.md"))
+    schedule_links = ", ".join(
+        f'<a href="{REPO}/paths/{name}">{name.replace("-schedule.md", "")}</a>' for name in schedules
+    )
+    body = f"""
+<h1>Learning paths</h1>
+<p>Role-based routes through the same 15 modules — skip what your background
+already covers. Every path is a Markdown file in the repository.</p>
+<table>
+<tr><th>Path</th><th>Focus</th></tr>
+{chr(10).join(rows)}
+</table>
+<h2>Time-boxed schedules</h2>
+<p>{schedule_links} — the same material paced by calendar.</p>
+"""
+    (WEB / "paths.html").write_text(layout("paths.html", "Paths", body), encoding="utf-8")
+
+
+def build_progress() -> None:
+    """Personal progress hub: what is marked complete, export/import/reset."""
+    body = """
+<h1>Progress</h1>
+<p>Lesson completion is recorded in this browser's local storage — no
+account, no network, nothing leaves the machine. Export creates a file you
+can import on another device; reset removes everything.</p>
+<p id="progress-count" aria-live="polite"></p>
+<ul id="progress-list"></ul>
+<h2>Manage</h2>
+<p>
+<button id="progress-export" type="button">Export progress</button>
+<button id="progress-import" type="button">Import progress</button>
+<input type="file" id="progress-file" accept="application/json" hidden>
+<button id="progress-reset" type="button" class="danger">Reset all</button>
+</p>
+<p id="progress-note" class="muted" aria-live="polite"></p>
+<script src="js/progress_hub.js" defer></script>
+"""
+    (WEB / "progress.html").write_text(layout("progress.html", "Progress", body), encoding="utf-8")
 
 
 def build_lessons(curriculum: dict) -> None:
@@ -636,8 +700,52 @@ def build_assets() -> None:
     shutil.copy(src / "simulator.js", WEB / "js" / "simulator.js")
     shutil.copy(src / "verify.js", WEB / "js" / "verify.js")
     shutil.copy(src / "progress.js", WEB / "js" / "progress.js")
+    shutil.copy(src / "search.js", WEB / "js" / "search.js")
+    shutil.copy(src / "progress_hub.js", WEB / "js" / "progress_hub.js")
     for deck in sorted((ROOT / "flashcards").glob("*.json")):
         shutil.copy(deck, WEB / "data" / deck.name)
+
+
+TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _page_text(html: str) -> str:
+    """Visible text of a generated page (tags stripped, whitespace folded)."""
+    text = TAG_RE.sub(" ", html)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def build_search_index() -> None:
+    """The search index is derived from the generated pages themselves —
+    never typed by hand, so it can never list a page that does not exist
+    or miss one that does. Titles come from each page's <h1>.
+
+    The index is embedded into every page as a JSON island before </body>
+    (works over file:// and any static host, no fetch) and also written to
+    website/search.json for reuse by other tools."""
+    pages = []
+    for path in sorted(WEB.rglob("*.html")):
+        url = str(path.relative_to(WEB))
+        html = path.read_text(encoding="utf-8")
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
+        title = TAG_RE.sub("", h1.group(1)).strip() if h1 else url
+        kind = "lesson" if url.startswith("lessons/") else "page"
+        pages.append({
+            "url": url,
+            "title": title,
+            "kind": kind,
+            "text": _page_text(html)[:4000],
+        })
+    payload = json.dumps({"pages": pages}, ensure_ascii=False)
+    island = ('<script type="application/json" id="search-index">'
+              + payload + "</script>")
+    for page in pages:  # inject the island on every page, once
+        path = WEB / page["url"]
+        html = path.read_text(encoding="utf-8")
+        html = html.replace("</body>", island + "\n</body>")
+        path.write_text(html, encoding="utf-8")
+    (WEB / "search.json").write_text(json.dumps({"pages": pages}, indent=1), encoding="utf-8")
+    print(f"search index: {len(pages)} pages, island embedded on each")
 
 
 def main() -> None:
@@ -649,6 +757,8 @@ def main() -> None:
     build_start()
     build_handbook(curriculum)
     build_lessons(curriculum)
+    build_paths()
+    build_progress()
     build_roadmap(curriculum)
     build_labs()
     build_experiments()
@@ -656,6 +766,7 @@ def main() -> None:
     build_flashcards()
     build_simulator()
     build_assets()
+    build_search_index()
     files = sorted(str(p.relative_to(WEB)) for p in WEB.rglob("*") if p.is_file())
     print(f"website: {len(files)} files")
     for path in files:
