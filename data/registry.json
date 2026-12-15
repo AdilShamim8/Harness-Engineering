@@ -1,0 +1,25 @@
+{
+  "counts": {
+    "capstones": 3,
+    "coding_challenges": 25,
+    "dataset_cards": 4,
+    "flashcard_decks": 4,
+    "flashcards": 200,
+    "interview_categories": 15,
+    "interview_prep_files": 15,
+    "interview_questions": 150,
+    "labs": 16,
+    "lessons": 15,
+    "mock_interviews": 10,
+    "module_examples": 15,
+    "modules": 15,
+    "quizzes": 15,
+    "research_sources": 8,
+    "role_paths": 5,
+    "schedules": 3,
+    "system_design_cases": 15,
+    "take_home_assignments": 10
+  },
+  "derived_from": "canonical files in the repository",
+  "version": 1
+}
