@@ -314,3 +314,24 @@ dl.start-terms dd { margin: var(--space-1) 0 0 0; }
   font: inherit; font-size: 0.88rem; padding: var(--space-1) var(--space-3);
   color: var(--secondary);
 }
+
+/* debugging playground + trace explorer */
+.debug-h { font-size: 1rem; margin: var(--space-3) 0 var(--space-1); border: none; }
+#debug-trace { font-family: var(--font-mono); font-size: 0.85rem; }
+#debug-trace li {
+  list-style: none; background: var(--code-bg);
+  border-left: 3px solid var(--border); padding: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-1);
+}
+.debug-choice { display: block; margin: var(--space-2) 0; }
+.debug-correct { color: var(--ok); font-weight: 600; }
+.debug-wrong { color: var(--error); font-weight: 600; }
+#trace-events { list-style: none; padding: 0; margin: var(--space-3) 0;
+  font-family: var(--font-mono); font-size: 0.82rem; }
+#trace-events li { display: flex; gap: var(--space-2); padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border); }
+.trace-t { min-width: 7rem; color: var(--accent); }
+.trace-ms { min-width: 5rem; color: var(--secondary); }
+.trace-detail { flex: 1; }
+li.trace-ok .trace-t { color: var(--ok); }
+li.trace-model .trace-t { color: var(--secondary); }

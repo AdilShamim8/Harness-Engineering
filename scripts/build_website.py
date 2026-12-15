@@ -38,6 +38,8 @@ NAV = [
     ("interviews.html", "Interviews"),
     ("flashcards.html", "Flashcards"),
     ("simulator.html", "Simulator"),
+    ("debug.html", "Debug"),
+    ("traces.html", "Traces"),
 ]
 
 
@@ -688,6 +690,8 @@ never existed. All three are harness decisions.
   <li><a href="context-budget.html">Context budget</a> — how instructions, history, retrieval and tool output compete for a window (Module 03)</li>
   <li><a href="permissions.html">Tool permissions</a> — allow / deny / approval-required decisions on harmless simulated tools (Module 08)</li>
   <li><a href="recovery.html">Checkpoint and recovery</a> — interrupt, restore and resume without repeating side effects (Module 05)</li>
+  <li><a href="debug.html">Debugging playground</a> — nine failure scenarios to diagnose with progressive hints</li>
+  <li><a href="traces.html">Trace explorer</a> — a structured execution log with durations and filters</li>
 </ul>
 """.replace("REPO/", f"{REPO}/")
     (WEB / "simulator.html").write_text(
@@ -785,6 +789,75 @@ classic crash-recovery failure.
         encoding="utf-8")
 
 
+def build_debug_playground() -> None:
+    body = """
+<h1>Debugging playground</h1>
+<p>Nine controlled failure scenarios from (synthetic, clearly labeled) agent
+runs. Read the trace, diagnose it from the choices, and use the hints
+progressively — observation first, structure second, answer last. These are
+the failure modes the whole course teaches you to prevent.</p>
+<div class="sim" id="debug-playground">
+  <p>
+    <label for="debug-scenario">Scenario:</label>
+    <select id="debug-scenario" aria-label="Choose a failure scenario"></select>
+  </p>
+  <h2 class="debug-h">Trace</h2>
+  <ol id="debug-trace"></ol>
+  <h2 class="debug-h">Your diagnosis</h2>
+  <div id="debug-choices" role="radiogroup" aria-label="Diagnosis choices"></div>
+  <p>
+    <button id="debug-submit" type="button" class="primary">Submit diagnosis</button>
+    <button id="debug-hint" type="button">Hint</button>
+  </p>
+  <p id="debug-verdict" aria-live="polite"></p>
+  <p id="debug-hint" class="muted" aria-live="polite"></p>
+</div>
+<p class="muted">All traces are synthetic teaching artifacts in the shape of
+real MiniHarness event logs — no real run data is present.</p>
+<p>Systematic reading: what the run claimed, what the artifacts show, which
+subsystem was missing. The same discipline as
+<a href="REPO/chapters/module-09/lesson.md">Module 09</a>’s verification.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "debug.html").write_text(
+        layout("debug.html", "Debugging playground", body,
+               '<script src="js/debugger.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_trace_explorer() -> None:
+    body = """
+<h1>Agent trace explorer</h1>
+<p>A structured, sanitized execution log — the same event kinds MiniHarness
+writes (task_start, model_call, tool_call, tool_result, state, verification,
+run_end) with durations. Filter by event class; this is what observability
+gives you that a chat transcript does not.</p>
+<p class="muted">This trace is a synthetic example, clearly labeled — a
+faithful shape of the real JSONL logs the reference harness writes.</p>
+<div class="sim" id="trace-explorer">
+  <p>
+    <label for="trace-filter">Filter:</label>
+    <select id="trace-filter" aria-label="Filter events by class">
+      <option value="all">all events</option>
+      <option value="model">model calls</option>
+      <option value="tool">tool calls and results</option>
+      <option value="system">system / state</option>
+      <option value="ok">verification</option>
+    </select>
+    <span id="trace-count" class="muted"></span>
+  </p>
+  <ol id="trace-events"></ol>
+</div>
+<p>What a trace buys you in production: postmortems without guessing,
+regression detection between harness versions, and the timing data that
+guides where to spend your timeout budget.
+<a href="REPO/chapters/module-10/lesson.md">Module 10</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "traces.html").write_text(
+        layout("traces.html", "Trace explorer", body,
+               '<script src="js/debugger.js" defer></script>'),
+        encoding="utf-8")
+
+
 def build_assets() -> None:
     """Hand-written assets live in scripts/website-src/ (the generator wipes
     website/ on every run, so nothing hand-written may live inside it)."""
@@ -796,6 +869,7 @@ def build_assets() -> None:
     shutil.copy(src / "flashcards.js", WEB / "js" / "flashcards.js")
     shutil.copy(src / "simulator.js", WEB / "js" / "simulator.js")
     shutil.copy(src / "simulators.js", WEB / "js" / "simulators.js")
+    shutil.copy(src / "debugger.js", WEB / "js" / "debugger.js")
     shutil.copy(src / "verify.js", WEB / "js" / "verify.js")
     shutil.copy(src / "progress.js", WEB / "js" / "progress.js")
     shutil.copy(src / "search.js", WEB / "js" / "search.js")
@@ -866,6 +940,8 @@ def main() -> None:
     build_context_budget()
     build_permissions()
     build_recovery()
+    build_debug_playground()
+    build_trace_explorer()
     build_assets()
     build_search_index()
     files = sorted(str(p.relative_to(WEB)) for p in WEB.rglob("*") if p.is_file())
