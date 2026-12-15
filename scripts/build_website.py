@@ -40,6 +40,8 @@ NAV = [
     ("simulator.html", "Simulator"),
     ("debug.html", "Debug"),
     ("traces.html", "Traces"),
+    ("research.html", "Research"),
+    ("datasets.html", "Datasets"),
 ]
 
 
@@ -858,6 +860,95 @@ guides where to spend your timeout budget.
         encoding="utf-8")
 
 
+
+
+def _research_rows() -> list:
+    """Parse research/SOURCES.md mandatory table into display rows."""
+    text = (ROOT / "research" / "SOURCES.md").read_text(encoding="utf-8")
+    section = text.split("## Mandatory foundational sources", 1)[1]
+    block = section.split("\n## ", 1)[0]
+    rows = []
+    for line in block.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 4 or cells[0] in ("#", "---") or cells[0].startswith("---"):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def build_research() -> None:
+    rows = _research_rows()
+    body_rows = []
+    for cells in rows:
+        number, source, retrieved, evidence, _notes = cells[0], cells[1], cells[2], cells[3], cells[4]
+        link = re.search(r"\[([^\]]+)\]\(([^)]+)\)", source)
+        label = link.group(1) if link else source
+        url = link.group(2) if link else ""
+        display = f'<a href="{url}">{label}</a>' if url else label
+        body_rows.append(
+            f"<tr><td class=\"num\">{number}</td><td>{display}</td>"
+            f"<td>{retrieved}</td><td>{evidence}</td></tr>"
+        )
+    body = f"""
+<h1>Research library</h1>
+<p>The evidence registry behind every claim this course makes — sources are
+listed only after being actually retrieved and verified by this project
+(retrieval date recorded per source). Papers were verified via the arXiv
+API, repositories via the GitHub REST API, articles by direct fetch.</p>
+<table>
+<tr><th>#</th><th>Source</th><th>Retrieved</th><th>Evidence type</th></tr>
+{chr(10).join(body_rows)}
+</table>
+<p class="muted">Machine-readable snapshots live in <code>research/data/</code>
+(JSONL/CSV, produced by <code>scripts/collectors/</code>); this page mirrors
+the human-readable view in
+<a href="{REPO}/research/SOURCES.md">research/SOURCES.md</a>.</p>
+<p>Notes and limitations per source (licensing, caveats, observed star
+counts) are in the repository file above; nothing here is presented as more
+certain than its retrieval date.</p>
+"""
+    (WEB / "research.html").write_text(layout("research.html", "Research", body), encoding="utf-8")
+
+
+def build_datasets() -> None:
+    cards = sorted(p for p in (ROOT / "datasets").glob("*.md") if p.name != "README.md")
+    body_cards = []
+    for card in cards:
+        text = card.read_text(encoding="utf-8")
+        name = card.stem.replace("-", " ").title()
+        fields = {}
+        for line in text.splitlines():
+            if line.startswith("- **") and ":**" in line:
+                key = line.split("**")[1].rstrip(":").lower()
+                value = line.split(":**", 1)[1].strip()
+                fields[key] = value[:200]
+        what = fields.get("what", "")
+        limitations = fields.get("limitations", "")
+        source_match = re.search(r"\((https?://[^)]+)\)", fields.get("source", ""))
+        link = f'<a href="{source_match.group(1)}">{source_match.group(1)}</a>' if source_match else ""
+        body_cards.append(
+            f'<div class="dataset-card"><h2>{name}</h2>'
+            f"<p><strong>What:</strong> {what}</p>"
+            f"<p><strong>Source:</strong> {link}</p>"
+            f"<p><strong>Limitations:</strong> {limitations}</p>"
+            f'<p class="muted">Full card: <a href="{REPO}/datasets/{card.name}">{card.name}</a></p></div>'
+        )
+    body = f"""
+<h1>Dataset explorer</h1>
+<p>Benchmark datasets relevant to harness engineering, each with a verified
+card covering acquisition, task schema, evaluation and limitations. Cards
+exist only for sources we verified and could license-check; the wider
+public landscape is listed as future work, not claimed.</p>
+{chr(10).join(body_cards)}
+<p class="muted">A real-subset experiment on any of these datasets is
+labeled NOT RUN where it has not been executed; reproduction commands are in
+each card.</p>
+"""
+    (WEB / "datasets.html").write_text(layout("datasets.html", "Datasets", body), encoding="utf-8")
+
+
 def build_assets() -> None:
     """Hand-written assets live in scripts/website-src/ (the generator wipes
     website/ on every run, so nothing hand-written may live inside it)."""
@@ -942,6 +1033,8 @@ def main() -> None:
     build_recovery()
     build_debug_playground()
     build_trace_explorer()
+    build_research()
+    build_datasets()
     build_assets()
     build_search_index()
     files = sorted(str(p.relative_to(WEB)) for p in WEB.rglob("*") if p.is_file())

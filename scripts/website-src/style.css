@@ -335,3 +335,11 @@ dl.start-terms dd { margin: var(--space-1) 0 0 0; }
 .trace-detail { flex: 1; }
 li.trace-ok .trace-t { color: var(--ok); }
 li.trace-model .trace-t { color: var(--secondary); }
+
+/* research library + dataset explorer */
+.dataset-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); padding: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+}
+.dataset-card h2 { margin-top: 0; }
