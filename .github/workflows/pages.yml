@@ -3,7 +3,7 @@ on:
   push: {branches: [main]}
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: read   # least privilege: read the repo, write only Pages
   pages: write
   id-token: write
 concurrency:
@@ -17,6 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - name: Regenerate the site from canonical content
+        run: |
+          pip install ruff pytest
+          python scripts/build_website.py
+          python scripts/derive_registry.py --check
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: website}

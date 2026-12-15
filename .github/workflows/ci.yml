@@ -10,9 +10,10 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install -e ".[dev]"
-      - run: ruff check harness tests labs scripts
+      - run: ruff check .
       - run: pytest   # offline suite: zero network required (deterministic mock)
       - run: python scripts/collectors/validate_registry.py research/data/*.jsonl
+      - run: python scripts/derive_registry.py --check  # pages can only cite derived counts
   links-and-metadata:
     runs-on: ubuntu-latest
     steps:
