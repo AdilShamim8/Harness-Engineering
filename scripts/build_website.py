@@ -160,7 +160,13 @@ because the file never existed.</p>
 <tr><td><a href="experiments.html">Experiments</a></td><td>same model, different harness — the measured difference</td></tr>
 <tr><td><a href="interviews.html">Interviews</a></td><td>{counts['interview_questions']} questions, {counts['coding_challenges']} coding challenges, {counts['mock_interviews']} mock sessions</td></tr>
 <tr><td><a href="flashcards.html">Flashcards</a></td><td>{counts['flashcards']} cards for spaced repetition</td></tr>
-<tr><td><a href="simulator.html">Simulator</a></td><td>step through an agent loop and watch it fail honestly</td></tr>
+<tr><td><a href="simulator.html">Simulators</a></td><td>step the loop, the context budget, permissions and recovery</td></tr>
+<tr><td><a href="debug.html">Debug playground</a></td><td>nine failure scenarios to diagnose, with progressive hints</td></tr>
+<tr><td><a href="traces.html">Trace explorer</a></td><td>inspect a structured execution log with durations</td></tr>
+<tr><td><a href="research.html">Research</a></td><td>the verified evidence registry behind every claim</td></tr>
+<tr><td><a href="datasets.html">Datasets</a></td><td>benchmark cards with acquisition, schema and limitations</td></tr>
+<tr><td><a href="study.html">Study mode</a></td><td>practice the interview bank with filters and hidden answers</td></tr>
+<tr><td><a href="progress.html">Progress</a></td><td>your lesson completion, exportable and resettable</td></tr>
 </table>
 <p>If you come from backend, ML or FDE work there are
 <a href="{REPO_TREE}/paths">role-based paths</a>; the vocabulary you need is in

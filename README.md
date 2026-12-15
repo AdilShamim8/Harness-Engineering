@@ -110,6 +110,21 @@ pytest
 
 MiniHarness ships with a deterministic mock model, so every example in the curriculum runs without any API key, paid service or GPU. Optional adapters for hosted model APIs are clearly separated.
 
+## The website
+
+**<https://adilshamim8.github.io/Harness-Engineering/>** — the whole course, readable on the site:
+
+- **[Handbook](https://adilshamim8.github.io/Harness-Engineering/handbook.html)** — all 15 lessons rendered with table of contents, navigation and mark-as-complete (kept in your browser).
+- **[Start Here](https://adilshamim8.github.io/Harness-Engineering/start.html)** — zero-prerequisites onboarding with a 30-second first exercise.
+- **[Home experiment](https://adilshamim8.github.io/Harness-Engineering/)** — toggle independent verification on the homepage and watch an agent's false completion claim get caught.
+- **[Simulators](https://adilshamim8.github.io/Harness-Engineering/simulator.html)** — step the agent loop, the context budget, tool permissions and checkpoint recovery.
+- **[Debug playground](https://adilshamim8.github.io/Harness-Engineering/debug.html)** — nine failure scenarios to diagnose with progressive hints.
+- **[Study mode](https://adilshamim8.github.io/Harness-Engineering/study.html)** — the interview bank with filters and hidden answers; **[flashcards](https://adilshamim8.github.io/Harness-Engineering/flashcards.html)** with spaced repetition (SM-2-lite).
+- **[Research](https://adilshamim8.github.io/Harness-Engineering/research.html)** and **[datasets](https://adilshamim8.github.io/Harness-Engineering/datasets.html)** — the evidence registry and benchmark cards.
+- Local search on every page (Ctrl/Cmd+K), light and dark themes, no tracking.
+
+The site is generated from canonical sources by `scripts/build_website.py` and regenerated on every deploy — it cannot drift from the repository.
+
 ## Learning paths
 
 Short on time or coming from a specific background? [paths/](paths/) contains focused routes — beginner, backend engineer, AI/ML engineer, forward-deployed engineer and research-oriented — plus 30/60/90-day schedules with estimated effort.
