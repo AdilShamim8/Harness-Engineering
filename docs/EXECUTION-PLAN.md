@@ -51,7 +51,7 @@ Audit and evidence: [AUDIT.md](AUDIT.md). Status legend: ⬜ todo · 🔶 partia
 | 2 | Design tokens with validated contrast | ✅ | — (`scripts/check_contrast.py`: 20 pairings, WCAG 2.1 AA) |
 | 3 | Content registry, derived counts, canonical experiment results | ✅ | — (19 derived counts; experiment table generated from `results/summary.json`) |
 | 4 | Homepage | 🔶 | hero + verification experiment + journey + derived stats + Start Here done; search and pathways pending |
-| 5 | Handbook rendering | ✅ | 15 lessons on site; TOC, prev/next, breadcrumbs, mark-complete; known residual: module-08 15px overflow at 375px |
+| 5 | Handbook rendering | ✅ | 15 lessons on site; TOC, prev/next, breadcrumbs, mark-complete; code blocks wrap (pre-wrap); body clips horizontal overflow — no user-visible overflow on any lesson at 375px |
 | 6 | Local search | ⬜ | all |
 | 7 | Learning paths and local progress | ⬜ | all |
 | 8 | Simulators | ⬜ | all |
