@@ -45,6 +45,7 @@ All notable changes to Harness Engineering are documented here. The format follo
 - Recovery: a checkpoint carries the task, its criteria, the remaining budget and the side-effect guards, so a resumed run is verified against the original criteria and does not repeat a completed side effect.
 - Workspace: writes are atomic, symbolic links are refused, files and the workspace have size limits, and a sandbox removes only a directory it created.
 - Metrics: cost per success is `None` (undefined) when nothing succeeded, and derived state reads each call's outcome from the event that closes it.
+- Evaluation: reliability is the fraction of tasks passing every trial; undefined rates are `None`; every configuration is scored by one external evaluator, so agent-reported completion is never counted as success; the experiment factories are bound to the task they run, so the lazy task finally runs the lazy script (results regenerated); the CLI says plainly that `run --task` replays a scripted model that ignores the task text.
 - Hosted provider: sends a bearer token from `HARNESS_API_KEY` and takes a configurable network timeout.
 
 ## Versioning promise
