@@ -66,16 +66,17 @@ def d2_with_timeout_never_times_out() -> None:
 def d3_metrics_stubs() -> None:
     from harness.evalrun import ConfigMetrics
 
-    flaky = ConfigMetrics(config="x", runs=6, successes=3, total_cost=1.0)
-    flaky.failures_by_task = {"t": 1}
+    # Reliability is the fraction of tasks that passed every trial.
+    flaky = ConfigMetrics(config="x")
+    flaky.task_trials = {"good": [True, True, True], "flaky": [True, False, True]}
     none_ok = ConfigMetrics(config="y", runs=0)
-    report("D3a reliability is a 0/1 stub, not a fraction", flaky.reliability == 0.0,
-           f"one failed trial of six -> reliability={flaky.reliability}")
+    report("D3a reliability is a 0/1 stub, not a fraction", flaky.reliability != 0.5,
+           f"one flaky task of two -> reliability={flaky.reliability} (expected 0.5)")
     report("D3b cost per success is 0.0 when nothing succeeds",
-           ConfigMetrics(config="z", runs=3, total_cost=2.0).cost_per_success == 0.0,
-           "3 failures costing $2 -> cost_per_success=0.0 (should be undefined)")
-    report("D3c success rate is 0.0 for an empty run", none_ok.success_rate == 0.0,
-           "runs=0 -> success_rate=0.0 (should be undefined)")
+           ConfigMetrics(config="z", runs=3, total_cost=2.0).cost_per_success is not None,
+           "3 failures costing $2 -> cost_per_success should be undefined (None)")
+    report("D3c success rate is 0.0 for an empty run", none_ok.success_rate is not None,
+           "runs=0 -> success_rate should be undefined (None)")
 
 
 def d4_resume_drops_criteria_and_budget() -> None:
@@ -118,12 +119,132 @@ def d5_checkpoint_id_escapes_directory() -> None:
 
 
 def d6_experiment_ignores_task_script() -> None:
-    from experiments.tasks import make_tasks, script_for
+    from experiments.tasks import make_tasks
+    from experiments.variants import build
 
     tasks = make_tasks()
-    same = script_for(tasks[0].task_id) == script_for(tasks[1].task_id)
-    report("D6 experiment factory binds every task to tasks[0]",
-           not same, "per-task scripts exist, but the runner never passes the task to the factory")
+    # The old defect: every config's factory was bound to tasks[0], so the
+    # lazy task ran the honest script. Fixed: build() takes the task and
+    # binds that task's script.
+    lazy = tasks[1]
+    harness = build("D", lazy)
+    result = harness.run(lazy)
+    report("D6 the lazy task never ran the lazy script",
+           result.turns != 1 or len(result.tool_calls) != 0,
+           f"lazy task ran {result.turns} turns with {len(result.tool_calls)} tool calls "
+           f"(expected 1 turn, 0 calls: the claim-only script)")
+    # And the runner passes the task: run the actual suite shape.
+    import inspect
+
+    from experiments.run_experiments import main as _unused  # noqa: F401 - import path check
+    from experiments.variants import VARIANTS  # noqa: F401 - registry check
+
+    factory_source = inspect.getsource(build)
+    takes_task = "task: TaskSpec" in factory_source or "task)" in factory_source
+    report("D6 experiment factory binds every task to tasks[0]", not takes_task,
+           f"build() signature accepts the task: {takes_task}")
+
+
+def d7_configs_scored_by_different_judges() -> None:
+    from harness.evalrun import EvaluationRunner, HarnessConfig, TaskSuite
+    from harness.permissions import allow_all
+    from harness.providers import MockModel
+    from harness.spec import TaskSpec, file_exists
+
+    lazy = TaskSpec(task_id="lazy", prompt="write x.txt",
+                    criteria=[file_exists("x.txt")], max_turns=4)
+
+    def honest_factory(task):
+        from harness.tools import ToolRegistry
+
+        sandbox = WorkspaceSandbox()
+        registry = ToolRegistry()
+        for tool in workspace_tools(sandbox):
+            registry.register(tool)
+        return AgentHarness(
+            model=MockModel([{"tool_calls": [{"name": "write_file",
+                                             "arguments": {"path": "x.txt", "content": "x"}}]},
+                             {"text": "done"}]),
+            registry=registry, policy=allow_all("d7 check"), sandbox=sandbox)
+
+    class _SelfGradingHarness(AgentHarness):
+        """Grades itself: whatever the run produced, it claims success."""
+
+        def run(self, task, **kwargs):
+            result = super().run(task, **kwargs)
+            result.success = True
+            result.verification = None
+            return result
+
+    def self_grading_factory(task):
+        sandbox = WorkspaceSandbox()
+        registry = ToolRegistry()
+        for tool in workspace_tools(sandbox):
+            registry.register(tool)
+        model = MockModel([{"text": "Done, I definitely wrote x.txt."}])  # claims, never writes
+        return _SelfGradingHarness(model=model, registry=registry,
+                                    policy=allow_all("d7 check"), sandbox=sandbox)
+
+    suite = TaskSuite(name="d7", origin="synthetic (offline)", tasks=[lazy])
+    configs = [HarnessConfig("honest", "h", honest_factory),
+               HarnessConfig("self-grading", "s", self_grading_factory)]
+    report_obj = EvaluationRunner().run(configs, suite, trials=1)
+    self_graded = [m for m in report_obj.metrics if m.config == "self-grading"][0]
+    report("D7 a self-grading config can count its own claim as success",
+           self_graded.successes != 0,
+           f"a harness that forces result.success=True scored {self_graded.successes} "
+           "successes (the external evaluator should have refused)")
+
+
+def d8_examples_auto_approve_destructive_tools() -> None:
+    sites = [
+        ("harness/cli.py", "AutoApprove"),
+        ("experiments/variants.py", "AutoApprove"),
+        ("chapters/module-14/examples/run_example.py", "AutoApprove"),
+    ]
+    # AutoApprove with names can be legitimate; the defect was the nameless
+    # 'approves everything' form combined with a destructive 'ask' rule.
+    nameless = []
+    for path, _needle in sites:
+        text = Path(ROOT, path).read_text(encoding="utf-8")
+        if "AutoApprove()" in text:
+            nameless.append(path)
+    report("D8 shipped examples auto-approve destructive tools",
+           bool(nameless),
+           f"'AutoApprove()' (approves nothing, or everything if misused) still present: "
+           f"{nameless or 'none'}")
+    # And behaviorally: a destructive tool behind a 'deny'/'ask' must not run
+    # in the demo harness.
+    from harness.cli import build_demo_harness
+
+    harness = build_demo_harness()
+    destructive_rule = [rule for rule in harness.policy.rules
+                        if rule.tool == "delete_file"]
+    auto = getattr(harness, "approvals", None)
+    approves_everything = auto is not None and getattr(auto, "mode", "") == "auto-approve" \
+        and not getattr(auto, "allowed", set())
+    report("D8 demo harness combines a destructive ask-rule with AutoApprove",
+           bool(destructive_rule and approves_everything),
+           f"delete_file rule: {destructive_rule[0].verdict if destructive_rule else 'none'}; "
+           f"approvals: {type(auto).__name__ if auto else None}")
+
+
+def d16_cli_run_ignores_task_text_silently() -> None:
+    import io
+    from contextlib import redirect_stdout
+
+    from harness.cli import main
+
+    buffer = io.StringIO()
+    try:
+        with redirect_stdout(buffer):
+            main(["run", "--task", "do something entirely different"])
+    except SystemExit:
+        pass
+    out = buffer.getvalue()
+    says_scripted = "scripted" in out and "ignores the" in out
+    report("D16 cli run silently ignores the task text", not says_scripted,
+           f"output discloses the scripted model: {says_scripted}")
 
 
 def d9_sandbox_follows_links_and_removes_any_root() -> None:
@@ -165,11 +286,14 @@ def main() -> None:
     d4_resume_drops_criteria_and_budget()
     d5_checkpoint_id_escapes_directory()
     d6_experiment_ignores_task_script()
+    d7_configs_scored_by_different_judges()
+    d8_examples_auto_approve_destructive_tools()
     d9_sandbox_follows_links_and_removes_any_root()
     d10_temp_workspaces_leak_without_destroy()
     d12_hosted_provider_sends_no_key_and_ignores_a_timeout()
     d13_derived_state_never_knows_whether_a_call_succeeded()
     d14_cost_per_success_is_zero_when_nothing_succeeds()
+    d16_cli_run_ignores_task_text_silently()
 
 
 def d12_hosted_provider_sends_no_key_and_ignores_a_timeout() -> None:
