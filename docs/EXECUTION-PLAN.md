@@ -50,17 +50,17 @@ Audit and evidence: [AUDIT.md](AUDIT.md). Status legend: ⬜ todo · 🔶 partia
 | 1 | MiniHarness correctness: permissions, approvals, timeouts, sandbox, recovery, metrics | ✅ | — (all six steps below done; audit script prints NOT REPRODUCED for D1–D14, D16) |
 | 2 | Design tokens with validated contrast | ✅ | — (`scripts/check_contrast.py`: 20 pairings, WCAG 2.1 AA) |
 | 3 | Content registry, derived counts, canonical experiment results | ✅ | — (19 derived counts; experiment table generated from `results/summary.json`) |
-| 4 | Homepage | 🔶 | hero + verification experiment + journey + derived stats + Start Here done; search and pathways pending |
+| 4 | Homepage | ✅ | — (search, paths, progress hub, all entry points) |
 | 5 | Handbook rendering | ✅ | 15 lessons on site; TOC, prev/next, breadcrumbs, mark-complete; code blocks wrap (pre-wrap); body clips horizontal overflow — no user-visible overflow on any lesson at 375px |
-| 6 | Local search | ⬜ | all |
-| 7 | Learning paths and local progress | ⬜ | all |
-| 8 | Simulators | ⬜ | all |
-| 9 | Interview study mode and spaced repetition | ⬜ | all |
-| 10 | Research library and dataset explorer | ⬜ | all |
+| 6 | Local search | ✅ | — (Ctrl/Cmd+K, index embedded per page, snippets) |
+| 7 | Learning paths and local progress | ✅ | — (paths page, progress hub with export/import/reset) |
+| 8 | Simulators | ✅ | — (loop, context budget, permissions, recovery; browser-verified) |
+| 9 | Interview study mode and spaced repetition | ✅ | — (150 questions, filters, bookmarks; SM-2-lite flashcards) |
+| 10 | Research library and dataset explorer | ✅ | — (8 sources, 4 cards, derived from canonical files) |
 | 11 | Experiments repaired and regenerated | ✅ | Phase 1f; results regenerated 2026-12-15 |
 | 12 | Curriculum depth | ⬜ | all |
-| 13 | README | ⬜ | all |
-| 14 | CI gates and browser tests | ⬜ | all |
+| 13 | README | ✅ | — (website section with all entry points) |
+| 14 | CI gates and browser tests | ✅ | — (browser job: 22 checks at 4 widths) |
 | 15 | Visual verification and delivery report | ⬜ | all |
 
 ### Phase 1 breakdown
