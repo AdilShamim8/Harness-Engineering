@@ -682,9 +682,106 @@ budgets interact.</p>
 breaks the loop, and the final answer is refused by verification because the artifact
 never existed. All three are harness decisions.
 <a href="REPO/chapters/module-02/lesson.md">Read Module 02</a>.</p>
+
+<h2>More simulators</h2>
+<ul>
+  <li><a href="context-budget.html">Context budget</a> — how instructions, history, retrieval and tool output compete for a window (Module 03)</li>
+  <li><a href="permissions.html">Tool permissions</a> — allow / deny / approval-required decisions on harmless simulated tools (Module 08)</li>
+  <li><a href="recovery.html">Checkpoint and recovery</a> — interrupt, restore and resume without repeating side effects (Module 05)</li>
+</ul>
 """.replace("REPO/", f"{REPO}/")
     (WEB / "simulator.html").write_text(
         layout("simulator.html", "Simulator", body, '<script src="js/simulator.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_context_budget() -> None:
+    body = """
+<h1>Context budget simulator</h1>
+<p>The model sees a fixed window every turn. Instructions, conversation history,
+retrieved documents and tool output all compete for that space. Grow each region
+until the budget breaks, then compact and watch the oldest history get dropped —
+instructions never move.</p>
+<div class="sim" id="ctx-sim">
+  <p>
+    <button type="button" data-grow="ctx-instructions">+10 instructions</button>
+    <button type="button" data-grow="ctx-history">+10 history</button>
+    <button type="button" data-grow="ctx-retrieved">+10 retrieved docs</button>
+    <button type="button" data-grow="ctx-tools">+10 tool output</button>
+    <button id="ctx-compact" type="button">Compact</button>
+    <button id="ctx-reset" type="button">Reset</button>
+  </p>
+  <p>Budget used: <span id="ctx-used">110 / 100</span></p>
+  <div class="ctx-bars" aria-hidden="true">
+    <div class="ctx-bar ctx-instructions" id="ctx-instructions">instructions</div>
+    <div class="ctx-bar ctx-history" id="ctx-history">history</div>
+    <div class="ctx-bar ctx-retrieved" id="ctx-retrieved">retrieved</div>
+    <div class="ctx-bar ctx-tools" id="ctx-tools">tool output</div>
+  </div>
+  <p id="ctx-note" aria-live="polite"></p>
+  <p id="ctx-compactions" class="muted"></p>
+</div>
+<p>This is the Module 03 mechanics made visible: a budget is a policy decision,
+compaction is a data-loss decision, and “just add more context” is a cost decision.
+<a href="REPO/chapters/module-03/lesson.md">Read Module 03</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "context-budget.html").write_text(
+        layout("context-budget.html", "Context budget", body,
+               '<script src="js/simulators.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_permissions() -> None:
+    body = """
+<h1>Tool permission simulator</h1>
+<p>Every tool call the model proposes passes a policy gate: allow, deny, or
+approval-required. The defaults are deny — a tool with no rule is refused
+outright, and a destructive tool stops for a human. Simulated tools only;
+nothing here touches a filesystem.</p>
+<div class="sim" id="perm-sim">
+  <p>
+    <button id="perm-try-unlisted" type="button">Try an unlisted tool</button>
+    <button id="perm-reset" type="button">Reset</button>
+  </p>
+  <ol id="perm-trace"></ol>
+  <p id="perm-note" aria-live="polite"></p>
+</div>
+<p>The pattern from Module 08: deny by default, allow by rule, ask for the
+destructive tail. An approval is not a bypass — an unanswered ask is a denial.
+<a href="REPO/chapters/module-08/lesson.md">Read Module 08</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "permissions.html").write_text(
+        layout("permissions.html", "Tool permissions", body,
+               '<script src="js/simulators.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_recovery() -> None:
+    body = """
+<h1>Checkpoint and recovery simulator</h1>
+<p>Run the task, interrupt it mid-flight, then restore from the checkpoint and
+resume. The side effect that already happened (a write) is recorded by
+idempotency key and is not repeated — that is the whole difference between
+“restart the task” and “resume the task”.</p>
+<div class="sim" id="ckpt-sim">
+  <p>
+    <button id="ckpt-step" type="button">Step</button>
+    <button id="ckpt-interrupt" type="button">Interrupt</button>
+    <button id="ckpt-restore" type="button">Restore &amp; resume</button>
+    <button id="ckpt-reset" type="button">Reset</button>
+  </p>
+  <p>Status: <span id="ckpt-status">idle</span></p>
+  <ol id="ckpt-trace"></ol>
+</div>
+<p>What to watch: interrupting loses nothing that was checkpointed; resuming
+does not re-run the completed write. Without the idempotency key the resumed
+run would write report.md a second time — duplicate side effects are the
+classic crash-recovery failure.
+<a href="REPO/chapters/module-05/lesson.md">Read Module 05</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "recovery.html").write_text(
+        layout("recovery.html", "Checkpoint and recovery", body,
+               '<script src="js/simulators.js" defer></script>'),
         encoding="utf-8")
 
 
@@ -698,6 +795,7 @@ def build_assets() -> None:
     shutil.copy(src / "style.css", WEB / "css" / "style.css")
     shutil.copy(src / "flashcards.js", WEB / "js" / "flashcards.js")
     shutil.copy(src / "simulator.js", WEB / "js" / "simulator.js")
+    shutil.copy(src / "simulators.js", WEB / "js" / "simulators.js")
     shutil.copy(src / "verify.js", WEB / "js" / "verify.js")
     shutil.copy(src / "progress.js", WEB / "js" / "progress.js")
     shutil.copy(src / "search.js", WEB / "js" / "search.js")
@@ -765,6 +863,9 @@ def main() -> None:
     build_interviews()
     build_flashcards()
     build_simulator()
+    build_context_budget()
+    build_permissions()
+    build_recovery()
     build_assets()
     build_search_index()
     files = sorted(str(p.relative_to(WEB)) for p in WEB.rglob("*") if p.is_file())

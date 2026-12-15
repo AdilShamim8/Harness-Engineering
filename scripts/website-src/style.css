@@ -247,6 +247,35 @@ dl.start-terms dd { margin: var(--space-1) 0 0 0; }
   color: var(--secondary); margin-bottom: var(--space-1);
 }
 
+/* simulators */
+.ctx-bars { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0; }
+.ctx-bar {
+  min-height: 1.6rem; padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono); font-size: 0.78rem;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ctx-instructions { background: var(--accent); color: var(--on-accent); }
+.ctx-history { background: var(--code-bg); }
+.ctx-retrieved { background: var(--code-bg); opacity: 0.8; }
+.ctx-tools { background: var(--code-bg); opacity: 0.6; }
+#ctx-used { font-family: var(--font-mono); }
+.sim-bad { color: var(--error); font-weight: 700; }
+.sim-ok { color: var(--ok); font-weight: 700; }
+.sim { border: 1px solid var(--border); border-radius: var(--radius);
+       background: var(--surface); padding: var(--space-3) var(--space-4); }
+#perm-trace, #ckpt-trace {
+  list-style: none; padding: 0; margin: var(--space-3) 0;
+  font-family: var(--font-mono); font-size: 0.85rem;
+}
+#perm-trace li, #ckpt-trace li {
+  border-left: 3px solid var(--border); background: var(--code-bg);
+  padding: var(--space-1) var(--space-3); margin-bottom: var(--space-1);
+}
+#perm-trace li.tool, #ckpt-trace li.tool { border-left-color: var(--ok); }
+#perm-trace li.error, #ckpt-trace li.error { border-left-color: var(--error); color: var(--error); }
+#perm-trace li.system, #ckpt-trace li.system { border-left-color: var(--secondary); color: var(--secondary); }
+
 /* local search overlay */
 .search-overlay {
   position: fixed; inset: 0; background: rgba(20, 22, 26, 0.4);

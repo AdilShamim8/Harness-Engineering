@@ -1,6 +1,12 @@
 {
  "pages": [
   {
+   "url": "context-budget.html",
+   "title": "Context budget simulator",
+   "kind": "page",
+   "text": "Context budget \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Context budget simulator The model sees a fixed window every turn. Instructions, conversation history, retrieved documents and tool output all compete for that space. Grow each region until the budget breaks, then compact and watch the oldest history get dropped \u2014 instructions never move. +10 instructions +10 history +10 retrieved docs +10 tool output Compact Reset Budget used: 110 / 100 instructions history retrieved tool output This is the Module 03 mechanics made visible: a budget is a policy decision, compaction is a data-loss decision, and \u201cjust add more context\u201d is a cost decision. Read Module 03 . Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
+  },
+  {
    "url": "experiments.html",
    "title": "Experiments",
    "kind": "page",
@@ -133,10 +139,22 @@
    "text": "Paths \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Learning paths Role-based routes through the same 15 modules \u2014 skip what your background already covers. Every path is a Markdown file in the repository. Path Focus Aiml Engineer **Who this is for:** You work with models daily \u2014 prompting, fine-tuning, evals. You have seen great model output turn i Backend Engineer **Who this is for:** You already ship services: you know retries, idempotency, queues, transactions, observability. This Beginner **Who this is for:** You can read Python at a basic level and want to understand how AI agents actually work \u2014 enough to Forward Deployed Engineer **Who this is for:** You sit between the product and the customer: you deploy, configure, debug and defend AI systems on Research Oriented **Who this is for:** Graduate students, research engineers, and practitioners who want to *measure* agent systems and co Time-boxed schedules 30-day , 60-day , 90-day \u2014 the same material paced by calendar. Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
   },
   {
+   "url": "permissions.html",
+   "title": "Tool permission simulator",
+   "kind": "page",
+   "text": "Tool permissions \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Tool permission simulator Every tool call the model proposes passes a policy gate: allow, deny, or approval-required. The defaults are deny \u2014 a tool with no rule is refused outright, and a destructive tool stops for a human. Simulated tools only; nothing here touches a filesystem. Try an unlisted tool Reset The pattern from Module 08: deny by default, allow by rule, ask for the destructive tail. An approval is not a bypass \u2014 an unanswered ask is a denial. Read Module 08 . Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
+  },
+  {
    "url": "progress.html",
    "title": "Progress",
    "kind": "page",
    "text": "Progress \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Progress Lesson completion is recorded in this browser's local storage \u2014 no account, no network, nothing leaves the machine. Export creates a file you can import on another device; reset removes everything. Manage Export progress Import progress Reset all Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
+  },
+  {
+   "url": "recovery.html",
+   "title": "Checkpoint and recovery simulator",
+   "kind": "page",
+   "text": "Checkpoint and recovery \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Checkpoint and recovery simulator Run the task, interrupt it mid-flight, then restore from the checkpoint and resume. The side effect that already happened (a write) is recorded by idempotency key and is not repeated \u2014 that is the whole difference between \u201crestart the task\u201d and \u201cresume the task\u201d. Step Interrupt Restore &amp; resume Reset Status: idle What to watch: interrupting loses nothing that was checkpointed; resuming does not re-run the completed write. Without the idempotency key the resumed run would write report.md a second time \u2014 duplicate side effects are the classic crash-recovery failure. Read Module 05 . Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
   },
   {
    "url": "roadmap.html",
@@ -148,7 +166,7 @@
    "url": "simulator.html",
    "title": "Agent loop simulator",
    "kind": "page",
-   "text": "Simulator \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Agent loop simulator A deterministic, hand-written model of the Module 02 loop \u2014 no model calls, no network, nothing executes your input. Step through the turns and watch context, tool calls and budgets interact. Step Run to end Reset What you should notice: the failing call repeats (loop pathology), the duplicate guard breaks the loop, and the final answer is refused by verification because the artifact never existed. All three are harness decisions. Read Module 02 . Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
+   "text": "Simulator \u2014 Harness Engineering Skip to content Harness Engineering Home \u00b7 Start Here \u00b7 Handbook \u00b7 Roadmap \u00b7 Paths \u00b7 Progress \u00b7 Labs \u00b7 Experiments \u00b7 Interviews \u00b7 Flashcards \u00b7 Simulator Search \u2318K Agent loop simulator A deterministic, hand-written model of the Module 02 loop \u2014 no model calls, no network, nothing executes your input. Step through the turns and watch context, tool calls and budgets interact. Step Run to end Reset What you should notice: the failing call repeats (loop pathology), the duplicate guard breaks the loop, and the final answer is refused by verification because the artifact never existed. All three are harness decisions. Read Module 02 . More simulators Context budget \u2014 how instructions, history, retrieval and tool output compete for a window (Module 03) Tool permissions \u2014 allow / deny / approval-required decisions on harmless simulated tools (Module 08) Checkpoint and recovery \u2014 interrupt, restore and resume without repeating side effects (Module 05) Source on GitHub \u00b7 MIT license \u00b7 runs offline, no tracking."
   },
   {
    "url": "start.html",
