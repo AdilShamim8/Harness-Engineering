@@ -42,6 +42,7 @@ NAV = [
     ("traces.html", "Traces"),
     ("research.html", "Research"),
     ("datasets.html", "Datasets"),
+    ("study.html", "Study"),
 ]
 
 
@@ -645,7 +646,8 @@ def build_flashcards() -> None:
     body = """
 <h1>Flashcards</h1>
 <p>200 cards in four decks, one per course level. Space flips, arrows navigate;
-progress is kept in your browser only. Data ships with the site.</p>
+flip then rate your recall — the scheduling is a documented SM-2-lite
+spaced-repetition algorithm, and everything is kept in your browser only.</p>
 <div class="flash">
   <p>
     <select id="deck-select" aria-label="Deck">
@@ -655,6 +657,7 @@ progress is kept in your browser only. Data ships with the site.</p>
       <option value="level-4-advanced">Level 4 — advanced</option>
     </select>
     <span id="deck-progress"></span>
+    <span id="flash-due" class="muted"></span>
   </p>
   <button id="flash-card" class="flash-card" type="button"><span id="flash-front"></span></button>
   <p>
@@ -662,7 +665,19 @@ progress is kept in your browser only. Data ships with the site.</p>
     <button id="flash-flip" type="button">Flip (space)</button>
     <button id="flash-next" type="button">Next →</button>
   </p>
+  <p id="flash-ratings" hidden>
+    Rate your recall (keys 1–4):
+    <button type="button" data-rating="0" class="srs-again">1 · Again</button>
+    <button type="button" data-rating="1" class="srs-hard">2 · Hard</button>
+    <button type="button" data-rating="2" class="srs-good">3 · Good</button>
+    <button type="button" data-rating="3" class="srs-easy">4 · Easy</button>
+  </p>
 </div>
+<p class="muted">Scheduling (SM-2-lite): Again resets the interval to now;
+Hard multiplies the interval by 1.2; Good by the card's ease (starts 2.5);
+Easy by ease×1.3. Ease is clamped to [1.3, 3.0], intervals to [0, 365]
+days. Ratings, ease, intervals and next review dates are stored per card in
+this browser only.</p>
 """
     (WEB / "flashcards.html").write_text(
         layout("flashcards.html", "Flashcards", body, '<script src="js/flashcards.js" defer></script>'),
@@ -949,6 +964,73 @@ each card.</p>
     (WEB / "datasets.html").write_text(layout("datasets.html", "Datasets", body), encoding="utf-8")
 
 
+
+
+def build_study_mode() -> None:
+    """Interview study mode: the question bank rendered with filters,
+    hidden answers, bookmarks and review-needed states. The bank itself is
+    derived from interviews/question-bank.md — never typed by hand."""
+    import html as html_escape
+
+    text = (ROOT / "interviews" / "question-bank.md").read_text(encoding="utf-8")
+    category = ""
+    questions = []
+    for line in text.splitlines():
+        header = re.match(r"^## Category \d+ — (.+?) \(Module", line)
+        if header:
+            category = header.group(1)
+            continue
+        match = re.match(
+            r"^(\d+)\. (.*?) \(([EMH]), (ORIG|DERIVED)\) — \*(.*)\*$", line)
+        if match and category:
+            questions.append({
+                "id": int(match.group(1)),
+                "question": html_escape.escape(match.group(2)),
+                "difficulty": match.group(3),
+                "provenance": match.group(4),
+                "answer": html_escape.escape(match.group(5)),
+                "category": category,
+            })
+    categories = sorted(set(q["category"] for q in questions))
+    options = "".join(
+        f'<option value="{html_escape.escape(cat)}">{html_escape.escape(cat)}</option>'
+        for cat in categories)
+    bank_json = json.dumps(questions, ensure_ascii=False)
+
+    body = f"""
+<h1>Interview study mode</h1>
+<p>Practice the question bank with filters, hidden answers, bookmarks and
+review-needed marks — all kept in your browser. Every item carries its
+provenance label: original practice material or derived from public job
+requirements. Nothing here is an authenticated company question.</p>
+<div class="sim" id="study-mode">
+  <p>
+    <label for="study-category">Category:</label>
+    <select id="study-category" aria-label="Filter by category">
+      <option value="all">all categories</option>
+      {options}
+    </select>
+    <label for="study-difficulty">Difficulty:</label>
+    <select id="study-difficulty" aria-label="Filter by difficulty">
+      <option value="all">all</option>
+      <option value="E">easy</option>
+      <option value="M">medium</option>
+      <option value="H">hard</option>
+    </select>
+    <span id="study-count" class="muted"></span>
+  </p>
+  <ol id="study-list"></ol>
+</div>
+<p>The same bank powers the repository version:
+<a href="{REPO}/interviews/question-bank.md">interviews/question-bank.md</a>.</p>
+<script>window.INTERVIEW_BANK = {bank_json};</script>
+"""
+    (WEB / "study.html").write_text(
+        layout("study.html", "Study mode", body, '<script src="js/study.js" defer></script>'),
+        encoding="utf-8")
+    print(f"study mode: {len(questions)} questions, {len(categories)} categories")
+
+
 def build_assets() -> None:
     """Hand-written assets live in scripts/website-src/ (the generator wipes
     website/ on every run, so nothing hand-written may live inside it)."""
@@ -961,6 +1043,7 @@ def build_assets() -> None:
     shutil.copy(src / "simulator.js", WEB / "js" / "simulator.js")
     shutil.copy(src / "simulators.js", WEB / "js" / "simulators.js")
     shutil.copy(src / "debugger.js", WEB / "js" / "debugger.js")
+    shutil.copy(src / "study.js", WEB / "js" / "study.js")
     shutil.copy(src / "verify.js", WEB / "js" / "verify.js")
     shutil.copy(src / "progress.js", WEB / "js" / "progress.js")
     shutil.copy(src / "search.js", WEB / "js" / "search.js")
@@ -1035,6 +1118,7 @@ def main() -> None:
     build_trace_explorer()
     build_research()
     build_datasets()
+    build_study_mode()
     build_assets()
     build_search_index()
     files = sorted(str(p.relative_to(WEB)) for p in WEB.rglob("*") if p.is_file())

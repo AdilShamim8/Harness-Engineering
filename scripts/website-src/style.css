@@ -343,3 +343,36 @@ li.trace-model .trace-t { color: var(--secondary); }
   margin: var(--space-4) 0;
 }
 .dataset-card h2 { margin-top: 0; }
+
+/* interview study mode */
+#study-list { list-style: none; padding: 0; }
+.study-item {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.study-q { margin: 0 0 var(--space-1); }
+.study-diff {
+  font-family: var(--font-mono); font-size: 0.72rem;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  padding: 0 var(--space-2); margin-right: var(--space-2);
+}
+.diff-E { color: var(--ok); }
+.diff-M { color: var(--secondary); }
+.diff-H { color: var(--error); }
+.study-meta { font-size: 0.82rem; color: var(--secondary); margin: 0 0 var(--space-2); }
+.study-actions button { margin-right: var(--space-2); }
+.study-answer {
+  border-top: 1px solid var(--border); padding-top: var(--space-2);
+  color: var(--text); background: var(--code-bg);
+  border-radius: var(--radius); padding: var(--space-2) var(--space-3);
+}
+.study-mark { color: var(--accent); }
+.study-mark.review { color: var(--error); }
+
+/* flashcard spaced repetition ratings */
+#flash-ratings button { margin-right: var(--space-2); }
+.srs-again { color: var(--error); border-color: var(--error); }
+.srs-hard { color: var(--secondary); }
+.srs-good { color: var(--ok); }
+.srs-easy { color: var(--accent); }

@@ -41,7 +41,8 @@ def main() -> None:
             page.wait_for_timeout(600)
             front = page.text_content("#flash-front")
             check("flashcards deck loads from JSON", bool(front) and "harness" not in front.lower()[:0] and len(front) > 5, repr(front[:40]))
-            check("deck progress shows 1/50", page.text_content("#deck-progress").strip() == "1 / 50")
+            progress = page.text_content("#deck-progress").strip()
+            check("deck progress shows 1/50 with SRS state", progress.startswith("1 / 50"))
 
             page.click("#flash-card")
             back = page.text_content("#flash-front")
@@ -49,14 +50,25 @@ def main() -> None:
             page.click("#flash-flip")  # back to front
 
             page.click("#flash-next")
-            check("next advances to 2/50", page.text_content("#deck-progress").strip() == "2 / 50")
+            check("next advances to 2/50", page.text_content("#deck-progress").strip().startswith("2 / 50"))
             page.click("#flash-prev")
-            check("prev returns to 1/50", page.text_content("#deck-progress").strip() == "1 / 50")
+            check("prev returns to 1/50", page.text_content("#deck-progress").strip().startswith("1 / 50"))
 
             page.click("#flash-next")
             page.reload()
             page.wait_for_timeout(600)
-            check("position persists in localStorage", page.text_content("#deck-progress").strip() == "2 / 50")
+            check("position persists in localStorage", page.text_content("#deck-progress").strip().startswith("2 / 50"))
+            # spaced repetition: flip and rate Good, then verify scheduling state
+            page.click("#flash-card")
+            page.wait_for_timeout(150)
+            page.click("[data-rating='2']")
+            page.wait_for_timeout(200)
+            after = page.text_content("#deck-progress").strip()
+            check("SRS Good rating schedules a future review", "reviews: 1" in after and "next in " in after)
+            page.click("[data-rating='0']")
+            page.wait_for_timeout(200)
+            after = page.text_content("#deck-progress").strip()
+            check("SRS Again rating resets the interval", "next in 0 d" in after)
 
             page.select_option("#deck-select", "level-3-production")
             page.wait_for_timeout(600)
