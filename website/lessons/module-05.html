@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State and memory — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 05
+</nav>
+<article class="lesson" data-module="05">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 05 · Level 2 ·
+  6 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-05/lesson.md">source</a></p>
+  <h1>State and memory</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-state-and-memory">Lesson — State and memory</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>An agent has been refactoring a module for 40 minutes. Context: 130k tokens of careful reasoning, 22 files edited, 3 tests fixed. A flaky CI runner reboots the machine. The process dies.</p>
+<p><strong>What survives?</strong> In the naive design: nothing. The fresh session knows nothing — no plan, no progress, no list of remaining edits. It restarts the whole task, redoes 20 minutes of work, and quite possibly takes a <em>different</em> approach this time, colliding with the half-finished state on disk.</p>
+<p>Anthropic describes exactly this and its answer: long-running agents work in sessions where each new session &quot;remembers nothing&quot; unless the harness makes state durable — initializer agents, progress files, feature inventories, clean git states (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>). State is the difference between a 40-minute loss and a 40-second resume.</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. You need Modules 02–04 (the loop, context, tools) — state is where their outputs land.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> To survive a crash, which single artifact gives the cheapest resume: (a) the full context window (messages), (b) the event log, (c) a summary of progress plus a task inventory? Rank by <em>engineering value per byte</em> for the resume use case. Check §4.4.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-three-layers-of-state">4.1 The three layers of state</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Lifetime</th><th>Contents</th><th>MiniHarness</th></tr></thead><tbody><tr><td><strong>Short-term state</strong></td><td>one session, in-memory</td><td>current context window, pending steps, counters</td><td><code>SessionState</code>, <code>ContextManager</code></td></tr><tr><td><strong>Persistent memory</strong></td><td>across sessions, on disk</td><td>facts, preferences, conventions the agent learned</td><td><code>PersistentMemory</code> (JSON kv)</td></tr><tr><td><strong>Derived state</strong></td><td>any point, recomputable</td><td><em>everything the agent did</em>, replayable</td><td><code>EventLog</code> + <code>derive_state()</code></td></tr></tbody></table></div>
+<p>The design rule: <strong>the event log is the source of truth</strong> (ADR-003). Anything else — checkpoints, progress summaries, dashboards — is a <em>cache</em> that must be derivable from it. When two representations disagree, the log wins; if they can disagree, you have a bug, not a feature.</p>
+<h3 id="4-2-event-sourcing-in-one-paragraph">4.2 Event sourcing, in one paragraph</h3>
+<p>Append every meaningful action (model call, tool call, observation, decision) to an immutable log. Never update — only append. Current state is a <em>fold</em> over the log. This buys: auditability (what exactly happened, in order), replay (re-experience any run), diffing (are two runs identical? — our determinism test), and recovery (rebuild what an agent knew at any point). The cost: state derivation takes time (mitigate with snapshots — next).</p>
+<h3 id="4-3-checkpoints-snapshots-plus-offsets">4.3 Checkpoints: snapshots plus offsets</h3>
+<p>A checkpoint is a durable snapshot of <em>volatile</em> state: the context messages, system prompt, scratchpad, pending steps, plus the event-log position. A snapshot of the conversation alone is not enough to resume <em>the same run</em>. The fresh session would not know what &quot;done&quot; means (no acceptance criteria), how much turn budget is left, or which operations already happened — so it could finish unchecked, overrun its budget, or repeat a side effect such as sending the same email twice. <code>harness.checkpoint(manager)</code> therefore also stores the task spec, the turns already completed, the calls that completed and the call that was in flight when the run stopped. <code>CheckpointManager</code> writes the record as JSON (<code>save</code>, <code>load</code>, <code>latest</code>).</p>
+<p>The recovery state is derived from the event log (<code>harness/recovery.py</code>), never from the loop&#x27;s memory: the log is the source of truth (ADR-003), so a process that dies takes nothing with it. On resume (<code>harness.resume(checkpoint)</code>) two guards follow from that state:</p>
+<ul><li>A <strong>completed</strong> non-idempotent call is not repeated: an exact repeat is skipped as a duplicate.</li><li>An <strong>interrupted</strong> non-idempotent call has an <em>unknown</em> outcome. It stays refused until someone checks whether the effect happened and settles it with <code>resolve_pending_operation(completed=True_or_False)</code>. The harness cannot guess.</li></ul>
+<p>One thing a checkpoint does not contain is the workspace. It stores the path; the new harness must be pointed at it, or the resumed run is verified against an empty directory (Lab 05 shows both outcomes).</p>
+<p>Two disciplines make checkpoints trustworthy:</p>
+<ol><li><strong>Checkpoint before risky operations</strong>, not after — the window where you lose work is between the last checkpoint and the crash.</li><li><strong>Resumability must be tested</strong>: <code>tests/test_agent_recovery.py</code> runs interrupt → checkpoint → resume and asserts that the resumed run keeps its criteria and its remaining budget and never repeats a completed side effect. If you cannot demonstrate resume, you do not have resume.</li></ol>
+<h3 id="4-4-the-3-answer-inventory-summary-beats-raw-context">4.4 The §3 answer: inventory + summary beats raw context</h3>
+<p><strong>(c) progress summary + task inventory &gt; (b) event log &gt; (a) full context window</strong>, for resume-per-byte:</p>
+<ul><li>(c) A 30-line inventory (&quot;f1 passed, f2 in progress, next: fix imports in x.py&quot;) is what a <em>fresh</em> session actually needs — Anthropic&#x27;s finding, and MiniHarness&#x27;s <code>TaskInventory</code> + <code>Handoff</code> classes. Cheap, robust to model changes, human-readable.</li><li>(b) The event log is the ground truth but heavy to re-read fully; its value is <em>audit and replay</em>, not primary context on resume. Derive the summary from it.</li><li>(a) The full context window is the <em>worst</em> primary artifact: huge, brittle (a better model or new prompt makes old reasoning stale), and it teaches the fresh session to trust old inferences instead of current reality.</li></ul>
+<p>Context resets — deliberately dropping assembled context and rebuilding from the inventory — are a feature, not a failure: fresh context plus a small accurate ledger beats stale 130k tokens.</p>
+<h3 id="4-5-session-handoff">4.5 Session handoff</h3>
+<p>The end-of-session artifact set: task inventory (statuses + notes), progress record (what happened, evidence pointers into the event log), next step (one concrete action), files changed. Session 1&#x27;s <code>Handoff</code> is session 2&#x27;s <code>init</code> input. Capstone C builds a full multi-session research agent on exactly this mechanism.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
+    L[Event Log&lt;br/&gt;append-only, source of truth] --&gt; DS[derive_state&lt;br/&gt;fold to current state]
+    DS --&gt; SS[SessionState&lt;br/&gt;volatile]
+    DS --&gt; CP[Checkpoint&lt;br/&gt;snapshot + log offset]
+    CP --&gt;|disk| STORE[(checkpoint store)]
+    STORE --&gt;|resume| RC[restored context&lt;br/&gt;+ inventory + handoff]
+    RC --&gt; NH[new session]
+    L -.audit / replay.-&gt; REP[replay + diff]
+    PM[PersistentMemory&lt;br/&gt;facts across sessions] --&gt; NH</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> performs a full crash-and-resume cycle:</p>
+<ol><li>An agent starts a two-file task that has acceptance criteria and is <strong>interrupted</strong> after the first file (cooperative cancellation — Module 02).</li><li>One <strong>checkpoint</strong> is saved: the conversation, the task with its criteria, the turns already used and the record of the calls that completed.</li><li>A <strong>fresh harness</strong> — new process, empty context, the same workspace — resumes from the checkpoint, finishes the task and is <strong>verified</strong> against the original criteria.</li><li>The event log&#x27;s <code>derive_state</code> shows what each session did; the inventory records item-level progress.</li></ol>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-05/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>Anthropic&#x27;s long-running agents</strong>: initializer agent, JSON feature list (<code>passes: false</code> → true only), progress file, clean git state at each stopping point. Every element is a state-management decision (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>).</li><li><strong>Claude Code sessions</strong>: <code>/resume</code>, session logs, memory files (CLAUDE.md) — persistent memory and resumable sessions as product features.</li><li><strong>OpenAI&#x27;s agent-first build</strong>: 6+ hour single-agent runs exist because per-worktree state, progress records and &quot;doc gardening&quot; keep long work recoverable (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</li><li>Durable execution engines (Temporal-style) are the enterprise expression of the same principle: state that survives process death.</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The silent restart:</strong> the example&#x27;s &quot;broken&quot; configuration resumes <em>without</em> the checkpoint — the fresh session starts the task over while file <code>a.txt</code> from the first attempt still exists on disk. The trace shows the duplicate work (<code>write_file a.txt</code> appears in both sessions) and the wasted turns. In production this is worse: the restarted agent may take a different approach and corrupt the half-applied first approach. The inventory/checkpoint handshake is what prevents it — and the fix is one <code>resume(checkpoint)</code> call.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>You find a checkpoint file with 400 KB of context messages and <code>pending_steps: []</code>. The task inventory says f2 is <code>in_progress</code>. Questions: (1) Can this checkpoint be safely resumed? (2) What contradiction exists, and which artifact wins? (3) What checkpoint-time bug does this suggest?</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>(1) Dangerously: empty pending steps + an in-progress inventory item contradict. (2) The event log wins (ADR-003) — replay the log up to this checkpoint&#x27;s offset and check what actually happened; the inventory was not updated at the moment of interruption (a write happened after the checkpoint). (3) Checkpoint capture was not atomic with inventory updates — the two writes need one transaction (single write or a defined ordering + reconciliation on resume). &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Event log as truth</td><td>Audit, replay, diff, recovery</td><td>Storage; derivation cost</td></tr><tr><td>Snapshots (checkpoints)</td><td>Fast resume</td><td>Staleness risk vs. log (reconcile!)</td></tr><tr><td>Full-context resume</td><td>No re-planning</td><td>Huge, brittle, trusts stale reasoning</td></tr><tr><td>Inventory-based resume (Anthropic pattern)</td><td>Cheap, model-agnostic, fresh-context friendly</td><td>Loses nuance; requires disciplined inventory upkeep</td></tr><tr><td>SQLite for state</td><td>Transactions, queries, maturity</td><td>Heavier than JSON for teaching; right at scale</td></tr><tr><td>KV persistent memory</td><td>Simple, human-readable</td><td>No relations, race-prone without transactions</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>State files are attack surface</strong>: a malicious process (or prompt-injected agent) that can write the inventory can mark items passed. Guard writes (permissions on files; the inventory itself enforces pass-only-true — Module 08/13).</li><li><strong>Checkpoints may contain secrets</strong> captured in context (API responses, tokens). Encrypt or scrub at save time; treat checkpoint storage like logs.</li><li><strong>Replay is also exfiltration</strong>: anyone with the event log has every secret the agent ever saw in a tool result. Retention policy, redaction, access control.</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>State in two places with no reconciliation (context <em>and</em> inventory <em>and</em> a spreadsheet), drifting.</li><li>Checkpointing after risky operations — losing the pre-operation window.</li><li>&quot;Resume&quot; that is actually &quot;restart from scratch, hoping the files line up&quot; — untested.</li><li>Resuming full stale context instead of rebuilding from inventory — paying tokens to inherit old mistakes.</li><li>No retention policy on event logs until disk fills mid-task.</li><li>A checkpoint that saves only the chat: the resumed run has no acceptance criteria, no budget and no memory of the side effects it already caused.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/state.py"><code>harness/state.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/checkpoints.py"><code>harness/checkpoints.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/recovery.py"><code>harness/recovery.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/resume.py"><code>harness/resume.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/inventory.py"><code>harness/inventory.py</code></a>. Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a> (Anthropic long-running pattern). Durable-execution comparison in <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/README.md">case-studies/README.md</a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Ran the example and identified which artifact the fresh harness received on resume</li><li>[ ] Explained why the event log wins when representations disagree</li><li>[ ] Ranked §3 correctly with the reasoning</li><li>[ ] Wrote a crash-and-resume test yourself (Lab 06&#x27;s capstone task)</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-04.html">← 04 Tools, MCP and skills</a>
+  <a class="lesson-nav-next" href="module-06.html">06 Execution environments →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="05" data-title="State and memory">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="05"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

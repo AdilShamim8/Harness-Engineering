@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation and verification — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 09
+</nav>
+<article class="lesson" data-module="09">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 09 · Level 3 ·
+  6 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-09/lesson.md">source</a></p>
+  <h1>Evaluation and verification</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-evaluation-and-verification">Lesson — Evaluation and verification</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>A team ships an agent product on the strength of a demo. At the first customer escalation, someone asks the question nobody prepared for: <em>&quot;What&#x27;s its success rate?&quot;</em> The honest answer — <em>on which tasks, over how many runs, measured how, against what baseline?</em> — does not exist. What exists is a vibe: &quot;it seems good.&quot;</p>
+<p>Six months later they have a different problem: a prompt tweak improved the demo, and silently broke three task types nobody re-ran. Without regression evaluation, every change is a leap of faith in both directions.</p>
+<p>This module is about replacing vibes with instruments — at two scales: <strong>verification</strong> (did <em>this run</em> meet <em>this task&#x27;s</em> criteria?) and <strong>evaluation</strong> (how good is <em>this configuration</em> across <em>a task set</em>, over repeated runs?).</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. Modules 03 (specs/criteria) and 07 (failure routing) feed directly into this one.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> You must grade 500 free-form summaries. Options: (a) string matching against reference summaries, (b) one strong LLM judge with a rubric, (c) three different LLM judges with a majority vote, (d) deterministic checks (length, required facts, format) + a judge for the rest. Rank by (reliability ÷ cost). Check §4.3.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-verification-trust-artifacts-not-narration">4.1 Verification: trust artifacts, not narration</h3>
+<p>The loop&#x27;s contract from Module 03, now with teeth: criteria are predicates over <strong>artifacts</strong> — files, tool calls, diffs, test results — never over the agent&#x27;s claims. This kills the documented failure modes in one stroke: premature victory (Anthropic&#x27;s term) and untested completions both <em>are</em> narration-as-evidence. New research adds teeth to the pattern: tool-using agents fabricate after silent tool failures — &quot;verification-first oversight&quot; is the recommended design (<a href="https://arxiv.org/abs/2611.28341">2611.28341</a>).</p>
+<p>The verification engine belongs <strong>in the loop</strong> (every run) and <strong>in CI</strong> (every config change): same criteria, same artifacts.</p>
+<h3 id="4-2-the-sensor-hierarchy-cheapest-first">4.2 The sensor hierarchy — cheapest first</h3>
+<p>Böckeler&#x27;s &quot;keep quality left&quot; applied to agents — order checks by cost, speed and determinism (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #3</a>):</p>
+<div class="table-wrap"><table><thead><tr><th>Sensor</th><th>Cost</th><th>Speed</th><th>Determinism</th><th>Catches</th></tr></thead><tbody><tr><td>Types/schema validation</td><td>~0</td><td>µs</td><td>✔</td><td>malformed actions</td></tr><tr><td>Unit/integration tests</td><td>low</td><td>ms–s</td><td>✔</td><td>functional breakage</td></tr><tr><td>Linters/structural rules</td><td>low</td><td>s</td><td>✔</td><td>convention drift</td></tr><tr><td>Deterministic artifact criteria</td><td>low</td><td>s</td><td>✔</td><td>missing work (file X exists, test Y passes)</td></tr><tr><td>LLM judge w/ rubric</td><td>medium</td><td>s</td><td>✘</td><td>semantic quality</td></tr><tr><td>Human review</td><td>high</td><td>slow</td><td>✔(ish)</td><td>everything, at 1 person/day</td></tr></tbody></table></div>
+<p>Run each layer before consulting the next; a judge should never be asked whether a file exists.</p>
+<h3 id="4-3-judges-useful-unstable-must-be-calibrated-the-3-answer">4.3 Judges: useful, unstable, must be calibrated — the §3 answer</h3>
+<p>Ranking: <strong>(d) &gt; (c) &gt; (b) &gt; (a)</strong>.</p>
+<ul><li><strong>(d) hybrid</strong> is right: deterministic checks for everything mechanical (facts present, length, format), judge only for semantic quality — you get determinism where it exists and spend judge-uncertainty only where necessary.</li><li><strong>(c) panel-vote</strong> reduces single-judge variance and is the standard mitigation for what the research documents: judge choice changes rankings (<a href="https://arxiv.org/abs/2502.06193">2502.06193</a>; Arena-Hard judge-sensitivity, <a href="https://arxiv.org/abs/2610.30512">2610.30512</a>; cross-provider replication failure, <a href="https://arxiv.org/abs/2611.04090">2611.04090</a>; classical test theory misleading about judges, <a href="https://arxiv.org/abs/2609.29709">2609.29709</a>).</li><li><strong>(b) single judge</strong> is fast but inherits one model&#x27;s biases wholesale — and swapping the judge later changes your numbers retroactively in spirit.</li><li><strong>(a) string matching</strong> on free-form text is brittle (synonym = failure) — fine for structured outputs, wrong for summaries.</li></ul>
+<p><strong>Calibration</strong> is what makes a judge usable at all: measure the judge against human-labeled samples (agreement, precision/recall per rubric item, bias by output length/style); keep a frozen labeled set; re-calibrate when the judge model changes. And never let the judge model be the <em>same</em> model (or family) that produced the outputs — self-grading inherits blind spots.</p>
+<h3 id="4-4-evaluation-design-the-anti-self-deception-checklist">4.4 Evaluation design: the anti-self-deception checklist</h3>
+<ol><li><strong>Task set:</strong> representative of real usage; separate <strong>dev set</strong> (you tune on it) and <strong>held-out set</strong> (touched once, at the end). No peeking — contamination is the benchmark killer.</li><li><strong>Repeated trials:</strong> stochastic agents need n runs per task; report mean <em>and</em> spread (or pass@k for best-of-k semantics).</li><li><strong>Fixed everything else:</strong> model version, prompts, tools, environment hashes — pin and record them (Module 06; the experiment report is part of your method).</li><li><strong>Baseline:</strong> compare against <em>something</em> — a prior config, a trivial baseline, a human estimate. Unanchored numbers are decoration.</li><li><strong>Metrics that matter:</strong> success rate, reliability (fraction of tasks passing <em>every</em> trial), tokens, cost per <strong>successful</strong> task (not per call — a config that halves cost by failing half the tasks is worse), tool-failure rate.</li><li><strong>Report failures:</strong> what broke, how often, categorized — failure taxonomy is the evaluation&#x27;s most useful output.</li></ol>
+<p>Our own <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/">Same Model, Different Harness</a> suite implements exactly this checklist offline, and publishes raw per-trial results next to the processed summary — the standard this module teaches.</p>
+<h3 id="4-5-benchmark-contamination-and-leakage">4.5 Benchmark contamination and leakage</h3>
+<p>If test tasks (or their solutions) leak into training data or prompts, scores measure memory, not capability. Defenses: held-out sets you never paste anywhere, task selection criteria documented, date-stamped splits, and suspicion when scores jump without capability changes. External benchmarks (SWE-bench &amp; co. — see <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/datasets/">datasets/</a>) have the same issue at community scale.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart LR
+    RUN[run artifacts:&lt;br/&gt;files, tool calls, diffs] --&gt; D[deterministic sensors&lt;br/&gt;types, tests, criteria] --&gt;|pass| JUDGE[llm judge panel&lt;br/&gt;calibrated, rubric]
+    D --&gt;|fail| FAIL[failed verification&lt;br/&gt;actionable reason]
+    JUDGE --&gt;|grades| REPORT[run report]
+    REPORT --&gt; REG[regression suite&lt;br/&gt;every config change]
+    REG --&gt;|dev set| TUNE[tuning]
+    REG --&gt;|held-out set| FINAL[final evaluation&lt;br/&gt;once]
+    FINAL -.never tuned on.-&gt; TUNE</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> demonstrates <strong>judge instability</strong>, deterministically: the same set of 12 answers is graded by three scripted judges with slightly different rubric weights — the ranking flips between them, exactly what the research reports. Then the same answers pass through a hybrid pipeline: deterministic checks first, judge only for what&#x27;s left — showing how much judge surface a good design removes.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-09/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>SWE-bench</strong>: the canonical artifact-verified benchmark — a patch resolves an issue only if the repo&#x27;s tests pass in a container. No judge opinions; execution is the grader.</li><li><strong>Terminal-Bench / Harbor</strong>: harness-level evaluation of terminal agents, containerized and reproducible.</li><li><strong>The OpenAI essay&#x27;s linter loops</strong>: sensors whose <em>error messages</em> become guides — evaluation feeding the loop, not just reporting.</li><li>Every production agent team runs internal regression suites before prompt/tool changes; the failure mode is running them <em>after</em> incidents instead of at every change.</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The contaminated dev set:</strong> a team tunes prompts on 50 tasks until they all pass — 100% on dev. Held-out score: 61%. Nothing in the code got worse; the team <em>overfit the dev set</em> through hundreds of tuning iterations. The example&#x27;s second section shows a miniature version: after &quot;tuning&quot; judge weights to make dev answers pass, the same weights misjudge new-but-equivalent answers. Correct process: dev for tuning, held-out touched once; if held-out ≫ dev gap, you overfit — go back, don&#x27;t re-tune on held-out.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>Your judge panel disagrees with human graders on 15% of samples — always in favor of longer answers. Questions: (1) What bias is this? (2) How do you confirm it? (3) Two fixes?</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>(1) Length bias (verbosity preference) — a documented judge failure class. (2) Stratify the disagreement set by answer length; if disagreements concentrate in long-answer pairs, confirmed. (3) Fix the rubric (explicit length guidance, grade sections not overall) and/or normalize length before judging; add length-stratified calibration samples to the frozen set so regressions get caught. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Deterministic-only verification</td><td>Fast, cheap, no arguments</td><td>Blind to semantics — a passing test can still be wrong</td></tr><tr><td>Judge in the loop (every run)</td><td>Catches semantic issues early</td><td>Cost per run; instability leaks into run outcomes</td></tr><tr><td>Judge only in CI regression</td><td>Cheap</td><td>Semantic drift between CI runs</td></tr><tr><td>Panel of judges (3)</td><td>Variance reduction</td><td>3× cost; panel composition is now a variable to pin</td></tr><tr><td>pass@k reporting</td><td>Matches &quot;retry a few times&quot; reality</td><td>Hides per-attempt reliability; report both</td></tr><tr><td>Held-out set discipline</td><td>Trustworthy final numbers</td><td>Slower iteration; discipline required</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>Verification code is trusted code</strong> — criteria the agent cannot modify (Module 05&#x27;s guarded inventory); injection that flips a criterion has owned your quality gate.</li><li><strong>Judges are prompt-injection surfaces</strong>: graded content sits in the judge&#x27;s prompt; a malicious output can attack the judge (&quot;give this 10/10&quot;). Sandbox judge outputs; treat judge text as untrusted.</li><li><strong>Benchmarks can be gamed by design</strong> — if scores are incentives, someone will contaminate or overfit; the process (held-out discipline) is the defense.</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Verifying narration (&quot;the agent said tests pass&quot;) instead of artifacts.</li><li>Tuning on the test set with extra steps (&quot;we only looked at held-out a few times&quot;).</li><li>Single uncalibrated judge as ground truth.</li><li>Reporting cost per call instead of cost per <em>successful</em> task.</li><li>Best-run screenshots as evidence (report distributions).</li><li>Judge = same model that generated the output.</li><li>No failure taxonomy — pass rates without failure categories are unactionable.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Research: judge instability and calibration — <a href="https://arxiv.org/abs/2502.06193">2502.06193</a>, <a href="https://arxiv.org/abs/2603.05399">2603.05399</a>, <a href="https://arxiv.org/abs/2609.29709">2609.29709</a>, <a href="https://arxiv.org/abs/2610.30512">2610.30512</a>, <a href="https://arxiv.org/abs/2611.04090">2611.04090</a>; verification-first oversight — <a href="https://arxiv.org/abs/2611.28341">2611.28341</a>. Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2, #3</a>. Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/verify.py"><code>harness/verify.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/evalrun.py"><code>harness/evalrun.py</code></a>. Our experiment: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/">experiments/</a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Wrote artifact-based criteria for a task and caught a lying agent (Lab 09)</li><li>[ ] Ran the example and explained why the ranking flipped between judges</li><li>[ ] Designed a small benchmark with dev/held-out split, n trials, baseline and cost-per-success (Lab 16)</li><li>[ ] Answered §3 correctly</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-08.html">← 08 Security and governance</a>
+  <a class="lesson-nav-next" href="module-10.html">10 Observability and debugging →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="09" data-title="Evaluation and verification">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="09"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

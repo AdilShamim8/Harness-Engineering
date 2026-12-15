@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observability and debugging — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 10
+</nav>
+<article class="lesson" data-module="10">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 10 · Level 3 ·
+  5 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-10/lesson.md">source</a></p>
+  <h1>Observability and debugging</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-observability-and-debugging">Lesson — Observability and debugging</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>A customer reports: &quot;the agent said it would take 5 minutes; it&#x27;s been 40.&quot; You open the dashboard: the process is alive, CPU normal, no errors. Now what?</p>
+<p>Without observability designed for agents, this is where debugging dies. With it, the sequence is: find the run → open its trace → see 63 tool calls, 41 of them the <em>same</em> search with the same arguments → see tokens climbing to the context ceiling → see one <code>tool_error</code> at the start that the observation text never addressed → done: a non-actionable error message caused a retry loop that budget drift let run. Twenty minutes of reading a trace replaces a day of print-statement archaeology.</p>
+<p>The OpenAI essay describes agents running 6+ hours with local observability (logs, metrics queries) the agents <em>themselves</em> use — observability so good it becomes part of the harness (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. Everything here builds on the event log as source of truth (Modules 02, 05).</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> You may add exactly one observability capability to a new agent: (a) full prompt/response logging, (b) structured event trace with token counts per call, (c) a latency dashboard. Which do you pick, and what does your choice force you to give up? Check §4.2.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-observability-questions">4.1 The observability questions</h3>
+<p>Observability is being able to answer questions about a running system <em>from its outputs</em>. For agents, the questions are specific:</p>
+<ol><li><strong>What did it do?</strong> (trace: ordered events with arguments and results)</li><li><strong>Why did it fail?</strong> (error taxonomy, decision points, context at failure)</li><li><strong>What did it cost?</strong> (tokens per call/task, wall-clock, spend)</li><li><strong>Is it drifting?</strong> (distributions over time vs. baseline)</li><li><strong>What did it see?</strong> (context assembly per turn — the debugging ground truth)</li></ol>
+<p>A design that cannot answer these from stored data is not observable, no matter how many dashboards it has.</p>
+<h3 id="4-2-events-spans-metrics-and-the-3-answer">4.2 Events, spans, metrics — and the §3 answer</h3>
+<p><strong>The §3 answer is (b)</strong>: the structured event trace with token accounting. Reasoning: it is <em>the</em> artifact from which the others derive — replay (question 1), root cause (2), cost (3), drift stats (4), context debugging (5, if assembly events are recorded). Choosing (a) full prompt/response dumps gets you raw material with no structure — plus PII/secret retention liability. Choosing (c) a latency dashboard answers exactly one question, and not the ones agents fail by.</p>
+<p>Structure the trace as <strong>events</strong> (one per meaningful action — MiniHarness&#x27;s EventLog) organized into <strong>spans</strong> (a turn, a task, a session) with a correlation id per task and parent ids for nesting. Every event: <code>seq</code>, timestamp (logical clock for determinism — Module 02), <code>kind</code>, and a <em>typed payload</em> — not a log line to grep. Metrics are <em>aggregates over events</em>: tokens per task, tool-error rate by tool, turns-to-completion distribution, cost per successful task (Module 12).</p>
+<h3 id="4-3-error-taxonomy-the-most-valuable-column">4.3 Error taxonomy: the most valuable column</h3>
+<p>Classify every failure into a small, stable set — the diagnosis depends on it:</p>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Example</th><th>First response</th></tr></thead><tbody><tr><td>schema rejection</td><td>bad arguments</td><td>fix tool description/schema</td></tr><tr><td>transient tool error</td><td>429/timeout</td><td>retry policy, backoff, budget</td></tr><tr><td>permission denial</td><td>policy refusal</td><td>is the policy right?</td></tr><tr><td>loop pathology</td><td>repeated identical calls</td><td>budget, dedup, escalate</td></tr><tr><td>budget exhaustion</td><td>turns/tokens/context</td><td>decompose or resize</td></tr><tr><td>verification failure</td><td>criteria unmet</td><td>read criteria vs artifacts</td></tr></tbody></table></div>
+<p>Dashboards that show &quot;errors: 1,204&quot; are useless; dashboards that show &quot;schema rejections up 3× since Tuesday&#x27;s prompt change&quot; are the product.</p>
+<h3 id="4-4-session-replay-and-root-cause">4.4 Session replay and root cause</h3>
+<p>Replay is re-rendering the event log into a timeline (<code>harness/replay.py</code>); diffing is comparing two runs&#x27; event signatures (<code>diff_logs</code>, <code>assert_identical</code>). The debugging workflow: replay the failing run → find the first anomalous event → read the <em>context as the model saw it</em> at that turn → classify the error → fix at the right layer (loop? tool? prompt? policy?) → add a regression test that replays this signature. The last step is what converts incidents into tests — the same loop this repository&#x27;s own CI runs on itself (our determinism tests <em>are</em> replay assertions).</p>
+<h3 id="4-5-opentelemetry-style-instrumentation">4.5 OpenTelemetry-style instrumentation</h3>
+<p>The industry shape: spans with parent/child (session → task → turn → tool call), attributes for tokens/latency/model, exporters to any backend. The agent-specific additions our design makes first-class: token accounting per span (cost attribution), context-window size as a gauge (compaction pressure), and <em>tool-result size</em> (the silent context killer). Adopting OTel conventions early means your traces join your wider system&#x27;s traces — the agent&#x27;s 40 minutes become queryable next to the API&#x27;s own latency.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart LR
+    L[event log&lt;br/&gt;source of truth] --&gt; RP[replay / timeline]
+    L --&gt; DF[log diff / determinism assert]
+    L --&gt; AGG[metrics:&lt;br/&gt;tokens, latency, error taxonomy]
+    L --&gt; CTX[context-as-seen reconstruction]
+    AGG --&gt; DASH[production dashboards]
+    RP -.-&gt; RCA[root cause analysis]
+    DF -.-&gt; REG[regression tests]</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> drops you into a debugging session: a run fails; the trace shows the pathology (non-actionable error → repeat loop → budget exhaustion). You walk the debugging workflow: replay → first anomaly → context-as-seen → classify → fix (the script applies the fix — an actionable error message — and re-runs: the same failure resolves in one turn).</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-10/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>Codex&#x27;s 6-hour runs</strong>: ephemeral local observability (LogQL/PromQL) as an agent-facing capability — the agent queries its own metrics to validate goals. Observability is harness infrastructure (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</li><li><strong>Production agent platforms</strong> (LangSmith-class and OTel-based stacks): trace-first debugging is the product category.</li><li><strong>This repository</strong>: <code>EventLog</code> → replay → <code>assert_identical</code> determinism tests; the incident-to-test loop we teach, applied to ourselves.</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The unreadable dashboard:</strong> metrics show a failure-rate spike; on-call stares at aggregate error counts for an hour before finding &quot;the Tuesday prompt change&quot; by memory. The fix is not more dashboards: it is the error taxonomy dimension on every metric, plus trace links from every alert (alert → task id → trace → context-at-failure). Observability is a <em>workflow</em>, not a wall of graphs: alert, trace, replay, classify, fix, regression-test.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>From a trace: turns 1–3 normal; turn 4 <code>tool_error: FileNotFoundError</code> with observation <code>TOOL ERROR: FileNotFoundError: not in workspace: reports/q3.md</code>; turns 5–9: same call, same error; turn 10: <code>failed: turn budget exhausted</code>. Classify the failure(s), assign blame to layers, and write the fix list.</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>Two distinct failures: (1) <em>tool UX</em>: the error message gives the model no action (&quot;not found&quot; ≠ &quot;here&#x27;s what exists — call list_files&quot;); (2) <em>loop pathology</em>: identical failed calls were not deduplicated or escalated. Blame: observation text (tool layer) + missing dedup (loop layer) + budget set too high for a read task. Fixes: actionable error messages; dedup-by-arguments with escalation; per-argument-set call caps; regression test replaying this signature. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Full prompt/response dumps</td><td>total ground truth</td><td>Storage; PII/secret retention; unusable at scale without structure</td></tr><tr><td>Structured events only</td><td>Queryable, compact, replayable</td><td>Requires discipline in payloads</td></tr><tr><td>Sampling (log 10%)</td><td>Cost control</td><td>The failure you need is in the 90% — sample by <em>interestingness</em> (errors, slow turns), not randomly</td></tr><tr><td>Logical clocks (deterministic)</td><td>Byte-identical replay</td><td>No wall-clock in traces (keep both, separate fields)</td></tr><tr><td>OTel adoption</td><td>Joins wider system traces</td><td>Schema overhead; exporter plumbing</td></tr><tr><td>Client-side (agent-visible) observability</td><td>Agents self-correct</td><td>Trust: agent queries are read-only, and outputs are untrusted</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>Logs are the exfiltration archive</strong> (Module 05): every secret the agent observed is in the trace. Redact at write, encrypt at rest, retention policy, access control.</li><li><strong>Trace links in alerts</strong> must not leak payloads to everyone who can see the alert — RBAC on trace content.</li><li><strong>Agent-facing observability</strong> must be read-only and untrusted-output-sanitized: an injected payload reading your metrics feed is a new exfil channel.</li><li>Prompt/response dumps are the highest-sensitivity artifact class — default to structured events with payload caps.</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li><code>print()</code> debugging in a system that runs 10,000 tasks a day.</li><li>Log lines to grep instead of typed events to query.</li><li>Aggregate error counts without taxonomy — &quot;errors: 1,204&quot; answers nothing.</li><li>No correlation ids across session/task/turn — the trace can&#x27;t be reconstructed.</li><li>Random sampling instead of interestingness sampling (errors, slow turns, budget near-misses).</li><li>Retention &quot;forever&quot; (liability) or &quot;24h&quot; (can&#x27;t debug yesterday&#x27;s regression).</li><li>Observability bolted on after the first incident instead of event-log-first design.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/events.py"><code>harness/events.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/replay.py"><code>harness/replay.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/accounting.py"><code>harness/accounting.py</code></a>. Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a> (agent-facing observability). Research: production benchmarking of evolving agents — <a href="https://arxiv.org/abs/2609.21267">2609.21267</a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Debugged a failing run from its trace alone (example + Lab 08)</li><li>[ ] Defined an error taxonomy for a system you own and mapped real incidents to it</li><li>[ ] Explained why (b) wins §3 and what the alternatives give up</li><li>[ ] Converted one failure into a replay-based regression test</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-09.html">← 09 Evaluation and verification</a>
+  <a class="lesson-nav-next" href="module-11.html">11 Distributed and multi-agent systems →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="10" data-title="Observability and debugging">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="10"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

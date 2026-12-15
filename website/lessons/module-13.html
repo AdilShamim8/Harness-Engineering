@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long-running agents — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 13
+</nav>
+<article class="lesson" data-module="13">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 13 · Level 4 ·
+  5 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-13/lesson.md">source</a></p>
+  <h1>Long-running agents</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-long-running-agents">Lesson — Long-running agents</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>The task: &quot;build a clone of a chat app.&quot; One agent, one prompt, one session. What happens — documented, not hypothetical — is the <strong>one-shot</strong>: the agent attempts too much at once, exhausts its context mid-implementation, and leaves undocumented half-finished work for whatever session comes next. The next session (fresh context, no memory) sees existing progress, makes a plausible-sounding summary of a state it doesn&#x27;t understand, and declares the job nearly done: <strong>premature victory</strong>. Features are marked complete from unit-test-only checks: <strong>untested completions</strong>. The app ships looking 80% done and being 40% done.</p>
+<p>Anthropic&#x27;s essay documents this exact arc and its fix: a <strong>two-agent pattern</strong> — an initializer agent that sets up the working structure, and coding agents that each make incremental progress on <em>one</em> item, leaving structured state behind (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>). This module builds that pattern in code, because it is the load-bearing wall of every multi-day agent.</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. You need Module 05 (checkpoints, inventory) — this module is that machinery, choreographed over time.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> For the feature inventory, choose the format and defend it: (a) a markdown checklist the agent edits freely, (b) a JSON file with guarded status fields, (c) a database with an ORM. Rank by robustness <em>against the agent itself</em>. Check §4.2.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-initializer-agent">4.1 The initializer agent</h3>
+<p>The first session is special: it builds the <em>substrate</em> the task will live on. Its deliverables:</p>
+<ol><li><strong><code>init.sh</code> (or equivalent)</strong> — the reproducible setup: install, build, run, smoke-test. Later sessions must never guess how to start the app; they run the script.</li><li><strong>The feature inventory</strong> — a structured, complete list of acceptance-testable items, all initially failing (<code>passes: false</code>).</li><li><strong>The progress record</strong> — <code>claude-progress.txt</code> in Anthropic&#x27;s build; a durable log of what each session did.</li><li><strong>The first commit</strong> — a clean git state so every later session&#x27;s diff is meaningful.</li></ol>
+<p>An initializer that skips any of these pushes the cost of the omission onto <em>every</em> future session, compounding.</p>
+<h3 id="4-2-the-inventory-json-guarded-the-3-answer">4.2 The inventory: JSON, guarded — the §3 answer</h3>
+<p>Ranking: <strong>(b) guarded JSON &gt; (c) database &gt; (a) free-form markdown</strong>, for robustness <em>against the agent itself</em>:</p>
+<ul><li>(b) JSON with guarded fields: the model treats structure as data, &quot;rarely inappropriately overwrites&quot; it (Anthropic&#x27;s observed finding), and the guard rules (pass-only updates, no deletions — MiniHarness&#x27;s <code>TaskInventory</code>) make weakening impossible by construction.</li><li>(a) Markdown the agent edits freely is the <em>worst</em>: the agent rewrites prose naturally — including &quot;clarifying&quot; items into already-done, deleting tests it finds annoying, reordering to look complete.</li><li>(c) A database adds transactions and queries but the <em>guard rules</em> are what provide safety — and it costs setup the initializer must do anyway. JSON + guards is the minimum complete design.</li></ul>
+<p>The enforcement rule that matters: <strong>coding agents may only change status false→true</strong> (and append notes). &quot;It is unacceptable to remove or edit tests&quot; — the criterion&#x27;s <em>content</em> is immutable to the worker. Guarded state beats trusting the model&#x27;s discipline.</p>
+<h3 id="4-3-the-session-routine">4.3 The session routine</h3>
+<p>Every non-initializer session runs the same startup, in order:</p>
+<ol><li><code>pwd</code>, git log, progress file — <em>ground truth first, not memory.</em></li><li>Read the inventory; pick <strong>one</strong> highest-priority unfinished item.</li><li>Run <code>init.sh</code>; run the smoke test — catch inherited breakage <em>before</em> new work.</li><li>Implement the single item; verify against its criterion.</li><li>Update inventory status (false→true only) + progress record; commit — leave <strong>clean state</strong>: mergeable to main, no major bugs, orderly docs.</li></ol>
+<p>The discipline of <em>one item per session</em> exists because of the context ceiling: sessions that nibble many items do none of them verifiably. Human-style testing — using the app the way a user would (browser automation in Anthropic&#x27;s build) — catches what unit tests miss.</p>
+<h3 id="4-4-completion-criteria-that-survive-resets">4.4 Completion criteria that survive resets</h3>
+<p>Multi-day &quot;done&quot; needs: (1) the inventory at 100% — <em>with statuses set only by verification</em>, never by the agent&#x27;s claim; (2) the full acceptance suite green from a clean checkout (<code>init.sh</code> from scratch); (3) the progress record reconciled against git history — the event log is the ground truth (Module 05). &quot;Done&quot; is a property of the artifacts, not of anyone&#x27;s enthusiasm.</p>
+<h3 id="4-5-what-openai-s-build-adds">4.5 What OpenAI&#x27;s build adds</h3>
+<p>The long-single-agent variant: 6+ hour agent runs inside a <em>harness designed for them</em> — per-worktree bootable apps so state resets cleanly, ephemeral local observability the agent itself queries, linters whose errors teach the next attempt, and tech-debt &quot;garbage collection&quot; runs so the codebase never drifts past legibility (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>). Same principles, different choreography: inventory→progress→clean-state, executed <em>within</em> one long session by an environment that keeps re-grounding the agent.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
+    subgraph S0[Session 0: initializer]
+        I1[init.sh] --&gt; I2[feature inventory&lt;br/&gt;JSON, guarded]
+        I2 --&gt; I3[progress record]
+        I3 --&gt; I4[first commit]
+    end
+    I4 --&gt; H1[session 1: routine]
+    subgraph LoopSessions[session n]
+        R1[read git log + progress] --&gt; R2[pick ONE item]
+        R2 --&gt; R3[run init.sh + smoke test]
+        R3 --&gt; R4[implement + verify]
+        R4 --&gt; R5[update inventory false-&gt;true&lt;br/&gt;progress + commit clean state]
+    end
+    H1 --&gt; LoopSessions
+    LoopSessions -.until.-&gt; DONE[inventory 100%&lt;br/&gt;clean-checkout suite green]</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> runs the whole pattern offline: an initializer session builds <code>init.sh</code>-equivalent state, a JSON inventory of five features and a progress record; then two work sessions each pick one item, implement it (mock model), verify against the criterion, and update the inventory the guarded way — including a <em>rejected attempt</em> to reset a passed item back to todo (the guard fires). The final board shows exactly what survived.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-13/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>Anthropic&#x27;s claude.ai-clone build</strong>: the source of this pattern — 200+ JSON features, session startup routine, human-style testing via browser automation (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>).</li><li><strong>The walkinglabs course</strong> ships copy-ready templates (<code>init.sh</code>, <code>feature_list.json</code>, progress log) — the pattern, packaged (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/competitive-analysis.md">research/competitive-analysis.md</a>).</li><li><strong>OpenAI&#x27;s agent-first build</strong>: long single sessions + per-worktree state + doc-gardening agents (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</li><li><strong>This repo&#x27;s own construction</strong> used the pattern in miniature: EXECUTION-PLAN.md (initializer output), PROGRESS.md (guarded status), one-batch-per-logical-unit commits.</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The inherited breakage:</strong> session 3 starts implementing feature F, runs no smoke test, builds on a broken main (session 2 left a failing import). Its &quot;passed&quot; criterion was tested against local edits, not the broken base. The inventory now says passed; the app is broken. The fix is step 3 of the routine — <em>smoke test before new work</em> — plus verification from a <strong>clean checkout</strong>, not from the working tree. The example&#x27;s second configuration omits the smoke test on purpose and shows the poisoned board.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>The progress file says session 4 finished F; git log has no F commit; the inventory shows F <code>todo</code>. Three artifacts disagree. Rank them by trust, and describe the recovery.</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>Trust order: git log (durable, tamper-resistant) &gt; event log/progress file &gt; inventory status (which may be stale or manipulated). Here: no commit means the work never landed — the inventory&#x27;s <code>todo</code> is right, the progress note is aspirational. Recovery: mark F&#x27;s notes, rebuild from main, re-verify the criterion, commit; then fix the <em>process</em> — status updates must be transactional with the commit (guard: update inventory only after verification passes, and the commit hash goes into the progress note — making the three artifacts self-reconciling). &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>One item per session</td><td>Verifiable progress; fits context; clean handoffs</td><td>Session startup overhead per item</td></tr><tr><td>Many items per session</td><td>Less overhead</td><td>One-shotting returns; unverifiable nibbles</td></tr><tr><td>Long single session (OpenAI-style)</td><td>Deep context; no handoff loss</td><td>Requires the full re-grounding apparatus; expensive to lose</td></tr><tr><td>JSON inventory + guards</td><td>Agent-proof by construction</td><td>Slightly rigid schemas</td></tr><tr><td>Markdown plans the agent edits</td><td>Flexible, human-friendly</td><td>Gets rewritten; weakest against the agent</td></tr><tr><td>Human-style testing each session</td><td>Catches what unit tests miss</td><td>Slow; needs the app bootable (init.sh)</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>The inventory is a trust boundary</strong>: statuses set only by verification code the agent can&#x27;t edit (Module 05&#x27;s guarded mutations — <code>AGENT_MUTABLE</code>, frozen <code>passed</code>).</li><li><strong>Progress files are untrusted-adjacent</strong>: they record what happened, not what&#x27;s true; never let them drive privileged decisions.</li><li><strong>init.sh runs code from the repo</strong> — treat the repo as untrusted input to setup: pin dependencies, verify checksums where practical, run in the sandbox (Module 06).</li><li><strong>Cross-session persistence is cross-session attack surface</strong>: state the next session inherits (files, env) must be validated before use — a poisoned workspace survives you.</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Skipping the initializer&#x27;s four artifacts; every later session pays.</li><li>Markdown checklists the agent &quot;tidies up.&quot;</li><li>Two items per session &quot;since we have context left&quot; — the slippery slope to one-shotting.</li><li>Verifying against the working tree instead of a clean checkout.</li><li>Progress notes as marketing (&quot;almost done!&quot;) instead of evidence pointers (commit hashes, test output).</li><li>No smoke test at session start — inheriting breakage and blaming the session.</li><li>Letting &quot;done&quot; be the agent&#x27;s word instead of the inventory + clean-checkout suite.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1, #2</a> (the two canonical essays). Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/inventory.py"><code>harness/inventory.py</code></a> (guarded inventory + <code>Handoff</code>), <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/checkpoints.py"><code>harness/checkpoints.py</code></a>. Templates: walkinglabs&#x27; <code>feature_list.json</code> / <code>init.sh</code> / progress-log (see competitive analysis). Hands-on: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/labs/lab-10-session-handoff">Lab 10</a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/c-research-agent/README.md">Capstone C</a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Ran the example; explained why the reset attempt was rejected and why that matters</li><li>[ ] Wrote an initializer&#x27;s four artifacts for a project of yours (init, inventory, progress, first commit)</li><li>[ ] Executed a full session routine including the pre-work smoke test (Lab 10)</li><li>[ ] Answered §3 correctly (guarded JSON — and why markdown is the worst)</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-12.html">← 12 Performance and economics</a>
+  <a class="lesson-nav-next" href="module-14.html">14 Research and harness optimization →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="13" data-title="Long-running agents">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="13"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

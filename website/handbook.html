@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbook — Harness Engineering</title>
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="index.html">Home</a> · <a href="start.html">Start Here</a> · <a href="handbook.html" aria-current="page">Handbook</a> · <a href="roadmap.html">Roadmap</a> · <a href="labs.html">Labs</a> · <a href="experiments.html">Experiments</a> · <a href="interviews.html">Interviews</a> · <a href="flashcards.html">Flashcards</a> · <a href="simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<h1>Handbook</h1>
+<p>Every lesson of the course, rendered here — read on the site, no GitHub
+required. 15 lessons across four levels; each has its
+table of contents, previous/next navigation, estimated effort and a
+mark-as-complete control (kept in your browser only).</p>
+<table>
+<tr><th>#</th><th>Lesson</th><th>Core question</th><th>Effort</th></tr>
+<tr><td>01</td><td><a href="lessons/module-01.html">Harness engineering fundamentals</a></td><td>What is the difference between a model, an agent and a harness — and why do strong models still fail?</td><td class="num">4 h</td></tr>
+<tr><td>02</td><td><a href="lessons/module-02.html">Agent loops and lifecycle</a></td><td>How does a turn actually work — model call, tool call, observation, termination — and what can go wrong?</td><td class="num">5 h</td></tr>
+<tr><td>03</td><td><a href="lessons/module-03.html">Specifications and context</a></td><td>How do AGENTS.md, task specs, context budgets, retrieval and compaction keep an agent on track?</td><td class="num">5 h</td></tr>
+<tr><td>04</td><td><a href="lessons/module-04.html">Tools, MCP and skills</a></td><td>How do typed tool schemas, validation, permissions and MCP make model actions safe and debuggable?</td><td class="num">6 h</td></tr>
+<tr><td>05</td><td><a href="lessons/module-05.html">State and memory</a></td><td>How do checkpoints, event sourcing and session handoffs let an agent survive interruption?</td><td class="num">6 h</td></tr>
+<tr><td>06</td><td><a href="lessons/module-06.html">Execution environments</a></td><td>Why is a subprocess not a sandbox — and what real isolation looks like?</td><td class="num">5 h</td></tr>
+<tr><td>07</td><td><a href="lessons/module-07.html">Planning and orchestration</a></td><td>How do planners, executors, retries, idempotency and dependency graphs turn a loop into a workflow?</td><td class="num">6 h</td></tr>
+<tr><td>08</td><td><a href="lessons/module-08.html">Security and governance</a></td><td>How do prompt injection, untrusted tool output and over-privileged tools break agents — and how do you defend?</td><td class="num">6 h</td></tr>
+<tr><td>09</td><td><a href="lessons/module-09.html">Evaluation and verification</a></td><td>How do you prove an agent works — deterministic checks, LLM judges, benchmark design, leakage?</td><td class="num">6 h</td></tr>
+<tr><td>10</td><td><a href="lessons/module-10.html">Observability and debugging</a></td><td>How do traces, metrics, token accounting and replay make agent failures diagnosable?</td><td class="num">5 h</td></tr>
+<tr><td>11</td><td><a href="lessons/module-11.html">Distributed and multi-agent systems</a></td><td>What changes when several agents share state — concurrency, handoffs, deadlocks, ownership?</td><td class="num">6 h</td></tr>
+<tr><td>12</td><td><a href="lessons/module-12.html">Performance and economics</a></td><td>How do you measure and optimize cost per successful task, latency and token budgets?</td><td class="num">5 h</td></tr>
+<tr><td>13</td><td><a href="lessons/module-13.html">Long-running agents</a></td><td>How do initializer agents, task inventories, progress records and session routines sustain work across days?</td><td class="num">5 h</td></tr>
+<tr><td>14</td><td><a href="lessons/module-14.html">Research and harness optimization</a></td><td>What does the research say about ablations, automated harness search and overfitting?</td><td class="num">6 h</td></tr>
+<tr><td>15</td><td><a href="lessons/module-15.html">Production capstones and career preparation</a></td><td>Can you build and defend a complete, tested harness — and explain every decision?</td><td class="num">20 h</td></tr>
+</table>
+<p class="muted">Quizzes, runnable examples and interview prep stay beside the
+lesson in the repository — every lesson page links to its source.</p>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

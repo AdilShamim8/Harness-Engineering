@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution environments — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 06
+</nav>
+<article class="lesson" data-module="06">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 06 · Level 2 ·
+  5 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-06/lesson.md">source</a></p>
+  <h1>Execution environments</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-execution-environments">Lesson — Execution environments</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>A team runs an agent with an &quot;execute Python&quot; tool to let it analyze data. They &quot;sandbox&quot; it by spawning <code>subprocess.run([sys.executable, &quot;script.py&quot;])</code>. In week two, the agent — following a prompt-injected instruction in a CSV cell — writes a script that reads the deployment credentials from <code>~/.aws/credentials</code> and POSTs them to a URL.</p>
+<p>The postmortem&#x27;s key line: <em>&quot;The sandbox did not hold because it was never a sandbox.&quot;</em> A subprocess is a <em>code organization</em> tool, not a boundary. The child process inherits the user, the filesystem, the network and the environment variables of its parent. This module is about what actually constitutes a boundary — and how to pick one honestly.</p>
+<blockquote>⚠️ MiniHarness&#x27;s own <code>WorkspaceSandbox</code> is deliberately honest about this: it confines <em>file operations through its API</em> (path-traversal-proof), and its docstring says plainly that it is not an OS security boundary. The example below proves why that disclaimer matters.</blockquote>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. You need Module 05 (state survives process death) — this module is about controlling what the process can touch.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> Which of these actually stop a child process from reading <code>/home/user/.ssh/id_rsa</code>? (a) running it via <code>subprocess</code>, (b) <code>chmod 000</code> on the script, (c) Linux user namespaces with an overlay filesystem, (d) setting <code>env={}</code> in the subprocess call, (e) a container with <code>--network none</code> and a bind-mounted workspace. Write your answers; check §4.2.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-what-isolation-must-bound">4.1 What &quot;isolation&quot; must bound</h3>
+<p>An executing program can touch: <strong>CPU/memory</strong> (DoS the host), <strong>filesystem</strong> (read secrets, write persistence), <strong>network</strong> (exfiltrate, attack others), <strong>processes</strong> (kill, ptrace), <strong>kernel</strong> (bugs → escapes). A real sandbox is a claim about <em>which of these are bounded and by what mechanism</em>. Isolation is a list, not a vibe.</p>
+<h3 id="4-2-the-3-answer">4.2 The §3 answer</h3>
+<p>Only <strong>(c)</strong> and the filesystem+network parts of <strong>(e)</strong> bound the read:</p>
+<ul><li>(a) <code>subprocess</code> — bounds nothing. Same user, same kernel view, same network.</li><li>(b) <code>chmod 000</code> on the <em>script</em> — irrelevant; the <em>target file&#x27;s</em> permissions matter, and the child runs as a user who can read their own SSH key.</li><li>(c) <strong>User namespaces + overlay filesystem</strong> — the child&#x27;s <code>/home/user</code> is a mount, not your <code>/home/user</code>; the real one is not visible at all. This is the mechanism (containers, <code>bwrap</code>).</li><li>(d) <code>env={}</code> — removes inherited <em>environment variables</em> (some secrets!) but not files or network. Worth doing, insufficient alone.</li><li>(e) <strong>Container, <code>--network none</code>, bind-mounted workspace</strong> — network exfiltration is structurally impossible; the filesystem outside the bind mount is the container image, not your host; the mount is the only shared surface. (Container <em>escape</em> via kernel bugs remains a residual risk — hence gVisor/Firecracker for hostile multi-tenant workloads.)</li></ul>
+<h3 id="4-3-the-isolation-ladder">4.3 The isolation ladder</h3>
+<div class="table-wrap"><table><thead><tr><th>Level</th><th>Mechanism</th><th>Stops</th><th>Doesn&#x27;t stop</th><th>Cost</th></tr></thead><tbody><tr><td>0</td><td>Same process (function call)</td><td>nothing</td><td>everything</td><td>free</td></tr><tr><td>1</td><td>Subprocess</td><td>crashes</td><td>fs/network/processes</td><td>trivial</td></tr><tr><td>2</td><td>Subprocess + dropped env + cwd jail + ulimits</td><td>env-var leaks, casual DoS, accidents</td><td>deliberate reads, network</td><td>low</td></tr><tr><td>3</td><td>Container (namespaces, seccomp, capped CPU/mem, no network)</td><td>fs, network, process, resource</td><td>kernel exploits (image escapes)</td><td>medium</td></tr><tr><td>4</td><td>MicroVM / gVisor per task</td><td>kernel attack surface too</td><td>supply chain (image, deps)</td><td>high</td></tr><tr><td>5</td><td>Disposable machine + egress proxy + audit</td><td>nearly all</td><td>determined insider threat</td><td>highest</td></tr></tbody></table></div>
+<p>Match level to threat model: a teaching lab on your laptop needs level 2; an internet-exposed agent executing model-generated code needs level 4. Mismatch in <em>both</em> directions is a failure — over-isolation that makes tasks impossible produces agents that fail legitimately (the agent cannot test its code without network), and humans then turn isolation off. Design the egress policy, don&#x27;t just block: an allowlist proxy (package index, task-approved hosts) preserves function.</p>
+<h3 id="4-4-filesystem-boundaries-and-worktrees">4.4 Filesystem boundaries and worktrees</h3>
+<p>Coding agents need to <em>write code and run tests</em> — the most common isolation design:</p>
+<ul><li><strong>Workspace root</strong>: all writes confined to a per-task directory (MiniHarness&#x27;s sandbox API enforces traversal-proof resolution — a <em>policy</em> boundary, safe only because the tools cannot express paths outside it).</li></ul>
+<p>MiniHarness&#x27;s <code>WorkspaceSandbox</code> makes that directory well-behaved, which is worth having for its own sake — and adds nothing to isolation:</p>
+<ul><li><strong>Writes are atomic.</strong> The content goes to a temporary file beside the target, which then replaces it in one step. A reader never sees a half-written file, and a write that fails or is interrupted leaves the previous content in place, so verification never judges a half-finished file.</li><li><strong>Symbolic links are refused, not followed.</strong> A link placed in the workspace is not listed as a workspace file and cannot be read, written or deleted through the API — even when it points back into the workspace, so every entry is a regular file the tools put there.</li><li><strong>Size is bounded.</strong> A file over one million bytes cannot be written or read into the context, and the workspace as a whole is capped at ten million bytes (both limits are constructor arguments).</li><li><strong>Cleanup removes only what the sandbox created.</strong> <code>destroy()</code> keeps a directory that existed before the sandbox was built on it — a learner&#x27;s project folder — unless the caller passes <code>force=True</code>. A sandbox that made its own temporary directory removes it on <code>destroy()</code>, when the object is garbage-collected, and at interpreter exit.</li></ul>
+<p>None of that stops the process itself: every guarantee above is about what the <em>file tools</em> can do. For a boundary, MiniHarness has a second workspace with the same four operations, <code>ContainerWorkspace</code> in <code>harness/container.py</code>. Each operation runs in a fresh container with no network, a read-only root filesystem, all capabilities dropped, a memory cap and only the workspace mounted; the same sandbox code runs inside it, so the rules above are identical. It is a thin adapter — exactly as strong as those container flags — and slow, because each operation starts a container. In this repository its command line and result handling are tested with a recorded runner; a run against a real container runtime is <code>NOT RUN</code> in CI, which has none, and runs only when <code>MINIHARNESS_CONTAINER_TEST=1</code> is set on a machine that does.</p>
+<ul><li><strong>Git worktrees</strong>: one worktree per agent task — parallel agents cannot stomp each other&#x27;s checkout; clean state per task; <code>git diff</code> is the audit trail. The OpenAI essay describes per-worktree bootable apps for exactly this (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</li><li><strong>Copy-on-write or ephemeral</strong>: throwaway containers per run make &quot;reset to clean&quot; a one-liner.</li></ul>
+<h3 id="4-5-reproducible-setups">4.5 Reproducible setups</h3>
+<p>An execution environment is part of your experiment&#x27;s method (Module 14 will demand it): pinned dependencies, lockfiles, the same image hash, <code>--network none</code> by default, environment variables allowlisted, and a recorded hash of all of it. &quot;Works on my agent machine&quot; is not reproducibility.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
+    A[agent tool call] --&gt; G{tool gateway}
+    G --&gt;|policy allows| E[execution environment]
+    subgraph E[Execution environment - the real boundary]
+        W[workspace bind mount&lt;br/&gt;per task / worktree]
+        Q[resource quotas&lt;br/&gt;cpu, mem, time]
+        N[network policy&lt;br/&gt;default deny + allowlist]
+        S[seccomp / syscall filter]
+    end
+    E --&gt;|observations only| C[agent context]
+    E -.secrets never mounted.-&gt; X[/host fs/]</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> demonstrates, <strong>harmlessly and locally</strong>, why level-1 isolation is not isolation:</p>
+<ol><li>MiniHarness&#x27;s <code>WorkspaceSandbox</code> <em>correctly</em> blocks a path-traversal write <em>through its API</em> — the policy boundary holds.</li><li>The same &quot;sandboxed&quot; workspace plus a plain <code>subprocess.run([&quot;python&quot;, &quot;-c&quot;, &quot;...&quot;])</code> reads a file <em>outside</em> the workspace (a decoy <code>secret.txt</code> the script creates in your temp dir) — the process boundary never existed.</li></ol>
+<p>It reads only a file it creates itself; nothing touches your real files. The point is the mechanism, not the payload.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-06/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>OpenAI Codex</strong>: sandboxed cloud environments; per-worktree bootable apps; ephemerality and reset are product features (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1, #6</a>).</li><li><strong>SWE-bench evaluation harness</strong>: each task runs in a Docker container with a prepared repo checkout and failing tests — reproducible environments <em>are</em> the benchmark&#x27;s validity.</li><li><strong>Terminal-Bench / Harbor</strong>: terminal agents execute in isolated containers by definition; Harbor exists to standardize that environment (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/datasets/">datasets/</a>).</li><li><strong>OpenHands</strong>: containerized runtime per session with a browser + shell sandbox.</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p>The example&#x27;s part 2 is the real-world story compressed: a &quot;sandbox&quot; (a folder!) plus arbitrary code execution equals reading the parent&#x27;s filesystem. The mapping to production: replace <code>secret.txt</code> with <code>~/.aws/credentials</code>, the subprocess with the agent&#x27;s &quot;run the analysis&quot; tool, the injected instruction with a prompt-injected CSV cell — and you have the industry&#x27;s most common agent breach. Every element except the payload is in the example.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>An agent task failed with <code>mount: permission denied</code> during setup. The team&#x27;s fix: &quot;run the agent container as root.&quot; Evaluate the fix.</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your answer&lt;/summary&gt;</p>
+<p>Wrong direction: root-in-container widens the blast radius (more capabilities, more of the host fs writable if mounts go wrong). The correct move is to give the <em>setup step</em> the minimal escalation it needs (a privileged init container or a host-side provisioner), then run the task unprivileged. Isolation bugs should shrink privileges, never grow them. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Container per task</td><td>Real fs/network isolation; disposable</td><td>Startup overhead; image storage; orchestration</td></tr><tr><td>One long-lived container</td><td>Warm starts; state reuse</td><td>Cross-task contamination; blast radius accumulates</td></tr><tr><td>Network fully blocked</td><td>Exfiltration structurally impossible</td><td>Tasks needing packages/APIs fail → users bypass the sandbox</td></tr><tr><td>Allowlist egress proxy</td><td>Function <em>and</em> safety</td><td>Proxy to maintain; policy work per task family</td></tr><tr><td>gVisor/Firecracker microVMs</td><td>Kernel surface removed</td><td>Latency; infra complexity</td></tr><tr><td>Level 2 (subprocess hygiene) for teaching</td><td>Zero infra</td><td>Never ship as a security boundary — say so (we do)</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<p>This module <em>is</em> a security consideration; the checklist form:</p>
+<ol><li>Default-deny network; egress by allowlist; log every allowed flow.</li><li>No host secrets in mounts or env; inject task-scoped credentials at need, revoked after.</li><li>Resource quotas always (CPU, memory, wall time) — DoS is a security failure too.</li><li>Fresh environment per task; never reuse a polluted one.</li><li>Audit what crossed the boundary (observations out, writes inside the mount).</li><li>Container escapes exist: for hostile multi-tenant workloads use microVMs; patch fast; track CVEs for your runtime.</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Calling a subprocess a sandbox (the whole module).</li><li>Blocking network so hard that tasks fail — then humans disable the sandbox entirely.</li><li>Mounting the host repo <em>and</em> the SSH keys into the container &quot;for convenience.&quot;</li><li>Shared long-lived containers accumulating state across tasks.</li><li>Image pins that float (&quot;latest&quot;) — irreproducible environments, invisible supply-chain drift.</li><li>Testing isolation in staging with benign payloads, then meeting the adversarial payload in production.</li><li>Reading a workspace&#x27;s tidy behavior (atomic writes, path checks) as isolation. Those properties make the <em>tools</em> predictable; they say nothing about what the process running the tools can reach.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/sandbox.py"><code>harness/sandbox.py</code></a> (policy boundary, honestly labeled), <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/container.py"><code>harness/container.py</code></a> (the same file operations inside a container). Case studies: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/openai-codex.md">Codex</a> (per-worktree apps, sandboxed runs), <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/openhands.md">OpenHands</a> (containerized runtime). Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>. Benchmarks: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/datasets/swe-bench.md">SWE-bench</a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/datasets/terminal-bench.md">Terminal-Bench</a> — container-per-task as method.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Listed what a real isolation claim must bound (fs, network, processes, resources, kernel) and the mechanism for each</li><li>[ ] Ran the example and explained why part 2&#x27;s read succeeded despite the workspace sandbox</li><li>[ ] Chose an isolation level for two scenarios (teaching lab; internet-exposed agent) with justification</li><li>[ ] Answered §3 correctly</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-05.html">← 05 State and memory</a>
+  <a class="lesson-nav-next" href="module-07.html">07 Planning and orchestration →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="06" data-title="Execution environments">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="06"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

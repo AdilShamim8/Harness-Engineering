@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed and multi-agent systems — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 11
+</nav>
+<article class="lesson" data-module="11">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 11 · Level 3 ·
+  6 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-11/lesson.md">source</a></p>
+  <h1>Distributed and multi-agent systems</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-distributed-and-multi-agent-systems">Lesson — Distributed and multi-agent systems</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>Three agents work in the same repo in parallel: one writes the migration, one updates the tests, one updates the docs. All three open the same file, each reads a version, each writes their own — the last writer wins, and the test updates silently vanish. No process crashed; nothing looks red. Four hours later, someone notices the docs describe an API the code no longer has.</p>
+<p>Meanwhile, one agent needs a resource another holds, and holds one the first needs. Both &quot;wait politely&quot; — forever. A deadlock, wearing agent clothing.</p>
+<p>Multi-agent systems inherit <em>all</em> the classic distributed-systems problems — lost updates, races, deadlocks, partial failure — plus new ones: agents negotiate in natural language, their &quot;protocols&quot; are soft, and their coordination behavior is stochastic. Anthropic&#x27;s long-running-agent post explicitly flags the open question: does one general-purpose agent beat a multi-agent split? — honest answer: <em>it depends, and the evidence is thin</em> (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>).</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. You need Modules 05 (state), 07 (orchestration) — this module multiplies them.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> Two agents must both edit file <code>X</code> and then file <code>Y</code>. Agent 1 locks X, agent 2 locks Y, each waits for the other. Rank these fixes by long-term robustness: (a) always lock in alphabetical order; (b) add a lock timeout; (c) one coordinator assigns file ownership so no two agents touch the same file. Check §4.4.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-questions-to-ask-of-any-multi-agent-design">4.1 The questions to ask of any multi-agent design</h3>
+<p>Same as any distributed system, adapted:</p>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Agent-specific form</th></tr></thead><tbody><tr><td>Who owns this state?</td><td>Which agent may write this file/record — and who enforces it?</td></tr><tr><td>What happens on partial failure?</td><td>Agent 2 of 3 dies mid-pipeline — what is rolled back, retried, orphaned?</td></tr><tr><td>How are concurrent writes serialized?</td><td>Do two agents edit the same file? Locks, ownership, or merge?</td></tr><tr><td>What are the invariants?</td><td>Docs match code; tests match API — who checks, atomically?</td></tr><tr><td>How do agents communicate?</td><td>Shared files, message queue, or natural-language handoff — each with failure modes</td></tr></tbody></table></div>
+<p>If a design cannot answer these, it is a race condition with extra steps.</p>
+<h3 id="4-2-ownership-beats-locking">4.2 Ownership beats locking</h3>
+<p>For agents, <strong>task ownership</strong> (the coordinator assigns each artifact to exactly one agent) dominates fine-grained locking: it is enforced at assignment time (cheap, auditable), it makes conflict <em>impossible</em> rather than <em>resolved</em>, and it maps to review boundaries (one agent = one PR = one reviewable unit). Locking still exists where unavoidable (a shared database row), but the default design moves conflicts out of runtime and into planning. The OpenAI essay&#x27;s per-worktree pattern is exactly this: parallel work made safe by <em>structural separation</em>, not synchronization (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</p>
+<h3 id="4-3-handoffs">4.3 Handoffs</h3>
+<p>Agents hand work to agents (planner → worker, coder → reviewer, initializer → coder). A handoff is a <em>protocol</em>: (1) the artifact being transferred, (2) the state description (done/in-progress/blocked), (3) the acceptance criteria that travel with it, (4) the channel (queue/file/field). Verbal handoffs (&quot;I told the other agent what to do, it will handle it&quot;) are not handoffs — they are prayers. MiniHarness models the durable version: <code>Handoff</code> records (Module 05) and guarded task inventories (Module 13) — an <em>initializer</em> pattern extended to a team.</p>
+<h3 id="4-4-deadlock-and-the-3-answer">4.4 Deadlock and the §3 answer</h3>
+<p>Ranking: <strong>(c) ownership &gt; (a) lock ordering &gt; (b) timeout</strong> — the classic hierarchy, with agent-specific teeth:</p>
+<ul><li>(c) <strong>Ownership assignment</strong> prevents the cycle from forming (agents never compete for the same resource). Prevention &gt; detection.</li><li>(a) <strong>Global lock ordering</strong> (always alphabetical) makes cycles impossible among those who follow it — but it is a <em>convention</em> every agent must obey, and prompt-injected or buggy agents don&#x27;t read conventions. Enforce mechanically (the locking layer rejects out-of-order acquisition), not socially.</li><li>(b) <strong>Timeouts</strong> detect and break deadlocks but waste the waiting work and hide the disease (production &quot;recovers&quot; forever while throughput decays). Necessary as a safety net, wrong as the design.</li></ul>
+<h3 id="4-5-coordination-failure-modes-catalogued">4.5 Coordination failure modes, catalogued</h3>
+<ol><li><strong>Lost update</strong> — two agents write the same artifact; last wins. Fix: ownership; else compare-and-swap with content hashes.</li><li><strong>Split-brain</strong> — two agents both believe they own the task (e.g., after a coordinator restart). Fix: leases with expiry + single writer per lease; epoch numbers.</li><li><strong>Orphaned work</strong> — agent dies, its claim never released. Fix: leases expire; work reassigns.</li><li><strong>Cascade skip</strong> — Module 07&#x27;s blocked steps, but cross-agent: one agent&#x27;s failure silently starves another. Fix: explicit dependency graph + surfaced blocked statuses (verification sees them).</li><li><strong>Protocol drift</strong> — natural-language coordination degrades (&quot;the other agent kind of ignored my request&quot;). Fix: handoffs as structured records, not vibes; deterministic checks on the artifacts.</li></ol>
+<h3 id="4-6-when-to-use-multi-agent-at-all">4.6 When to use multi-agent at all</h3>
+<p>The honest evidence position: Anthropic poses single-vs-multi as an open question; the OpenAI build used long single agents with agent-to-agent <em>review</em> loops (a narrow, successful multi-agent pattern) rather than big fan-outs (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1, #2</a>). The pragmatic ladder:</p>
+<ol><li>One agent, one task — default; simplest to verify.</li><li>One agent + verifier/reviewer agent (cheap second opinion on artifacts).</li><li>Pipeline of specialists over <em>separate artifacts</em> (ownership-clean).</li><li>Parallel workers over disjoint files/worktrees + merge.</li><li>Free-form agent swarms — research-grade; the failure modes above all live here.</li></ol>
+<p>Each step up buys capability and pays in coordination. Pay only when the task shape demands it.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
+    CO[coordinator&lt;br/&gt;assigns ownership] --&gt; A1[agent 1&lt;br/&gt;owns: src/]
+    CO --&gt; A2[agent 2&lt;br/&gt;owns: tests/]
+    CO --&gt; A3[agent 3&lt;br/&gt;owns: docs/]
+    A1 &amp; A2 &amp; A3 --&gt;|pull next owned task| CO
+    subgraph Shared[shared, guarded]
+        INV[(task inventory&lt;br/&gt;leases + epochs)]
+        LOG[(shared event log)]
+    end
+    A1 &amp; A2 &amp; A3 &lt;--&gt; INV
+    A1 &amp; A2 &amp; A3 --&gt; LOG
+    LOG --&gt; V[verifier&lt;br/&gt;invariants across artifacts]</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> shows both sides of this module in miniature, deterministically:</p>
+<ol><li><strong>Concurrent tool execution done right</strong> — independent tool calls from one agent run in a thread pool with per-tool serialization where needed (Module 04&#x27;s idempotency flags respected), and results re-enter the trace in deterministic order.</li><li><strong>A coordination failure</strong> — two &quot;agents&quot; (threads) race on a shared counter without ownership, then with ownership (assignment by key); the lost updates become visible counts before/after.</li></ol>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-11/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>Per-worktree parallel agents</strong> (the OpenAI essay; also how Codex-style cloud agents run concurrent sessions): structural isolation instead of locks.</li><li><strong>Agent-to-agent review loops</strong> — the &quot;Ralph Wiggum loop&quot;: one agent self-reviews, requests agent reviews, iterates (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>) — multi-agent as verification, not as swarm.</li><li><strong>LangGraph / OpenAI Agents SDK handoffs</strong>: productized agent-to-agent handoff protocols with structured state transfer (see <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/">case studies</a>).</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>Split-brain after restart:</strong> the coordinator crashes and restarts; its lease table is empty but three agents still believe they own their claims — now two agents own <code>tests/</code>. The example&#x27;s second half shows the <em>fix</em> live: epochs bump on restart, stale claims fail atomically (<code>lease.owner_epoch != current_epoch → rejected</code>), and the orphaned tasks reassign. The design lesson: ownership must be enforced by a mechanism that survives crashes (epochs/leases), not by polite bookkeeping in memory.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>Trace: agent A <code>write_file(src/api.py)</code> ok; agent B <code>write_file(src/api.py)</code> ok (same turn!); verification fails &quot;API surface changed in ways no agent claims.&quot; Diagnose; name the mode; fix at two layers.</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>Mode 1 from the catalogue: lost update — both agents wrote <code>src/api.py</code>; A&#x27;s work is gone (last-writer-wins), and <em>neither</em> trace lies (each saw their own write succeed) — the shared event log is the only place the overlap is visible. Fixes: coordination layer (ownership assignment: <code>src/</code> belongs to exactly one agent or one epoch), verification layer (content-hash precondition on writes: refuse writes based on stale reads — compare-and-swap semantics). &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Ownership assignment</td><td>Conflicts impossible; auditable</td><td>Needs a coordinator (itself a failure point)</td></tr><tr><td>Locking (fine-grained)</td><td>Flexible sharing</td><td>Deadlocks, conventions ignored, retry storms</td></tr><tr><td>Lease + epoch (crash-safe ownership)</td><td>Survives restarts</td><td>Clock/lease tuning; reassignment latency</td></tr><tr><td>Message queue between agents</td><td>Durable, replayable, decoupled</td><td>Latency; ordering work; infra</td></tr><tr><td>Shared files + event log</td><td>Zero infra (this repo&#x27;s style)</td><td>Polling; race-prone without CAS</td></tr><tr><td>Single long agent instead</td><td>Simplest verification</td><td>No parallelism; context ceiling (Module 13)</td></tr><tr><td>Agent swarm</td><td>Max parallelism</td><td>All failure modes; verification nightmare</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>Every agent is an injection surface</strong>: an agent reading another&#x27;s output inherits untrusted content; one compromised agent in a pipeline can poison shared state for all — contain blast radius per-agent (own workspace, own credentials).</li><li><strong>The coordinator is a privilege broker</strong>: whoever controls assignment controls what every agent can touch; protect assignment metadata like configuration.</li><li><strong>Cross-agent channels are exfil channels</strong>: handoff records and shared logs carry data between trust domains — mark and audit them like any boundary.</li><li><strong>Leases must authenticate</strong>: a forged lease claim is a takeover; ownership assertions require identity (per-agent credentials), not just names.</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>&quot;They&#x27;ll coordinate naturally — they&#x27;re both smart models.&quot; Natural-language coordination is best-effort at best.</li><li>Shared mutable artifacts with no ownership; relying on luck and merge.</li><li>Handoffs as chat messages instead of structured records with criteria attached.</li><li>Timeout as the deadlock <em>strategy</em> instead of the safety net.</li><li>One shared event log, no correlation ids — the only forensic artifact becomes unusable.</li><li>Jumping to swarms because it demos well, before ownership-clean pipelines were tried.</li><li>No epoch/lease mechanism — split-brain waiting to happen.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/executor.py"><code>harness/executor.py</code></a> (ordering), Lab 14&#x27;s coordination primitives. Case studies: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/langgraph.md">LangGraph</a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/openai-agents-sdk.md">OpenAI Agents SDK</a> (handoff primitives), <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/openai-codex.md">Codex</a> (agent-to-agent review). Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1, #2</a> (single vs. multi as open question; review loops).</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Answered the five distributed-systems questions for a multi-agent design you sketched</li><li>[ ] Demonstrated a lost update and fixed it with ownership (example + Lab 14)</li><li>[ ] Explained why ownership &gt; ordering &gt; timeout, and the epoch/lease trick</li><li>[ ] Named all five coordination failure modes with their fixes</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-10.html">← 10 Observability and debugging</a>
+  <a class="lesson-nav-next" href="module-12.html">12 Performance and economics →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="11" data-title="Distributed and multi-agent systems">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="11"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

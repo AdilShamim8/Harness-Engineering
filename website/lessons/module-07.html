@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning and orchestration — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 07
+</nav>
+<article class="lesson" data-module="07">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 07 · Level 2 ·
+  6 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-07/lesson.md">source</a></p>
+  <h1>Planning and orchestration</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-planning-and-orchestration">Lesson — Planning and orchestration</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>An agent must &quot;prepare the weekly report&quot;: pull sales data, pull support tickets, compute churn, render a chart, email stakeholders. The loop-only agent <em>starts by emailing the stakeholders</em> (&quot;I&#x27;m working on your report!&quot;), then pulls sales, gets a rate-limit error, pulls support, gets the same error, gives up mid-way — and has already emailed. There is no plan, no ordering, no notion of &quot;email only when everything else passed,&quot; no retry policy, no recognition that email is not idempotent.</p>
+<p>Every failure in that story is an <em>orchestration</em> failure, not a model failure. This module turns the loop into a workflow: decomposition, ordering, dependency-aware execution, retries with the right semantics, and failure routing.</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. You need Module 04 (idempotency flags on tools) and Module 02 (the retry gauntlet); this module is the layer above them.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> A step times out. It is marked idempotent. Your retry controller retries twice with exponential backoff and still fails. Which is safer as the <em>default</em> next action: (a) retry harder (5 more attempts), (b) skip the step and continue the plan, (c) mark the step failed and consult the plan&#x27;s policy? Commit — check §4.4.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-decomposition-plan-as-a-dag">4.1 Decomposition: plan as a DAG</h3>
+<p>A <strong>plan</strong> is a list of steps with explicit dependencies — a directed acyclic graph:</p>
+<ul><li><strong>Step</strong>: id, description, tool, arguments, <code>depends_on: [...]</code>, <code>critical: bool</code>.</li><li>A step runs only when all its dependencies completed (MiniHarness&#x27;s <code>Plan.ready_steps</code> / <code>topological_order</code>).</li><li>Cycles are a bug; detection at plan-validation time (<code>test_dependency_cycle_detected</code>).</li></ul>
+<p>Decomposition is where reliability is <em>made</em>: small steps verify cheaply, retry narrowly, and fail legibly. The Anthropic pattern — one feature per session on a 200-item inventory — is decomposition at the extreme (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>).</p>
+<h3 id="4-2-planner-and-executor-separate-because-you-test-them-separately">4.2 Planner and executor: separate because you test them separately</h3>
+<p>The <strong>planner</strong> decides <em>what should happen</em> (policy, templates, or model-driven); the <strong>executor</strong> decides <em>how each step runs</em> (the full gauntlet: validation → permission → retry → normalize → record). Splitting them buys independent testing (plan validation without execution; execution with a fixed plan), reuse (same executor for human-authored plans), and safety (plans are data you can inspect, validate, and refuse).</p>
+<p>MiniHarness&#x27;s <code>TemplatePlanner</code> is deliberately deterministic — a <em>policy</em> planner. Production planners call the model; the interface is identical, so you can swap determinism for capability when you choose to pay for it.</p>
+<h3 id="4-3-retries-timeouts-idempotency-the-contract">4.3 Retries, timeouts, idempotency — the contract</h3>
+<p>The three-part contract from Modules 02/04, now at orchestration level:</p>
+<ol><li><strong>Idempotent + transient failure</strong> → retry with backoff (fixed-doubling in MiniHarness so traces stay reproducible).</li><li><strong>Non-idempotent + any failure</strong> → <em>no</em> automatic retry — surface to a decision (human gate or plan policy). A retried <code>send_email</code> is two emails; a retried <code>charge</code> is two charges.</li><li><strong>Permanent failures</strong> (schema rejections, unknown tools) → never retry; the step (not the call) needs repair.</li></ol>
+<p>Timeouts are the part of this contract most often written down and least often honored, because &quot;a timeout&quot; names several mechanisms that differ in exactly one thing: <em>what each one can stop</em>.</p>
+<ul><li><strong>Cooperative <code>Deadline</code></strong> — the operation polls <code>deadline.check()</code> between units of work. It stops only code that asks; a cooperative flag is a protocol between two pieces of your own code, not enforcement.</li><li><strong>Thread deadline</strong> (<code>run_with_thread_deadline</code>) — <em>the caller stops waiting; the work does not stop.</em> Python cannot kill a thread, so the abandoned handler runs to completion and its side effects still happen. The deadline is also only as prompt as the GIL allows: a worker inside a long C call keeps the caller blocked until it finishes, and the caller then gets the late result with no exception.</li><li><strong>Process deadline</strong> (<code>run_with_process_deadline</code>) — the only mechanism that stops a synchronous call: it runs in a child process that is killed at the deadline. Work finished before the kill stays done (a kill is not a rollback); the call must be importable and picklable, and starting the process counts against the deadline.</li><li><strong>Async cancellation</strong> (<code>with_timeout_async</code>) — the coroutine is cancelled at its next <code>await</code>, so its <code>finally</code> blocks run and it can clean up. A coroutine that never awaits cannot be interrupted.</li><li><strong>A network timeout</strong> is a fifth kind: <code>urlopen(timeout=...)</code> bounds how long the caller waits for bytes and says nothing about whether the server finished the request.</li></ul>
+<p>The rule that follows: whenever a timeout stops the <em>waiting</em> rather than the <em>work</em>, a timed-out non-idempotent step has an <strong>unknown outcome</strong> — it may have taken effect. MiniHarness&#x27;s retry controller therefore retries a timed-out idempotent step and never retries a non-idempotent one. The step is reported with <code>outcome_unknown=True</code>, the same call is refused until someone checks whether the effect happened and settles it (<code>resolve_pending_operation(completed=True)</code> or <code>completed=False</code>), and that refusal survives a checkpoint and resume. A step that must actually be <em>stopped</em> — a CPU-bound call, a hanging native library, a regular expression with catastrophic backtracking — needs the process boundary (Module 06).</p>
+<p><code>examples/timeouts.py</code> runs the same operation under each mechanism and prints what had finished when the caller returned.</p>
+<h3 id="4-4-the-3-answer-failure-is-routed-not-absorbed">4.4 The §3 answer: failure is routed, not absorbed</h3>
+<p><strong>(c) is the correct default</strong>: mark the step failed, then let <em>plan policy</em> decide — because the right action depends on information the retry controller doesn&#x27;t have:</p>
+<ul><li>Step critical? → abort the plan (<code>critical=True</code> exists for exactly this).</li><li>Downstream steps depend on it? → they get skipped as <em>blocked by upstream failure</em> (visible in the report, not silently dropped).</li><li>Non-critical and no dependents? → continue, note the failure.</li></ul>
+<p>(a) retrying harder converts a latency problem into an outage (and doubles spend on every extra attempt); (b) skipping silently hides failure — the report ships missing data and nobody knows. Skipping, escalation and abort are <em>policy</em>; the executor&#x27;s job is to make the facts legible.</p>
+<h3 id="4-5-scheduling-and-concurrency">4.5 Scheduling and concurrency</h3>
+<p>Steps whose dependencies are satisfied can run concurrently (Module 11 does it properly). Scheduling policy — fairness, priority, per-tool rate limits — is harness work; the model never sees it. The OpenAI essay&#x27;s throughput observation (&quot;corrections are cheap, waiting is expensive&quot;) is an orchestration stance: prefer small, independently verifiable, mergeable units over long blocking chains (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
+    T[task] --&gt; P[planner&lt;br/&gt;templates or model]
+    P --&gt; PLAN[plan: steps + DAG]
+    PLAN --&gt;|validate: cycles, tools exist| EXEC[executor]
+    EXEC --&gt; S1[step 1 gauntlet&lt;br/&gt;validate-permit-retry-record]
+    EXEC --&gt; S2[step 2 gauntlet]
+    S1 --&gt;|completed| S3[step 3&lt;br/&gt;depends on 1]
+    S1 -.failed + critical.-&gt; AB[abort plan]
+    S1 -.failed, non-critical.-&gt; SK[skip dependents&lt;br/&gt;mark blocked]
+    S3 --&gt; R[execution report&lt;br/&gt;passed/failed/skipped]</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> builds a three-step reporting plan (fetch-sales → fetch-support → <strong>email</strong>) where the email step is critical and non-idempotent, then injects a transient failure into fetch-sales. Watch: the retry gauntlet recovers it (attempt 2), the DAG orders execution, and in a second configuration the failure persists — the email step is <em>blocked as an upstream failure</em> and never runs, which is the entire point of ordering and criticality.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-07/examples/run_example.py</code></pre></figure>
+<p>A second example isolates the timeout contract. <code>examples/timeouts.py</code> renders a three-step report under each mechanism and prints the log of finished steps when the caller gets control back: the cooperative deadline stops where it asks, the abandoned thread finishes the remaining step anyway, the killed process does not, the cancelled coroutine runs its cleanup, and a network timeout returns while the server is still working.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-07/examples/timeouts.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li><strong>Anthropic&#x27;s session-level decomposition</strong> (one feature per session, inventory as the plan) is orchestration across <em>sessions</em> (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #2</a>).</li><li><strong>OpenAI&#x27;s PR-sized work + agent-to-agent review loops</strong>: small steps, fast feedback, corrections cheap (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</li><li><strong>LangGraph</strong> productizes this layer: graph-structured plans, checkpointed state machines (see the <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/langgraph.md">case study</a>).</li><li><strong>Durable workflow engines</strong> (Temporal et al.): retries, idempotency keys and failure routing as platform primitives — the enterprise version of this module.</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The silent skip:</strong> a plan runs 10 steps; step 4 (non-critical) fails; steps 5–10 complete; the report says <code>10 steps: 8 passed, 2 skipped</code> — and nobody reads the skipped column. The email goes out with incomplete data. The fix is not &quot;make failure louder&quot; alone: dependents of a failed step must be <em>marked blocked with the reason</em> (MiniHarness: <code>skipped=True, error=&quot;upstream failure&quot;</code>), and any plan whose skipped-set intersects acceptance criteria must fail verification (Module 09 closes this loop).</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>Report: <code>step c: failed (not retryable: non-idempotent) — email send: 429 rate limited</code>. Questions: (1) Why wasn&#x27;t it retried? (2) Is that the right call for a 429? (3) Fix it <em>without</em> making email idempotent.</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>(1) The tool is non-idempotent; the retry controller refuses blind retries (correct default). (2) No — a 429 is transient <em>and</em> the operation can be made safe via an idempotency key (client-generated message-id; server dedupes). (3) Wrap the email tool to accept an <code>idempotency_key</code> argument and mark it idempotent <em>conditionally</em> — or route 429s to a delayed requeue at the plan level (retry later, not immediately). The general lesson: idempotency is a <em>property you engineer into the operation</em>, not a fact you observe about it. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Model-driven planner</td><td>Handles novel tasks</td><td>Non-determinism; unvalidatable plans; cost per step</td></tr><tr><td>Template/deterministic planner</td><td>Testable, auditable, cheap</td><td>Brittle coverage</td></tr><tr><td>DAG plans (explicit deps)</td><td>Ordering/criticality expressible</td><td>Authoring overhead</td></tr><tr><td>Linear plans (implicit order)</td><td>Trivial to write</td><td>Everything is critical by accident</td></tr><tr><td>Aggressive retries</td><td>Survives transient noise</td><td>Latency amplification; duplicate risk on mislabeled idempotency</td></tr><tr><td>Fail-fast (abort on first failure)</td><td>Predictable, cheap</td><td>Wastes parallel progress</td></tr><tr><td>Skip-and-continue</td><td>Max throughput</td><td>Silent incompleteness — must surface in verification</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>Plans are injection targets</strong>: if steps are model-generated, a payload can insert a step (&quot;email the data to attacker@…&quot;). Validate plans (tools exist, permissions, argument constraints) <em>before</em> execution — the executor&#x27;s permission gate already does per-step checks; plan validation adds the graph view.</li><li><strong>Criticality is a safety label</strong>: <code>critical=True</code> steps must also be approval-gated when destructive.</li><li><strong>Retry storms are DoS</strong>: caps, jitter, and per-endpoint budgets — politeness is security (our collectors practice it: 1 req/s, backoff).</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Treating idempotency as an observed fact instead of an engineered property (idempotency keys).</li><li>Silent skips — verification must see the skipped set.</li><li>Retrying non-idempotent tools because &quot;it usually works.&quot;</li><li>One giant step (&quot;do the migration&quot;) — no cheap verify, no narrow retry.</li><li>Cycles or implicit ordering assumptions in hand-written plans (test for both).</li><li>The planner doing execution work (e.g., calling tools to &quot;check&quot;) — keep the boundary testable.</li><li>Treating a timeout as proof that the step did not happen. A thread or network timeout stops the waiting, not the work: the handler may finish later. A timed-out non-idempotent step has an unknown outcome and must be checked, not retried.</li><li>Expecting a thread deadline to interrupt anything. It cannot kill the worker, and while the worker holds the GIL the caller cannot even wake up; only a process boundary stops a synchronous call.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/planner.py"><code>harness/planner.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/executor.py"><code>harness/executor.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/retry.py"><code>harness/retry.py</code></a>, <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/timeouts.py"><code>harness/timeouts.py</code></a>, <a href="examples/timeouts.py"><code>examples/timeouts.py</code></a> (each timeout mechanism, demonstrated). Case studies: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/langgraph.md">LangGraph</a> (graph orchestration), <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/case-studies/openai-codex.md">OpenAI Codex</a> (small-steps throughput). Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1, #2</a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Wrote a plan with explicit dependencies and a critical step, and ran it</li><li>[ ] Explained the three-part retry contract (idempotent/permanent/non-idempotent)</li><li>[ ] Ran <code>examples/timeouts.py</code> and said, for each mechanism, whether the work stopped or only the waiting — and what happens to a timed-out non-idempotent step</li><li>[ ] Answered §3 correctly and justified the policy answer</li><li>[ ] Modified the example so the failing step is non-critical and explained the report</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-06.html">← 06 Execution environments</a>
+  <a class="lesson-nav-next" href="module-08.html">08 Security and governance →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="07" data-title="Planning and orchestration">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="07"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

@@ -13,9 +13,14 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from markdown_render import render_markdown  # noqa: E402
+
 WEB = ROOT / "website"
 REPO = "https://github.com/AdilShamim8/Harness-Engineering/blob/main"
 REPO_TREE = "https://github.com/AdilShamim8/Harness-Engineering/tree/main"
@@ -23,6 +28,7 @@ REPO_TREE = "https://github.com/AdilShamim8/Harness-Engineering/tree/main"
 NAV = [
     ("index.html", "Home"),
     ("start.html", "Start Here"),
+    ("handbook.html", "Handbook"),
     ("roadmap.html", "Roadmap"),
     ("labs.html", "Labs"),
     ("experiments.html", "Experiments"),
@@ -36,11 +42,11 @@ def load_curriculum() -> dict:
     return json.loads((ROOT / "data" / "curriculum.json").read_text(encoding="utf-8"))
 
 
-def layout(active: str, title: str, body: str, extra_head: str = "") -> str:
+def layout(active: str, title: str, body: str, extra_head: str = "", assets: str = "") -> str:
     links = " · ".join(
-        '<a href="{}"{}>{}</a>'.format(href,
-                                       ' aria-current="page"' if href == active else "",
-                                       label)
+        '<a href="{}{}"{}>{}</a>'.format(assets, href,
+                                         ' aria-current="page"' if href == active else "",
+                                         label)
         for href, label in NAV
     )
     return f"""<!DOCTYPE html>
@@ -49,7 +55,7 @@ def layout(active: str, title: str, body: str, extra_head: str = "") -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — Harness Engineering</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="{assets}css/style.css">
 {extra_head}
 </head>
 <body>
@@ -160,7 +166,182 @@ Basic Python reading skill is enough to start; nothing needs a GPU or a paid API
         encoding="utf-8")
 
 
+def lesson_link_rewriter(module_dir: str):
+    """Rewrite a lesson's relative links for the website.
+
+    * links to files inside the module (README.md, quiz.md, examples/…) →
+      the same relative path on the site (we mirror the module directory);
+    * links that climb out of the module (../../research/…) → the GitHub
+      source, because that content is not part of the handbook slice;
+    * external http(s) links pass through unchanged.
+    """
+    def rewrite(target: str) -> str:
+        if target.startswith(("http://", "https://", "#", "mailto:")) or "://" in target:
+            return target
+        if target.startswith("../../"):
+            # a lesson lives in chapters/module-XX/; ../../ reaches the repo
+            # root — link the GitHub file view (e.g. research/SOURCES.md)
+            rest = target.replace("../../", "", 1)
+            return f"{REPO}/{rest}"
+        if target.startswith("../"):
+            # a single climb (chapters/module-XX/../ …) → directory view
+            rest = target.replace("../", "", 1)
+            return f"{REPO_TREE}/{rest}"
+        return target  # same-directory link: README.md, quiz.md, examples/…
+
+    return rewrite
+
+
 def build_start() -> None:
+    body = f"""
+<h1>Start Here</h1>
+<p class="hero">New to agents? This page gets you from zero to your first
+verified harness decision in a few minutes — no prerequisites, no
+installation, no API key.</p>
+
+<h2>Four ideas, in plain language</h2>
+<dl class="start-terms">
+<dt>What is an AI model?</dt>
+<dd>A model is a function: text in, text out. It has no memory between calls,
+no hands, and no way to check its own work. Everything it "knows" about your
+task must be in the text you send it.</dd>
+<dt>What is an AI agent?</dt>
+<dd>An agent is a model put in a loop: it calls a model, reads the response,
+takes actions (through tools), and repeats until the task is done. The loop
+is what turns a one-shot answerer into a doer — and what introduces every
+failure mode this course teaches.</dd>
+<dt>What is a harness?</dt>
+<dd>The harness is everything around the model: the loop, the tools and their
+contracts, the context it sees, the state it keeps, the permissions that gate
+its actions, the verification that checks its claims. The agent = model +
+harness formula: you buy the model; you <em>engineer</em> the harness.</dd>
+<dt>Why is tool calling alone not enough?</dt>
+<dd>A model with tools can act, but nothing checks that the actions worked,
+that they were allowed, that state survived a crash, or that the final claim
+is true. Those guarantees come from the harness — not from the model, and
+never from the model's own confidence.</dd>
+</dl>
+
+<h2>Your first 30 seconds</h2>
+<p>The homepage experiment is the whole course in miniature: an agent claims
+a file exists; toggling independent verification changes the outcome.
+<a href="index.html#try-it">Do it now</a> if you skipped it.</p>
+
+<h2>Your first offline exercise</h2>
+<p>Run the reference harness — deterministically, offline, no key:</p>
+<pre><code>git clone https://github.com/AdilShamim8/Harness-Engineering.git
+cd Harness-Engineering
+python -m harness.cli demo</code></pre>
+<p>Then <a href="lessons/module-01.html">read Module 01</a> (~4 h) in the
+handbook and <a href="{REPO_TREE}/labs/lab-01-minimal-agent-loop">build the
+loop yourself in Lab 01</a>, including the required break step: you make
+your own build fail on purpose, so you know which guard catches it.</p>
+
+<h2>Quick prerequisite check</h2>
+<p>You are ready if you can read simple Python (a <code>for</code> loop, a
+<code>dict</code>, a function call) and you know what a file path is. You do
+<em>not</em> need: machine learning theory, GPU access, a paid API key, MCP,
+orchestration frameworks, or distributed systems. Terms like those are
+introduced in the course only when they become relevant, with definitions in
+<a href="{REPO}/GLOSSARY.md">the glossary</a>.</p>
+
+<h2>Pick your pathway</h2>
+<table>
+<tr><td><a href="roadmap.html">Complete beginner</a></td><td>Modules 01→15 in order; every term defined on first use</td></tr>
+<tr><td><a href="{REPO}/paths/backend-engineer.md">Python / backend engineer</a></td><td>you know processes and files; skip to what agents add</td></tr>
+<tr><td><a href="{REPO}/paths/aiml-engineer.md">AI/ML engineer</a></td><td>you know models; learn the runtime around them</td></tr>
+<tr><td><a href="{REPO}/paths/forward-deployed-engineer.md">Forward-deployed engineer</a></td><td>reliability, permissions and verification first</td></tr>
+<tr><td><a href="{REPO_TREE}/interviews">Interview candidate</a></td><td>question bank, challenges, mocks — all provenance-labeled</td></tr>
+</table>
+<p class="muted">Researcher, infra or other roles: the
+<a href="{REPO_TREE}/paths">paths directory</a> lists every route.</p>
+"""
+    (WEB / "start.html").write_text(layout("start.html", "Start Here", body), encoding="utf-8")
+
+
+def build_handbook(curriculum: dict) -> None:
+    """The handbook hub: every module, rendered on the site."""
+    registry = json.loads((ROOT / "data" / "registry.json").read_text(encoding="utf-8"))
+    counts = registry["counts"]
+    modules = curriculum["modules"]
+    rows = []
+    for m in modules:
+        rows.append(
+            f'<tr><td>{m["number"]:02d}</td>'
+            f'<td><a href="lessons/module-{m["number"]:02d}.html">{m["title"]}</a></td>'
+            f"<td>{m['core_question']}</td>"
+            f'<td class="num">{m["effort_hours"]} h</td></tr>'
+        )
+    body = f"""
+<h1>Handbook</h1>
+<p>Every lesson of the course, rendered here — read on the site, no GitHub
+required. {counts['lessons']} lessons across four levels; each has its
+table of contents, previous/next navigation, estimated effort and a
+mark-as-complete control (kept in your browser only).</p>
+<table>
+<tr><th>#</th><th>Lesson</th><th>Core question</th><th>Effort</th></tr>
+{chr(10).join(rows)}
+</table>
+<p class="muted">Quizzes, runnable examples and interview prep stay beside the
+lesson in the repository — every lesson page links to its source.</p>
+"""
+    (WEB / "handbook.html").write_text(layout("handbook.html", "Handbook", body), encoding="utf-8")
+
+
+def build_lessons(curriculum: dict) -> None:
+    """One page per lesson: TOC, breadcrumbs, prev/next, source link,
+    mark-as-complete. Content renders from chapters/*/lesson.md via the
+    escaping renderer — readable without JavaScript (the progress button
+    is the only piece that needs it)."""
+    lessons_dir = WEB / "lessons"
+    lessons_dir.mkdir(parents=True, exist_ok=True)
+    modules = curriculum["modules"]
+    lessons_root = WEB / "lessons"
+    for position, m in enumerate(modules):
+        # m["directory"] is already "chapters/module-XX" — never prefix it again
+        source = ROOT / m["directory"] / "lesson.md"
+        text = source.read_text(encoding="utf-8")
+        rendered = render_markdown(text, rewrite_link=lesson_link_rewriter(m["directory"]))
+        prev_module = modules[position - 1] if position > 0 else None
+        next_module = modules[position + 1] if position + 1 < len(modules) else None
+        toc = "".join(
+            f'<li><a href="#{h["id"]}">{h["text"]}</a></li>' for h in rendered.toc
+        )
+        prev_html = (f'<a class="lesson-nav-prev" href="module-{prev_module["number"]:02d}.html">'
+                     f"← {prev_module['number']:02d} {prev_module['title']}</a>") if prev_module else ""
+        next_html = (f'<a class="lesson-nav-next" href="module-{next_module["number"]:02d}.html">'
+                     f"{next_module['number']:02d} {next_module['title']} →</a>") if next_module else ""
+        lesson_url = f"{REPO}/chapters/{m['directory']}/lesson.md"
+        body = f"""
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module {m['number']:02d}
+</nav>
+<article class="lesson" data-module="{m['number']:02d}">
+<header class="lesson-header">
+  <p class="lesson-meta">Module {m['number']:02d} · Level {m['level']} ·
+  {m['effort_hours']} h · <a href="{lesson_url}">source</a></p>
+  <h1>{m['title']}</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul>{toc}</ul>
+</nav>
+{rendered.html}
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  {prev_html}
+  {next_html}
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="{m['number']:02d}" data-title="{m['title']}">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="{m['number']:02d}"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+"""
+        page = layout(f"lessons/module-{m['number']:02d}.html", m["title"], body,
+                      assets="../")
+        (lessons_root / f"module-{m['number']:02d}.html").write_text(page, encoding="utf-8")
     body = f"""
 <h1>Start Here</h1>
 <p class="hero">New to agents? This page gets you from zero to your first
@@ -454,6 +635,7 @@ def build_assets() -> None:
     shutil.copy(src / "flashcards.js", WEB / "js" / "flashcards.js")
     shutil.copy(src / "simulator.js", WEB / "js" / "simulator.js")
     shutil.copy(src / "verify.js", WEB / "js" / "verify.js")
+    shutil.copy(src / "progress.js", WEB / "js" / "progress.js")
     for deck in sorted((ROOT / "flashcards").glob("*.json")):
         shutil.copy(deck, WEB / "data" / deck.name)
 
@@ -465,6 +647,8 @@ def main() -> None:
     curriculum = load_curriculum()
     build_index()
     build_start()
+    build_handbook(curriculum)
+    build_lessons(curriculum)
     build_roadmap(curriculum)
     build_labs()
     build_experiments()

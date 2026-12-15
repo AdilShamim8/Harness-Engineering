@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research and harness optimization — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 14
+</nav>
+<article class="lesson" data-module="14">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 14 · Level 4 ·
+  6 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-14/lesson.md">source</a></p>
+  <h1>Research and harness optimization</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-research-and-harness-optimization">Lesson — Research and harness optimization</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>Your team is about to ship &quot;harness improvements&quot;: a bigger system prompt, a new compaction strategy, a stricter permission policy. Three engineers have three opinions about which one actually helps. The demo — as always — looks great. Nobody can say what <em>any</em> of the three changes does to success rate, cost per task, or reliability across repeated runs.</p>
+<p>This is the moment harness engineering becomes a science: you need an <strong>ablation</strong> — change one component at a time, hold everything else pinned, run repeated trials, report with uncertainty. This module teaches the method, then hands you the flagship artifact of this course: the <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/">Same Model, Different Harness</a> experiment suite — five harness configurations on identical tasks, executed, measured and written up — plus the research context: what is known about harness optimization, and where the field is honest about not knowing.</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. You need Module 09 (evaluation design) — this module is its experimental method, applied to harnesses as the object of study.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> Five harness variants (A minimal → E everything) run the same 12 tasks × 5 trials. Rank expected outcomes for (a) success rate and (b) cost per successful task. Where do you expect the knee of the curve — which added component buys the most? Check §4.2 against our executed results.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-ablation-method-in-five-rules">4.1 The ablation method, in five rules</h3>
+<ol><li><strong>One variable, everything pinned.</strong> Model version, prompts, tools, environment, task set, seeds — recorded (hashes where possible). A result that cannot name its conditions is a rumor.</li><li><strong>Repeated trials.</strong> Stochastic agents vary run to run; n ≥ 3 per task, report mean <em>and</em> spread; deterministic mocks make n reproducible but still catch config-dependent instability.</li><li><strong>Dev/held-out discipline</strong> (Module 09): tune on dev, report held-out once.</li><li><strong>Both metric families</strong>: effectiveness (success rate, reliability — all-trials pass fraction) <em>and</em> economics (tokens, wall-clock, cost per <em>successful</em> task).</li><li><strong>Raw results committed next to processed summaries.</strong> The report must be regenerable by a third party from raw data — that is what <code>experiments/results/</code> contains, per-trial.</li></ol>
+<h3 id="4-2-what-the-executed-experiment-shows-and-does-not">4.2 What the executed experiment shows (and does not)</h3>
+<p>Our <strong>Same Model, Different Harness</strong> suite compares, on identical synthetic offline tasks with a deterministic scripted model:</p>
+<ul><li><strong>A — minimal loop</strong> (model + tools, allow-all, harness verification off)</li><li><strong>B — structured tools + context management</strong></li><li><strong>C — persistent state and recovery</strong></li><li><strong>D — verification and policy controls</strong></li><li><strong>E — the combined harness</strong></li></ul>
+<p>Every configuration is scored by the <em>same</em> external evaluator against the <em>same</em> criteria (<code>harness/evalrun.py</code>): agent-reported completion is recorded separately and never counted as success. Variant A also runs with its own harness verification switched off — its <em>self-report</em> inflates while its verified score stays comparable, which is exactly the claim/verification gap the module teaches. Read the actual numbers in <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/results/">experiments/results/</a> (regenerated by <code>python experiments/run_experiments.py</code>); what the method <em>guarantees</em> is honest interpretation. What it does <strong>not</strong> show: frontier-model performance — a scripted mock model demonstrates <em>harness effects on identical behavior</em>, i.e., the method, not a leaderboard. That label — mock model, synthetic tasks, method demonstration — is on every artifact. Anything not executed in our environment is <strong>NOT RUN</strong> with the reason and reproduction command (ADR-010).</p>
+<p>The §3 prediction, answered honestly: with the mock model and one external judge, verified success is identical across configurations — the scripted liar fails <code>file_exists</code> everywhere — and the difference lives in the <em>outcomes</em>: A&#x27;s lazy runs stop at <code>agent_reported_completion</code> while D&#x27;s end at <code>failed_verification</code>. <strong>The value of each component is a function of the failure modes your tasks actually contain.</strong></p>
+<h3 id="4-3-harness-optimization-the-research-landscape">4.3 Harness optimization: the research landscape</h3>
+<ul><li><strong>Automated harness search</strong> (optimizing prompts/tool sets by search — e.g., DSPy-style pipelines, harness-tuning research): promising, active, immature. No consensus method; treat vendor claims of &quot;auto-optimized harnesses&quot; as unevaluated unless they show the ablation.</li><li><strong>Model-harness interaction</strong>: tool-calling quality scales with model capability (<a href="https://arxiv.org/abs/2401.07324">2401.07324</a>) — a harness tuned for one model may mistune another; re-ablate when the model changes.</li><li><strong>Judge fragility as a harness result</strong>: judge choice changing rankings (<a href="https://arxiv.org/abs/2610.30512">2610.30512</a>, <a href="https://arxiv.org/abs/2611.04090">2611.04090</a>) is itself evidence that <em>evaluation configuration is a harness component</em> that must be ablated and reported.</li><li><strong>Benchmark overfitting</strong>: when the harness is tuned against the benchmark long enough, scores measure the tuning, not capability — the contamination module (09) plus fresh/rotating held-out tasks is the defense.</li><li><strong>Component sensitivity</strong>: real systems report which components move their numbers (the OpenAI essay attributes specific effects to linters, AGENTS.md shaping, review loops) — single-source, self-reported, explicitly non-generalizing (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>). More published ablations like it are exactly what the field lacks — which is the gap our experiment framework teaches you to fill.</li></ul>
+<h3 id="4-4-writing-it-up">4.4 Writing it up</h3>
+<p>An experiment report (ours: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/report.md">experiments/report.md</a>) contains: hypotheses (falsifiable, stated before results), method (configs, tasks, trials, pins, hashes), raw results, processed tables, uncertainty, <em>threats to validity</em> (what could make this wrong: task mix, mock model, n too small, judge choice), and limitations (what this does not establish). The threats section is not humility theater — it is the part a knowledgeable reader reads first.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart LR
+    T[task suite&lt;br/&gt;dev + held-out] --&gt; R[runner: configs x tasks x trials]
+    R --&gt; RAW[(raw per-trial results)]
+    RAW --&gt; AGG[aggregate: success, reliability,&lt;br/&gt;tokens, cost per success]
+    AGG --&gt; REP[report: hypotheses,&lt;br/&gt;method, threats, limitations]
+    PIN[pins: model, prompts, env hash,&lt;br/&gt;seeds, judge config] -.recorded.-&gt; R
+    REP -.regenerable from.-&gt; RAW</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> executes a miniature ablation on three configurations (allow-all with verification off / tool rules + verification / rules + context budget + persistent state) over a small scripted task set — every config scored by the same external evaluator, with per-config success, reliability and the cost-per-success column, and a <em>computed</em> config identity so confounds are visible. The same runner shape as the flagship suite.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-14/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li>SWE-bench-class evaluations <em>are</em> ablations of harness variants (tool interfaces, turn structures) — the papers&#x27; method sections are this module industrialized (see <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/datasets/swe-bench.md">datasets/swe-bench.md</a>).</li><li>Harbor exists because harness comparison needs standardized task environments (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/datasets/harbor.md">datasets/harbor.md</a>).</li><li>Production teams A/B harness changes on traffic slices with the same discipline: pinned models, repeated trials, success + cost per slice (<a href="https://arxiv.org/abs/2609.21267">2609.21267</a>).</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The confounded ablation:</strong> a team reports &quot;our new compaction strategy improved success 6%.&quot; Buried in the change: a <em>model upgrade</em> the same week. The 6% belongs to whichever variable matters — nobody knows. The fix is process: one change per experiment, pins recorded, and CI that refuses an experiment whose config hash differs from the recorded one. In our miniature, the runner <em>computes</em> the config identity (tool set + policy + criteria) so a confounded run is visible in the output table itself.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>Results: E (everything) scores <em>below</em> D (verification only) on reliability, with cost per success 3× higher. Hypotheses? What do you check first?</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>Candidates: (1) interaction effect — the extra components actively hurt (e.g., strict permissions deny legitimate calls on these tasks); (2) task-mix mismatch — the added machinery is dead weight here (synthetic tasks don&#x27;t stress state recovery); (3) budget starvation — the richer harness spends its turn budget on overhead before the work. Check in order: failure taxonomy per config (denials? exhaustion?), per-task breakdown (which tasks flip), then re-run with one component removed (D+state only). The finding &quot;more harness ≠ better, per task shape&quot; is a <em>result</em>, not an embarrassment — report it. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Manual ablation (one at a time)</td><td>Clean attribution</td><td>Slow; no interaction effects visible</td></tr><tr><td>Factorial (all combinations)</td><td>Interactions visible</td><td>Combinatorial cost; usually infeasible</td></tr><tr><td>Automated harness search</td><td>Explores spaces humans won&#x27;t</td><td>Black-box wins may overfit the task set; needs its own held-out</td></tr><tr><td>Fixed public benchmark only</td><td>Comparability</td><td>Contamination risk; measure of the tuning</td></tr><tr><td>Private rotating held-out</td><td>Honest numbers</td><td>Can&#x27;t publish comparably; maintenance</td></tr><tr><td>Small n, honest spread</td><td>Cheap, truthful</td><td>Wide intervals — say so</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>Experiments execute task code and model output</strong> — the ablation harness itself needs Module 06 isolation (a benchmark run is untrusted code by definition).</li><li><strong>Raw results contain everything the agent saw</strong> — secrets, PII if present; the redaction rules of Module 10 apply to <code>results/</code> artifacts.</li><li><strong>Automated search over harnesses optimizes what the metric measures</strong> — a mis-specified success criterion gets <em>gamed</em> by the search (criteria are security-critical, Module 09).</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Changing two things and attributing to one (the confounded ablation).</li><li>Best-run screenshots as &quot;results&quot; — report distributions and raw data.</li><li>Tuning against the only task set you have (no held-out), then quoting it.</li><li>Quoting success without cost per success (Module 12&#x27;s trap, experimental edition).</li><li>Dropping the threats-to-validity section because the results look good.</li><li>Treating a mock-model or small-n result as a frontier-model claim — label, always.</li><li>Automated search without its own held-out — the optimizer will find your leakage.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>The flagship suite: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/">experiments/</a> (runner, tasks, raw results, report). Research: <a href="https://arxiv.org/abs/2401.07324">2401.07324</a> (model scale × tool use), <a href="https://arxiv.org/abs/2609.21267">2609.21267</a> (production benchmarking), judge fragility — <a href="https://arxiv.org/abs/2610.30512">2610.30512</a>, <a href="https://arxiv.org/abs/2611.04090">2611.04090</a>. Primary: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a> (self-reported, non-generalizing component effects). Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/evalrun.py"><code>harness/evalrun.py</code></a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Ran the miniature ablation and explained each column of the output table</li><li>[ ] Stated a falsifiable hypothesis before looking at results (§3 counts)</li><li>[ ] Read the flagship <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/report.md">experiments/report.md</a> and named two threats to its validity</li><li>[ ] Identified the confound in §8&#x27;s scenario without help</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-13.html">← 13 Long-running agents</a>
+  <a class="lesson-nav-next" href="module-15.html">15 Production capstones and career preparation →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="14" data-title="Research and harness optimization">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="14"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

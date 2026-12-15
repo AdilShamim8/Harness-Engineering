@@ -50,6 +50,7 @@
 }
 
 * { box-sizing: border-box; }
+body { overflow-x: clip; } /* nothing may ever widen the page */
 
 html { scroll-behavior: smooth; }
 
@@ -103,11 +104,13 @@ h3 { font-size: 1.05rem; margin: var(--space-4) 0 var(--space-2); }
 code {
   font-family: var(--font-mono); font-size: 0.88em;
   background: var(--code-bg); padding: 0.1em 0.3em; border-radius: var(--radius);
+  overflow-wrap: anywhere; /* long identifiers wrap instead of stretching the page */
 }
 pre {
   background: var(--code-bg); border: 1px solid var(--border);
   border-radius: var(--radius); padding: var(--space-3);
   overflow-x: auto; font-size: 0.88rem; line-height: 1.5;
+  max-width: 100%;
 }
 pre code { background: none; padding: 0; }
 
@@ -116,8 +119,14 @@ table { border-collapse: collapse; width: 100%; margin: var(--space-4) 0; font-s
 th, td { border: 1px solid var(--border); padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; }
 th { background: var(--code-bg); }
 td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* a table or code block scrolls inside its own box, never the page */
+.table-wrap { display: block; max-width: 100%; overflow-x: auto; }
+.table-wrap table { margin: var(--space-4) 0; }
+/* long inline code in cells wraps instead of forcing the table wide */
+th, td { overflow-wrap: anywhere; }
 
-/* wide tables scroll sideways inside the page instead of stretching it */
+/* wide content (tables, code) scrolls sideways inside its own box,
+   never the page; legacy rule kept for un-wrapped tables */
 @media (max-width: 640px) {
   table { display: block; overflow-x: auto; }
 }
@@ -206,3 +215,30 @@ ol.journey li { margin-bottom: var(--space-2); }
 /* Start Here: definition list styling */
 dl.start-terms dt { font-weight: 700; margin-top: var(--space-4); }
 dl.start-terms dd { margin: var(--space-1) 0 0 0; }
+
+/* handbook: lesson anatomy */
+.breadcrumbs { font-size: 0.9rem; color: var(--secondary); }
+.breadcrumbs a { color: var(--secondary); }
+.lesson-meta { font-size: 0.9rem; color: var(--secondary); margin-bottom: var(--space-1); }
+.toc {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); padding: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0;
+}
+.toc h2 { margin: var(--space-2) 0; font-size: 1rem; border: none; }
+.toc ul { margin: 0; padding-left: 1.1rem; }
+.toc li { margin-bottom: var(--space-1); font-size: 0.94rem; }
+.lesson-nav {
+  display: flex; justify-content: space-between; gap: var(--space-3);
+  border-top: 1px solid var(--border); margin-top: var(--space-5);
+  padding-top: var(--space-3); flex-wrap: wrap;
+}
+.lesson-nav a { font-size: 0.94rem; }
+.lesson-complete { margin-top: var(--space-4); }
+.lesson-complete-state { margin-top: var(--space-2); }
+.code-block { margin: var(--space-3) 0; max-width: 100%; overflow-x: auto; }
+.code-block pre { max-width: 100%; }
+.code-block .code-lang {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.78rem;
+  color: var(--secondary); margin-bottom: var(--space-1);
+}

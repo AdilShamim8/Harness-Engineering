@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production capstones and career preparation — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 15
+</nav>
+<article class="lesson" data-module="15">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 15 · Level 4 ·
+  20 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-15/lesson.md">source</a></p>
+  <h1>Production capstones and career preparation</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-production-capstones-and-career-preparation">Lesson — Production capstones and career preparation</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>You have just been told the interview loop for an agent-infrastructure role: one systems-design round (&quot;design a reliable coding agent for internal use&quot;), one practical round (&quot;debug this failing agent from its trace&quot;), one behavioral round (&quot;tell me about a time your agent shipped something wrong&quot;). Nothing in your résumé says <em>I have built this</em>. Reading fourteen modules does not close that gap. Building and defending one complete harness does — and this module is where you do it.</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. All prior modules are prerequisites — the capstones integrate every one of them.</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> Which capstone will interviewers find most impressive: (a) the one with the most features, (b) the one with the cleanest threat model and evaluation, (c) the one that handles the most exotic edge cases? Write your answer; check §4.3.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-three-capstones">4.1 The three capstones</h3>
+<p>All three ship as runnable, tested projects built on MiniHarness — each with an architecture document, a threat model, an evaluation methodology, failure scenarios and a &quot;what production hardening would still be needed&quot; section (that section is mandatory: claiming production-readiness without evidence is forbidden by this repository&#x27;s own standards).</p>
+<p><strong>Capstone A — Reliable coding agent</strong> (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/a-coding-agent/README.md">capstones/a-coding-agent</a>). Accepts a task, works in a restricted repository workspace, proposes file changes, runs tests, verifies completion, produces an auditable report. Exercises: sandboxing (06), typed tools (04), verification (09), permissions (08), traces (10). The SWE-agent shape.</p>
+<p><strong>Capstone B — Enterprise workflow agent</strong> (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/b-workflow-agent/README.md">capstones/b-workflow-agent</a>). Interacts with a simulated CRM/support environment (clearly labeled simulation) through validated tools: approval gates, transaction boundaries, idempotency keys, persistent state, business-rule verification. Exercises: orchestration (07), state (05), economics (12), governance (08). The τ²-Bench shape.</p>
+<p><strong>Capstone C — Long-running research agent</strong> (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/c-research-agent/README.md">capstones/c-research-agent</a>). Works on permitted research tasks across multiple sessions: collects sources, persists progress, resumes after interruption, produces a verified report. Exercises: the initializer pattern (13), inventory (05), handoffs (11), evidence discipline (09). The Anthropic long-running pattern — and the shape of this very repository.</p>
+<h3 id="4-2-the-defense-how-to-talk-about-what-you-built">4.2 The defense: how to talk about what you built</h3>
+<p>The interview-grade structure for any decision you made:</p>
+<ol><li><strong>The requirement</strong> — what the system needed, in one sentence.</li><li><strong>The options</strong> — the 2–3 real alternatives (from the module trade-off tables).</li><li><strong>The decision and why</strong> — the constraint that decided it, with evidence (a measurement, a source, a failure you observed).</li><li><strong>The cost</strong> — what you gave up, said out loud.</li><li><strong>The re-decision trigger</strong> — what change would flip it.</li></ol>
+<p>That last two are what separate senior answers: almost nobody volunteers costs and flip conditions. The trade-off tables in modules 02–14 are your study material — every row is an interview answer skeleton.</p>
+<h3 id="4-3-the-3-answer">4.3 The §3 answer</h3>
+<p><strong>(b) threat model + evaluation depth</strong> impresses most — because it is hardest to fake. Features (a) read as scope-creep; exotic edge cases (c) read as trivia. A clean threat model and an honest evaluation demonstrate exactly the judgment agent-infrastructure teams are hiring: what can go wrong, how you know it works, and where you don&#x27;t know. This is why every capstone <em>requires</em> those sections, and why the interview bank drills them.</p>
+<h3 id="4-4-the-portfolio-path">4.4 The portfolio path</h3>
+<p>Your capstone becomes evidence: public repo, clean README (30-second promise), architecture doc, threat model, test suite green in CI, an experiments folder with real executed results, a written postmortem of one failure you injected and fixed. Interviewers can <em>run your thing</em> — that beats any bullet point. The mock interviews in <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/interviews/">interviews/</a> simulate the loop; the flashcards keep the vocabulary sharp.</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<p>The integrated capstone stack — every subsystem from the course in one graph:</p>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
+    SPEC[task spec + criteria] --&gt; LOOP[agent loop 02]
+    LOOP --&gt; CTX[context manager 03]
+    LOOP --&gt; TOOLS[typed tools 04]
+    TOOLS --&gt; PERM[permissions 08]
+    PERM --&gt; SBX[sandbox 06]
+    LOOP --&gt; STATE[state + checkpoints 05]
+    STATE --&gt; INV[task inventory 13]
+    LOOP --&gt; VER[verification 09]
+    LOOP --&gt; EVT[event log 10]
+    EVT --&gt; REP[replay + diff 10]
+    EVT --&gt; EVAL[evaluation runner 14]
+    EVAL --&gt; COST[cost per success 12]
+    STATE --&gt; MULTI[handoffs 11]
+    VER --&gt; AUDIT[auditable report]</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> is the one-file integration: a spec → loop → tools → permissions → verification → trace → guarded inventory, in ~80 lines of driver code using only MiniHarness components you have already met. Read it as the capstone skeleton; each capstone expands one region of the graph above.</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-15/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<p>All three capstones mirror real products: A ≈ SWE-agent/Codex-class coding agents; B ≈ enterprise tool-use agents (the τ²-Bench world); C ≈ Anthropic&#x27;s long-running pattern and every research-agent product. The defense skills (§4.2) are the same in every agent-infrastructure interview loop — see <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/interviews/mock-interviews.md">interviews/mock-interviews.md</a> for complete simulated sessions.</p>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The unexplainable success:</strong> your capstone passes all its tests, and in the interview you are asked &quot;why did you use a JSON inventory instead of a database?&quot; — and you say &quot;it was in the module.&quot; That answer fails you. The fix is the defense structure (§4.2): the <em>requirement</em> was agent-proof guarded state; the <em>options</em> were markdown/JSON/DB; the <em>decider</em> was the documented finding that models rewrite markdown and the guards need only rules, not an engine; the <em>cost</em> is queryability at scale; the <em>flip</em> is concurrent multi-agent writers needing transactions. Know your own repo&#x27;s decisions as decisions — every ADR in <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a> is formatted exactly this way.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>Interviewer: &quot;Your coding agent passed the tests but reverted a security fix. Walk me through your harness&#x27;s failure and the fix.&quot; Draft the answer using the five-part structure before expanding.</p>
+<p>&lt;details&gt;&lt;summary&gt;One strong answer shape&lt;/summary&gt;</p>
+<p>Requirement: verify fixes without letting the agent weaken criteria. Options: trust the model&#x27;s claim / run tests as the agent leaves them / check criteria against artifacts with guarded test-list immutability. Decision: artifact criteria + the Anthropic guard rule (the model may not edit the test inventory) — because premature victory is a documented failure mode, not a hypothesis. Cost: an agent that legitimately must delete a test needs a human gate (availability cost). Flip: if criterion maintenance at scale becomes the bottleneck, move to a versioned criteria service with human-approved diffs. Then: the incident process — trace shows the revert, verification caught it or didn&#x27;t (if it didn&#x27;t, the criteria missed &quot;security-relevant files unchanged&quot; — add it), regression test replays the signature. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>One deep capstone</td><td>Real mastery of one shape; best interview depth</td><td>Narrower coverage</td></tr><tr><td>Three shallow capstones</td><td>Breadth across shapes</td><td>Nothing defensible deeply</td></tr><tr><td>Capstone on MiniHarness</td><td>Integrable, tested, offline; docs exist</td><td>Constrains the stack (by design)</td></tr><tr><td>Capstone on a framework</td><td>Production-ish ergonomics</td><td>You learn the framework, not the harness; can&#x27;t defend internals</td></tr><tr><td>Portfolio with executed experiments</td><td>Credibility few candidates have</td><td>Time (this repo&#x27;s method makes it cheap)</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<p>The capstones&#x27; mandatory sections <em>are</em> the security work: threat model, least-privilege policy, sandbox boundary honesty, guarded criteria, secrets hygiene, audit trail. Reminder for the portfolio: redact anything sensitive, pin dependencies, and never demo with real credentials.</p>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Building features before the evaluation exists (unmeasurable from day one).</li><li>Claiming production readiness — the standard here is <em>documented</em> hardening gaps.</li><li>Skipping the threat model because &quot;it&#x27;s a demo.&quot;</li><li>Interview answers as feature lists instead of decisions-with-costs.</li><li>No failure postmortem — the artifact interviewers trust most is the one showing what you broke and fixed.</li><li>Letting the capstone rot after the interview: it&#x27;s a living portfolio piece.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a> — capstone-defense drills; full loops in <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/interviews/mock-interviews.md">interviews/mock-interviews.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>The capstones: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/a-coding-agent/README.md">A</a> · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/b-workflow-agent/README.md">B</a> · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/capstones/c-research-agent/README.md">C</a>. Decision records: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a>. Interview pathways: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/interviews/README.md">interviews/README.md</a>.</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Completed at least one capstone with all mandatory sections (architecture, threat model, evaluation, failures, hardening gaps)</li><li>[ ] Ran its full test suite green from a clean checkout</li><li>[ ] Defended three design decisions using the five-part structure (record yourself)</li><li>[ ] Completed one mock interview loop without notes</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-14.html">← 14 Research and harness optimization</a>
+  
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="15" data-title="Production capstones and career preparation">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="15"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>

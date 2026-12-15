@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance and economics — Harness Engineering</title>
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="site"><a href="index.html">Harness Engineering</a></p>
+  <nav><p><a href="../index.html">Home</a> · <a href="../start.html">Start Here</a> · <a href="../handbook.html">Handbook</a> · <a href="../roadmap.html">Roadmap</a> · <a href="../labs.html">Labs</a> · <a href="../experiments.html">Experiments</a> · <a href="../interviews.html">Interviews</a> · <a href="../flashcards.html">Flashcards</a> · <a href="../simulator.html">Simulator</a></p></nav>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../handbook.html">Handbook</a> / Module 12
+</nav>
+<article class="lesson" data-module="12">
+<header class="lesson-header">
+  <p class="lesson-meta">Module 12 · Level 4 ·
+  5 h · <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/chapters/chapters/module-12/lesson.md">source</a></p>
+  <h1>Performance and economics</h1>
+</header>
+<nav class="toc" aria-label="Lesson contents">
+  <h2>Contents</h2>
+  <ul><li><a href="#1-a-practical-problem">1. A practical problem</a></li><li><a href="#2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</a></li><li><a href="#3-predict-before-you-read">3. Predict before you read</a></li><li><a href="#4-first-principles-explanation">4. First-principles explanation</a></li><li><a href="#5-architecture-diagram">5. Architecture diagram</a></li><li><a href="#6-minimal-runnable-example">6. Minimal runnable example</a></li><li><a href="#7-realistic-industry-application">7. Realistic industry application</a></li><li><a href="#8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</a></li><li><a href="#9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</a></li><li><a href="#10-trade-offs-and-alternatives">10. Trade-offs and alternatives</a></li><li><a href="#11-security-considerations">11. Security considerations</a></li><li><a href="#12-common-mistakes">12. Common mistakes</a></li><li><a href="#13-interview-questions">13. Interview questions</a></li><li><a href="#14-active-recall-and-practice-quiz">14. Active recall and practice quiz</a></li><li><a href="#15-references">15. References</a></li><li><a href="#16-completion-criteria">16. Completion criteria</a></li></ul>
+</nav>
+<h1 id="lesson-performance-and-economics">Lesson — Performance and economics</h1>
+<h2 id="1-a-practical-problem">1. A practical problem</h2>
+<p>A team&#x27;s agent product ships. Finance asks what a task costs. The team answers with an average: &quot;$0.11 per task.&quot; Six weeks later a customer with harder tasks pays $1.40 per task and churns. The average was true and useless.</p>
+<p>Two things were hidden in it. First, the <em>denominator</em>: $0.11 was per <em>attempted</em> task — failures were billed to nowhere, while retries doubled spend on hard tasks. Second, the <em>distribution</em>: easy tasks cost $0.02, hard ones $1.40+, and the mix defined the average. Economics is not a dashboard number; it is a per-segment, per-outcome measurement system — the same discipline as Module 09, applied to money.</p>
+<h2 id="2-learning-objectives-and-prerequisites">2. Learning objectives and prerequisites</h2>
+<p>See the <a href="README.md">module README</a>. This module builds on accounting (Module 10&#x27;s ledger) and evaluation (Module 09 — cost only means something relative to success).</p>
+<h2 id="3-predict-before-you-read">3. Predict before you read</h2>
+<blockquote><strong>Prediction:</strong> Model A: $0.02/task, 60% success. Model B: $0.10/task, 85% success. Which is cheaper <em>per successful task</em>, and what additional number would you want before routing customers between them? Compute the first part (answer in §4.1); then check what you missed.</blockquote>
+<h2 id="4-first-principles-explanation">4. First-principles explanation</h2>
+<h3 id="4-1-the-only-metric-that-matters-cost-per-successful-task">4.1 The only metric that matters: cost per successful task</h3>
+<p>The §3 math: A = $0.02/0.60 = <strong>$0.033 per success</strong>; B = $0.10/0.85 = <strong>$0.118 per success</strong>. A wins by 3.6× — <em>as a pure math result</em>. What you missed: <strong>time-to-completion and blast radius of failure</strong>. If A&#x27;s 40% failures each cost a human 10 minutes of triage, the &quot;cheap&quot; model is not cheap: human minutes are the dominant cost term. Per-success cost is the right <em>unit</em>, but the ledger must price everything: retries, verification, human escalation. MiniHarness&#x27;s <code>accounting.py</code> implements exactly this shape — <code>cost_per_success(ledgers, successes)</code> — and our benchmark suite reports it per configuration (see <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/">experiments/</a>).</p>
+<h3 id="4-2-the-optimization-levers-ordered-by-roi">4.2 The optimization levers, ordered by ROI</h3>
+<ol><li><strong>Context shaping</strong> (biggest, always available): smaller assembled context = fewer prompt tokens = lower cost <em>and</em> often <em>better</em> quality (less noise). Retrieval over pasting (Module 03), tool-result truncation, compaction.</li><li><strong>Routing</strong>: cheap model for easy steps, strong model for hard ones. Route on task features (length, domain, first-attempt failure signals). Even a two-tier router captures most of the savings — and <em>measured</em> against a single-model baseline (Module 09 discipline).</li><li><strong>Caching</strong>: exact-match (tool results, embeddings, prompts) and semantic (same question, previous answer). Must respect freshness rules (a cache hit on stale data is a correctness bug wearing a cost hat) — our collectors&#x27; 24 h TTLs are the pattern in miniature.</li><li><strong>Parallelism</strong> (Module 11): independent steps concurrently — wall-clock down, token cost unchanged, added coordination risk. Time-to-completion is a product metric, not just comfort.</li><li><strong>Budget control</strong>: per-task token budgets that <em>route to human</em> rather than retry forever. Budget exhaustion as routing (Module 02), not as waste.</li><li>*<em>Model choice per </em>step<em>, not per task</em>*: strong model for planning, small model for formatting — the agent-loop shape makes step-level routing natural.</li></ol>
+<h3 id="4-3-pricing-realities-and-their-traps">4.3 Pricing realities (and their traps)</h3>
+<ul><li>Prices change; <strong>record them with dates and sources</strong> (our <code>DEFAULT_PRICES</code> are labeled illustrative teaching values — update from your provider before drawing conclusions).</li><li>Token counts differ by tokenizer; per-provider accounting is the source of truth, character estimates are planning aids (MiniHarness&#x27;s ~4 chars/token is a labeled approximation).</li><li><strong>Prompt caching / batch tiers</strong> can cut costs materially — but cached-token economics change the context-shaping calculus (repeated big contexts get cheaper; one-off contexts don&#x27;t).</li><li>Latency costs are real but asymmetric: a coding agent can work 60 s; a chat user cannot wait 60 s for every turn.</li></ul>
+<h3 id="4-4-quality-cost-trade-offs-quantified">4.4 Quality-cost trade-offs, quantified</h3>
+<p>The general shape: spending more (bigger model, more retries, more verification) buys success rate <em>sub-linearly</em>. The decision point is where the marginal dollar buys less than the marginal failure costs (human triage, churn, SLA). That&#x27;s an empirical curve per product, drawn from the experiment framework of Module 09 — and the honest answer is that you cannot draw it without per-segment success/cost data.</p>
+<h3 id="4-5-resource-accounting-beyond-tokens">4.5 Resource accounting beyond tokens</h3>
+<p>An agent&#x27;s footprint: tokens (money), wall-clock (user time), compute (sandbox minutes), API calls (rate limits), human minutes (review/approval/escalation). The last is routinely the most expensive and the least measured. Instrument it like the rest (approval-time logging in the event log is one line).</p>
+<h2 id="5-architecture-diagram">5. Architecture diagram</h2>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart LR
+    T[task] --&gt; RT{router&lt;br/&gt;task features}
+    RT --&gt;|easy| SM[small/cheap model]
+    RT --&gt;|hard| FM[strong model]
+    SM &amp; FM --&gt; LOOP[agent loop&lt;br/&gt;context-shaped]
+    LOOP --&gt; CACHE[cache layer&lt;br/&gt;exact + semantic]
+    CACHE -.hits.-&gt; LOOP
+    LOOP --&gt; LEDGER[ledger:&lt;br/&gt;tokens, time, cost, human minutes]
+    LEDGER --&gt; METRIC[cost per SUCCESSFUL task&lt;br/&gt;per segment]
+    METRIC -.feedback.-&gt; RT</code></pre></figure>
+<h2 id="6-minimal-runnable-example">6. Minimal runnable example</h2>
+<p><code>examples/run_example.py</code> computes the economics of three configurations on the same task set, using MiniHarness&#x27;s accounting: a single expensive model, a single cheap model, and a two-tier router — with per-segment success and cost, and the derived cost-per-success ranking. (Prices are the labeled illustrative values; the <em>method</em> is the deliverable.)</p>
+<figure class="code-block"><span class="code-lang">bash</span><pre><code>python chapters/module-12/examples/run_example.py</code></pre></figure>
+<h2 id="7-realistic-industry-application">7. Realistic industry application</h2>
+<ul><li>Production benchmarking of evolving agents is its own discipline (<a href="https://arxiv.org/abs/2609.21267">2609.21267</a>): cost and quality tracked together as agents change.</li><li>Every serious deployment runs routing tiers and prompt caching — the economics are why small models still ship.</li><li>Forward-deployed engineers price customer deployments exactly this way: per-segment cost per success, or the deal loses money (<a href="https://github.com/AdilShamim8/FDE-Field-Guide">FDE-Field-Guide</a> covers the customer-facing side).</li></ul>
+<h2 id="8-failure-scenario-watch-it-happen">8. Failure scenario (watch it happen)</h2>
+<p><strong>The retry spiral, priced:</strong> a task fails, the harness retries with the same config, and again — 4 attempts × $0.35 = $1.40 for a task that always fails, <em>plus</em> the human who eventually looks at it. The ledger makes it visible: cost per success → ∞ for that segment. The fixes: attempt caps with <em>config escalation</em> (switch strategy, not just retry — Module 07&#x27;s failure routing), and segment-level circuit breakers (stop burning money on a task shape until it&#x27;s fixed). The example computes a miniature spiral.</p>
+<h2 id="9-debugging-and-recovery-exercise">9. Debugging and recovery exercise</h2>
+<p>Dashboard: overall cost per success up 22% this month; success rate flat. Segment table: &quot;short tasks&quot; flat, &quot;document analysis&quot; +80% cost. What do you look at next, and what are the likely causes?</p>
+<p>&lt;details&gt;&lt;summary&gt;Check your diagnosis&lt;/summary&gt;</p>
+<p>Drill into document-analysis traces: token counts per task (did inputs grow — larger docs? less truncation?), retry counts (a tool degraded), model mix (did the router drift toward the strong model?), cache hit rate (did a prompt change break cache keys?). Most likely: an upstream format change grew contexts (check assembled-token gauges) or a prompt &quot;improvement&quot; defeated caching. The method: cost change = Σ (per-segment volume × per-segment cost); decompose before hypothesizing. &lt;/details&gt;</p>
+<h2 id="10-trade-offs-and-alternatives">10. Trade-offs and alternatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Upside</th><th>Cost</th></tr></thead><tbody><tr><td>Cheap-first routing</td><td>Large cost cuts on easy tasks</td><td>Routing errors (hard task on cheap model = failure + retry spiral)</td></tr><tr><td>Strong-model-only</td><td>Simpler; fewer failure modes</td><td>5–10× cost on easy work</td></tr><tr><td>Aggressive caching</td><td>Cheap repeats</td><td>Staleness bugs; cache-key maintenance</td></tr><tr><td>More retries</td><td>Higher eventual success</td><td>Non-linear cost; hides config problems</td></tr><tr><td>Step-level model choice</td><td>Best fit per step</td><td>More moving parts; per-step accounting</td></tr><tr><td>Human escalation budget-capped</td><td>Caps the spiral</td><td>Escalation capacity is the new bottleneck</td></tr></tbody></table></div>
+<h2 id="11-security-considerations">11. Security considerations</h2>
+<ol><li><strong>Cost attacks exist</strong>: adversarial inputs designed to inflate token consumption (huge documents, loops that trigger retries) — per-task budgets are the defense (DoS protection, Module 02/06).</li><li><strong>Cache poisoning</strong>: injected content cached and served to later tasks — cache keys must not mix untrusted content across tenants; TTL + scoping discipline.</li><li><strong>Routing leakage</strong>: what the router reads (task features) is often user data — treat routing logs with the same care as prompts (retention, redaction).</li></ol>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ol><li>Reporting average cost per <em>attempt</em> and calling it per-task economics.</li><li>Not billing retries, verification calls, and human minutes into the task&#x27;s cost.</li><li>Optimizing token count while success rate drops — always net against success (Module 09).</li><li>Routing by intuition; never measuring the router against a single-model baseline.</li><li>One-time price snapshots treated as physics (prices move; record dates).</li><li>Ignoring wall-clock as a cost because &quot;compute is cheap&quot; — user time isn&#x27;t.</li></ol>
+<h2 id="13-interview-questions">13. Interview questions</h2>
+<p><a href="interview-prep.md">interview-prep.md</a>.</p>
+<h2 id="14-active-recall-and-practice-quiz">14. Active recall and practice quiz</h2>
+<p><a href="quiz.md">quiz.md</a>.</p>
+<h2 id="15-references">15. References</h2>
+<p>Code: <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/harness/accounting.py"><code>harness/accounting.py</code></a>, Lab 12. Research: production benchmarking — <a href="https://arxiv.org/abs/2609.21267">2609.21267</a>. Cross-links: FDE-Field-Guide (deployment economics), <a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/experiments/">experiments/</a> (our measured cost-per-success reporting).</p>
+<h2 id="16-completion-criteria">16. Completion criteria</h2>
+<ul><li>[ ] Computed cost-per-success for two configs by hand (§3) and in code (example)</li><li>[ ] Ranked the six optimization levers and defended the ordering</li><li>[ ] Identified the hidden human-minutes term in a cost model you sketched</li><li>[ ] Scored ≥ 8/10 on the quiz</li></ul>
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a class="lesson-nav-prev" href="module-11.html">← 11 Distributed and multi-agent systems</a>
+  <a class="lesson-nav-next" href="module-13.html">13 Long-running agents →</a>
+</nav>
+<button class="lesson-complete primary" type="button"
+        data-module="12" data-title="Performance and economics">
+  Mark as complete
+</button>
+<p class="lesson-complete-state muted" data-state="12"></p>
+</article>
+<script src="../js/progress.js" defer></script>
+
+</main>
+<footer>
+  <p><a href="https://github.com/AdilShamim8/Harness-Engineering">Source on GitHub</a> · MIT license · runs offline, no tracking.</p>
+</footer>
+</body>
+</html>
