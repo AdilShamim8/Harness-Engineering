@@ -6,6 +6,12 @@ Every foundational claim in this repository links back to a record here. Machine
 
 ## Mandatory foundational sources
 
+<!-- re-verified 2026-12-16: all 8 URLs respond 200; live star counts on
+     2026-12-16 — walkinglabs 27,222; openai/codex 138,738; harbor 8,107
+     (each up from the 2026-12-13 snapshot recorded below, as expected for
+     growing repositories; per-date observations are the registry's unit). -->
+
+
 | # | Source | Retrieved | Type | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) — OpenAI (Ryan Lopopolo) | 2026-12-13 | primary source (engineering essay) | 5-month agent-first product build; "humans steer, agents execute"; AGENTS.md as map not manual; invariant enforcement; agent-to-agent review loops; tech-debt garbage collection. Self-noted caveat: results depend on this repo's specific investment and "should not be assumed to generalize". |
