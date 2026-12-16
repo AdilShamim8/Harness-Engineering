@@ -69,3 +69,17 @@ Untrusted — external text is a potential injection vector even when the task n
 
 Summarizing untrusted content and thereby losing the untrusted marking — the summary enters the trusted tier. Summaries of untrusted data must stay marked untrusted.
 </details>
+
+**Q14.** Context isolation vs. instruction precedence: what does isolation prevent that precedence cannot?
+
+<details><summary>Answer</summary>
+
+Precedence resolves conflicts between contents; isolation prevents untrusted text from ever *taking the form* of an instruction (separate channels/roles, observations wrapped in delimiters). A forged instruction in a flat stream must be out-argued every turn (nondeterministic); an observation in the observation channel is structurally never command-shaped.
+</details>
+
+**Q15.** Your API exposes only one message role. How much of context isolation can you still build?
+
+<details><summary>Answer</summary>
+
+The structural half: explicit in-band delimiters (<observation>…</observation>) plus a receiver-side policy that never treats delimited text as instructions, and a permission gate that validates proposed actions against the task spec regardless of the message they came from. Imperfect vs. true channel separation — honest systems document that residual risk.
+</details>
