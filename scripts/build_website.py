@@ -467,6 +467,10 @@ def build_lessons(curriculum: dict) -> None:
         # m["directory"] is already "chapters/module-XX" — never prefix it again
         source = ROOT / m["directory"] / "lesson.md"
         text = source.read_text(encoding="utf-8")
+        # the lesson source opens with "# Lesson — <title>"; the page header
+        # already renders that title as the one true <h1>, so drop the
+        # duplicated markdown heading instead of rendering two h1s
+        text = re.sub(r"^#\s*Lesson\s*[—-]\s*" + re.escape(m["title"]) + r"\s*\n", "", text)
         rendered = render_markdown(text, rewrite_link=lesson_link_rewriter(m["directory"]))
         prev_module = modules[position - 1] if position > 0 else None
         next_module = modules[position + 1] if position + 1 < len(modules) else None
@@ -523,70 +527,6 @@ def build_lessons(curriculum: dict) -> None:
         page = layout(f"lessons/module-{m['number']:02d}.html", m["title"], body,
                       assets="../")
         (lessons_root / f"module-{m['number']:02d}.html").write_text(page, encoding="utf-8")
-    body = f"""
-<h1>Start Here</h1>
-<p class="hero">New to agents? This page gets you from zero to your first
-verified harness decision in a few minutes — no prerequisites, no
-installation, no API key.</p>
-
-<h2>Four ideas, in plain language</h2>
-<dl class="start-terms">
-<dt>What is an AI model?</dt>
-<dd>A model is a function: text in, text out. It has no memory between calls,
-no hands, and no way to check its own work. Everything it "knows" about your
-task must be in the text you send it.</dd>
-<dt>What is an AI agent?</dt>
-<dd>An agent is a model put in a loop: it calls a model, reads the response,
-takes actions (through tools), and repeats until the task is done. The loop
-is what turns a one-shot answerer into a doer — and what introduces every
-failure mode this course teaches.</dd>
-<dt>What is a harness?</dt>
-<dd>The harness is everything around the model: the loop, the tools and their
-contracts, the context it sees, the state it keeps, the permissions that gate
-its actions, the verification that checks its claims. The agent = model +
-harness formula: you buy the model; you <em>engineer</em> the harness.</dd>
-<dt>Why is tool calling alone not enough?</dt>
-<dd>A model with tools can act, but nothing checks that the actions worked,
-that they were allowed, that state survived a crash, or that the final claim
-is true. Those guarantees come from the harness — not from the model, and
-never from the model's own confidence.</dd>
-</dl>
-
-<h2>Your first 30 seconds</h2>
-<p>The homepage experiment is the whole course in miniature: an agent claims
-a file exists; toggling independent verification changes the outcome.
-<a href="index.html#try-it">Do it now</a> if you skipped it.</p>
-
-<h2>Your first offline exercise</h2>
-<p>Run the reference harness — deterministically, offline, no key:</p>
-<pre><code>git clone https://github.com/AdilShamim8/Harness-Engineering.git
-cd Harness-Engineering
-python -m harness.cli demo</code></pre>
-<p>Then <a href="{REPO}/chapters/module-01/lesson.md">read Module 01</a> (~4 h)
-and <a href="{REPO_TREE}/labs/lab-01-minimal-agent-loop">build the loop yourself
-in Lab 01</a>, including the required break step: you make your own build fail
-on purpose, so you know which guard catches it.</p>
-
-<h2>Quick prerequisite check</h2>
-<p>You are ready if you can read simple Python (a <code>for</code> loop, a
-<code>dict</code>, a function call) and you know what a file path is. You do
-<em>not</em> need: machine learning theory, GPU access, a paid API key, MCP,
-orchestration frameworks, or distributed systems. Terms like those are
-introduced in the course only when they become relevant, with definitions in
-<a href="{REPO}/GLOSSARY.md">the glossary</a>.</p>
-
-<h2>Pick your pathway</h2>
-<table>
-<tr><td><a href="roadmap.html">Complete beginner</a></td><td>Modules 01→15 in order; every term defined on first use</td></tr>
-<tr><td><a href="{REPO}/paths/backend-engineer.md">Python / backend engineer</a></td><td>you know processes and files; skip to what agents add</td></tr>
-<tr><td><a href="{REPO}/paths/aiml-engineer.md">AI/ML engineer</a></td><td>you know models; learn the runtime around them</td></tr>
-<tr><td><a href="{REPO}/paths/forward-deployed-engineer.md">Forward-deployed engineer</a></td><td>reliability, permissions and verification first</td></tr>
-<tr><td><a href="{REPO_TREE}/interviews">Interview candidate</a></td><td>question bank, challenges, mocks — all provenance-labeled</td></tr>
-</table>
-<p class="muted">Researcher, infra or other roles: the
-<a href="{REPO_TREE}/paths">paths directory</a> lists every route.</p>
-"""
-    (WEB / "start.html").write_text(layout("start.html", "Start Here", body), encoding="utf-8")
 
 
 def build_roadmap(curriculum: dict) -> None:
