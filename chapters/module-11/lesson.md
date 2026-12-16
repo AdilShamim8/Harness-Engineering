@@ -40,6 +40,17 @@ For agents, **task ownership** (the coordinator assigns each artifact to exactly
 
 Agents hand work to agents (planner → worker, coder → reviewer, initializer → coder). A handoff is a *protocol*: (1) the artifact being transferred, (2) the state description (done/in-progress/blocked), (3) the acceptance criteria that travel with it, (4) the channel (queue/file/field). Verbal handoffs ("I told the other agent what to do, it will handle it") are not handoffs — they are prayers. MiniHarness models the durable version: `Handoff` records (Module 05) and guarded task inventories (Module 13) — an *initializer* pattern extended to a team.
 
+The field's sharpest framing for where these systems die: **coordination failures live at the handoff layer, not inside the agents.** Each agent, tested alone, passes; the system still fails — lost state at the seam, ambiguous ownership ("I thought the reviewer had it"), unbounded cross-agent retries, criteria that traveled without the artifact. Diagnose the seam, not the node:
+
+| Seam failure | Symptom | Seam fix |
+| --- | --- | --- |
+| Lost state | receiver re-does or skips work | handoff record is durable state, not a message (Module 05) |
+| Ambiguous ownership | two agents write the same artifact | ownership in the handoff contract, enforced by the workspace (§4.2) |
+| Criteria dropped | receiver "completes" to its own standard | acceptance criteria travel *inside* the handoff (Module 09 criteria are the contract) |
+| Unbounded retries | agents ping-pong a failing item between them | per-handoff retry budget + escalation to a human (Module 02 budgets, §4.4 above) |
+
+A handoff with all four fixes is a *state transition between owners* — which is exactly a workflow state machine whose states carry an `owner` field (Module 07 §4.6): the handoff layer and the workflow layer are the same machinery, which is why production systems checkpoint both.
+
 ### 4.4 Deadlock and the §3 answer
 
 Ranking: **(c) ownership > (a) lock ordering > (b) timeout** — the classic hierarchy, with agent-specific teeth:

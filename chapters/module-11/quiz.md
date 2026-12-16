@@ -69,3 +69,17 @@ It is the privilege broker (controls what every agent can touch); its assignment
 
 Each agent task gets its own git worktree (separate checkout directory): parallel agents cannot conflict on a shared checkout; diffs are per-task audit trails. Removes lost updates at the file level by construction (OpenAI's documented pattern).
 </details>
+
+**Q19.** Why do multi-agent systems fail at the handoff layer rather than inside agents, and what does that imply about where to test?
+
+<details><summary>Answer</summary>
+
+Each agent typically passes isolated tests; the system fails in the seams — lost state, ambiguous ownership, dropped criteria, unbounded cross-agent retries. So tests must exercise *pairs+seams*: handoff records durable across restart, ownership enforced by the workspace, criteria traveling inside the handoff, retry budgets per handoff — not just node-level unit tests.
+</details>
+
+**Q20.** How is a durable handoff the same machinery as a workflow state machine?
+
+<details><summary>Answer</summary>
+
+A handoff is a state transition that also changes owner; give the state an owner field and the same transition table, checkpoint and replay apply (Module 07). Both are "position as a saveable, legal-transition-constrained value" — which is why production systems checkpoint the workflow and the handoff log together.
+</details>
