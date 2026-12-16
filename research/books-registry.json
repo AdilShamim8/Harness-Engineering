@@ -1,0 +1,134 @@
+{
+  "assessed_at": "2026-12-16",
+  "baseline_commit": "ecd5a4e",
+  "policy": "Licensed book text is paywalled and was not scraped, quoted, or republished. Only public catalog metadata and the authors' own public companion repositories were used as authorized learning material. Book content beyond that is recorded SOURCE_UNAVAILABLE, never fabricated.",
+  "books": [
+    {
+      "id": "book-1",
+      "title": "Harness Engineering: Optimization, Coordination, and Adaptive Agentic Systems",
+      "isbn": "9781809204158",
+      "oreilly_url": "https://www.oreilly.com/library/view/harness-engineering/9781809204158/",
+      "author": "Nicole Koenigstein (Königstein)",
+      "publisher": "O'Reilly Media",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "Book page and reader return HTTP 403 from this environment; owner subscription credentials were not provided in the sandbox; no excerpts or notes were supplied.",
+      "verified_metadata_sources": [
+        "https://learning.oreilly.com/library/view/harness-engineering/0642572422783 (catalog entry)",
+        "https://github.com/Nicolepcx/harness_engineering (author's companion code repo, public)"
+      ],
+      "companion_code": {
+        "url": "https://github.com/Nicolepcx/harness_engineering",
+        "accessed": "2026-12-16",
+        "content": "12-chapter TOC in README + runnable notebooks ch01-ch05; covers prompt-context-harness progression, harness components, state across execution boundaries, skills as trust boundary, judge-verifier runtime scaffolding, Langfuse evaluation with skills split/latency/costs, skill registries, explicit execution state, long-running skill state (incl. LangGraph), skill evolution, agent identity, actor chains and authority.",
+        "license": "no LICENSE file — treat as reference-only: we cite and link, never copy code"
+      },
+      "verified_chapter_titles": [
+        "Ch 1 Why Harness Engineering Matters",
+        "Ch 2 The Harness as the Agent System Substrate",
+        "Ch 3 Skills, Instructions, Runtime Scaffolding, and Trust Boundaries",
+        "Ch 4 Long-Running Skills, Registries, and Controlled Evolution",
+        "Ch 5 Agent Identity: The Durable Boundary",
+        "Ch 6 The Action Surface: Tools, Sandboxes, and Capability Scoping",
+        "Ch 7 Coordination as State: Why Multi-Agent Systems Fail at the Handoff Layer",
+        "Ch 8 Observability, Traces, and Harness Telemetry",
+        "Ch 9 Harness Optimization Patterns",
+        "Ch 10 Learning the Harness: RL over Skills, Routes, and Signals",
+        "Ch 11 Teaching the Harness to Evolve: Skill Internalization and Latent Coordination",
+        "Ch 12 Governance, Trust Boundaries, and the Harness in Production"
+      ]
+    },
+    {
+      "id": "book-2",
+      "title": "An Illustrated Guide to AI Agents",
+      "isbn": "9798341662681",
+      "oreilly_url": "https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681/",
+      "authors": "Maarten Grootendorst and Jay Alammar",
+      "publisher": "O'Reilly Media",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "HTTP 403 from this environment; no owner excerpts supplied.",
+      "verified_metadata_sources": [
+        "https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681 (public catalog snippet)",
+        "https://github.com/HandsOnLLM/An-Illustrated-Guide-To-AI-Agents (official code repo, public)"
+      ],
+      "companion_code": {
+        "url": "https://github.com/HandsOnLLM/An-Illustrated-Guide-To-AI-Agents",
+        "accessed": "2026-12-16",
+        "content": "10-chapter TOC building a TinyAgent from scratch: introduction, LLMs, reasoning LLMs, memory, tools, planning, evaluation, multi-agent collaboration, multimodal understanding, coding agents. Public bonus visual guides incl. 'A Visual Guide to Agent Harnesses'.",
+        "license": "no LICENSE file — reference-only: cite and link, never copy"
+      },
+      "verified_chapter_titles": [
+        "Ch 1 Introduction to AI Agents",
+        "Ch 2 Large Language Models",
+        "Ch 3 Reasoning Large Language Models",
+        "Ch 4 Memory",
+        "Ch 5 Tools",
+        "Ch 6 Planning",
+        "Ch 7 Evaluation",
+        "Ch 8 Multi-Agent Collaboration",
+        "Ch 9 Multimodal Understanding",
+        "Ch 10 Coding Agents"
+      ]
+    },
+    {
+      "id": "book-3",
+      "title": "Agent Skills",
+      "isbn": "0642572327590",
+      "oreilly_url": "https://www.oreilly.com/library/view/agent-skills/0642572327590/",
+      "author": "Lucas Soares",
+      "publisher": "O'Reilly Media",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "HTTP 403 from this environment; no owner excerpts supplied; no public companion code repository found.",
+      "verified_metadata_sources": [
+        "https://www.oreilly.com/library/view/agent-skills/0642572327590 (public catalog snippet)",
+        "Search-visible early-release chapter titles (ch01-ch03) on oreilly.com public pages"
+      ],
+      "companion_code": null,
+      "verified_chapter_titles": [
+        "Ch 1 Foundations of Skill Design / The Closed Gap (early-release title)",
+        "Ch 2 Designing for the Context Window (early-release title)",
+        "Ch 3 Designing and Building Skills (early-release title)"
+      ]
+    },
+    {
+      "id": "book-4",
+      "title": "Building Applications with AI Agents: Designing and Implementing Multi-Agent Systems",
+      "isbn": "9781098176495",
+      "oreilly_url": "https://www.oreilly.com/library/view/building-applications-with/9781098176495/",
+      "author": "Michael Albada",
+      "publisher": "O'Reilly Media",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "HTTP 403 from this environment; no owner excerpts supplied.",
+      "verified_metadata_sources": [
+        "https://www.oreilly.com/library/view/building-applications-with/9781098176495 (public catalog snippet)",
+        "https://github.com/michaelalbada/BuildingApplicationsWithAIAgents (official companion repo, public)"
+      ],
+      "companion_code": {
+        "url": "https://github.com/michaelalbada/BuildingApplicationsWithAIAgents",
+        "accessed": "2026-12-16",
+        "content": "Framework-agnostic src/common (evaluation: AI judge, batch evaluation, memory evaluation, metrics; observability: Loki logger + OpenTelemetry/Tempo instrumentation; scenarios incl. ecommerce customer support) plus framework agents (LangChain, LangGraph) with scenario evaluation and testing.",
+        "license": "no LICENSE file — reference-only: cite and link, never copy"
+      },
+      "verified_chapter_titles": []
+    },
+    {
+      "id": "book-5",
+      "title": "Agentic Reliability Engineering: Building Agentic Systems that Think, Adapt, and Recover",
+      "isbn": "0642572294809",
+      "oreilly_url": "https://www.oreilly.com/library/view/agentic-reliability-engineering/0642572294809/",
+      "author": "Dávid Jámbor",
+      "publisher": "O'Reilly Media",
+      "publication": "December 2026 (catalog)",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "HTTP 403 from this environment; no owner excerpts supplied; no public companion code repository found.",
+      "verified_metadata_sources": [
+        "https://learning.oreilly.com/library/view/agentic-reliability-engineering/0642572294809 (catalog entry: author + date)",
+        "https://www.oreilly.com/library/view/agentic-reliability-engineering/0642572294809/ch01.html (early-release ch 1 title: 'The Shift to Agentic Engineering')"
+      ],
+      "companion_code": null,
+      "verified_chapter_titles": [
+        "Ch 1 The Shift to Agentic Engineering (early-release title)"
+      ]
+    }
+  ],
+  "cross_check_note": "Book concepts are cross-checked against the repo's already-verified primary sources (OpenAI harness-engineering essay, Anthropic effective-harnesses post, Martin Fowler article, research/SOURCES.md registry with 13 verified arXiv citations) — never taken on book authority alone."
+}
