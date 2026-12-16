@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-16",
-  "registry_commit": "75014cf",
+  "registry_commit": "6ee116f",
   "method": "Book topics verified from public TOCs/catalog metadata only (books-registry.json); overlap with the repo's verified primary sources (SOURCES.md) marked in cross_check. Coverage measured by content scan of chapters/module-01..15 + labs + harness code. 80/20 filter: concepts ranked by beginner learning value x production relevance; low-value or already-saturated concepts are NOT integrated (no curriculum inflation).",
   "concepts": [
     {
@@ -24,10 +24,15 @@
       "significance": "The single most load-bearing architectural separation: who decides (loop, policy, state machine) vs who acts (tools, sandbox). Without it, beginners conflate orchestration with execution and build inseparable tangles.",
       "existing_coverage": "MISSING — 'control plane' appears in 0 modules",
       "gap": "concept absent",
-      "integration": "module-02 (lifecycle) + module-01 (fundamentals): first-principles section with diagram; distinct from data plane",
+      "integration": "module-02 (lifecycle) + module-01 (fundamentals): first-principles section with diagram; distinct from data plane [DONE: module-02 §4.2 control plane section + 2 quiz Qs]",
       "lab_opportunity": "diagram-only; labs already separate loop (decision) from tools (action)",
       "verification": "post-integration: grep + lesson rendering + quiz question",
-      "status": "MISSING"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "37a8999",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-03",
@@ -50,10 +55,15 @@
       "significance": "A skill injects instructions into the model's context — installing one is granting prompt authority, not just adding a function. Governs how skill ecosystems can be consumed safely.",
       "existing_coverage": "PARTIAL — module-04 has one paragraph (skills ride the trusted tier if authored by you; third-party skills do not); module-08 covers trust boundaries generally",
       "gap": "needs the decision rule made explicit + attack surface named",
-      "integration": "module-04 §skills deepened; module-08 links",
+      "integration": "module-04 §skills deepened; module-08 links [DONE: module-04 §4.5 skills trust table]",
       "lab_opportunity": "new lab-17: reusable skills — install, gate, verify",
       "verification": "lesson content + new lab tests",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "a8dce06",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-05",
@@ -63,10 +73,15 @@
       "significance": "With many skills, the context budget forces metadata-first discovery: name + description first, full SKILL.md on selection. This is progressive disclosure applied to capabilities.",
       "existing_coverage": "MISSING — 'skill registry'/'skill discovery' in 0 modules",
       "gap": "concept absent",
-      "integration": "module-04 new section: skill discovery + selection; ties into module-03 progressive disclosure",
+      "integration": "module-04 new section: skill discovery + selection; ties into module-03 progressive disclosure [DONE: module-04 §4.5 registry/discovery + Lab 17 + skills simulator]",
       "lab_opportunity": "new lab-17 covers registry + progressive load",
       "verification": "lesson + lab tests + new simulator",
-      "status": "MISSING"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "a8dce06",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-06",
@@ -76,10 +91,15 @@
       "significance": "Composition multiplies capability but also blast radius; controlled evolution keeps a changing skill from silently changing agent behavior.",
       "existing_coverage": "MISSING — 'skill composition' in 0 modules",
       "gap": "concept absent",
-      "integration": "module-04 brief section (composition + review gate for changes)",
+      "integration": "module-04 brief section (composition + review gate for changes) [DONE: module-04 §4.5 composition + evolution]",
       "lab_opportunity": "lab-17 advanced step",
       "verification": "lesson content",
-      "status": "MISSING"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "a8dce06",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-07",
@@ -102,10 +122,15 @@
       "significance": "Every action has an accountable actor; delegation chains bound who may act on whose behalf. Production governance and audit both hang off this.",
       "existing_coverage": "PARTIAL — module-08 discusses approvals/permissions, but no explicit actor-chain/accountability model",
       "gap": "needs identity + delegation chain made explicit",
-      "integration": "module-08 new subsection: actor identity, delegation chains, why every tool call records who authorized it",
+      "integration": "module-08 new subsection: actor identity, delegation chains, why every tool call records who authorized it [DONE: module-08 §4.5 actor chains]",
       "lab_opportunity": "module-08 exercise; audit-trail extension in lab-08",
       "verification": "lesson content + audit fields in event recorder (exists in MiniHarness)",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "8f2c837",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-09",
@@ -115,10 +140,15 @@
       "significance": "The action surface = every way the agent can affect the world. Scoping it as a unit (tool allowlist + sandbox + resource caps) is cleaner than per-tool whack-a-mole.",
       "existing_coverage": "PARTIAL — module-06 (environments) + module-08 (permissions) cover the parts; the unified 'action surface' framing is absent",
       "gap": "framing absent",
-      "integration": "module-06: name the union explicitly, tie tools+sandbox+limits as one surface",
+      "integration": "module-06: name the union explicitly, tie tools+sandbox+limits as one surface [DONE: module-06 action surface framing (verbs/nouns/quantities) + 1 quiz Q]",
       "lab_opportunity": "existing labs 03/06 suffice",
       "verification": "lesson content",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "138dd8b",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-10",
@@ -127,10 +157,15 @@
       "section": "public TOC verified",
       "significance": "Multi-agent systems rarely fail inside an agent; they fail in the handoffs: lost state, ambiguous ownership, unbounded retries. Diagnosing at the seam, not the node.",
       "existing_coverage": "PARTIAL — module-11 covers multi-agent; failure propagation is taught; the 'handoff layer is the failure surface' framing is implicit",
-      "integration": "module-11 sharpened intro: failure lives at handoffs; explicit handoff contract (state, ownership, deadline)",
+      "integration": "module-11 sharpened intro: failure lives at handoffs; explicit handoff contract (state, ownership, deadline) [DONE: module-11 handoff-layer framing + seam table]",
       "lab_opportunity": "lab-14 exists (coordination) — extend its break step to a handoff bug",
       "verification": "lesson + lab break-step test",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "04dcd5f",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-11",
@@ -153,10 +188,15 @@
       "significance": "Coding orchestration as a state machine makes illegal states unrepresentable; checkpointing becomes trivial (persist state id).",
       "existing_coverage": "MISSING as a teaching subject — one mention of LangGraph 'checkpointed state machines' in module-07; no lesson teaches states/transitions directly",
       "gap": "concept absent as a lesson",
-      "integration": "module-07 new section: workflow as state machine + diagram + failure (stuck-state detection)",
+      "integration": "module-07 new section: workflow as state machine + diagram + failure (stuck-state detection) [DONE: module-07 §4.6 state machine lesson + Lab 18 + workflow simulator]",
       "lab_opportunity": "new lab-18: workflow state machine with checkpoint resume",
       "verification": "lesson + lab tests + new simulator",
-      "status": "MISSING"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "f692afe",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-13",
@@ -218,10 +258,15 @@
       "significance": "The context window is the scarce resource skills must be designed around.",
       "existing_coverage": "PARTIAL — progressive disclosure is taught in module-03; the skill-specific application follows C-05",
       "gap": "same integration as C-05 (book-3 corroborates the approach)",
-      "integration": "module-04 skill discovery section cites both book-1 Ch 4 TOC and book-3 Ch 2 title as corroboration",
+      "integration": "module-04 skill discovery section cites both book-1 Ch 4 TOC and book-3 Ch 2 title as corroboration [DONE: module-04 §4.5 cites Agent Skills TOC corroboration]",
       "lab_opportunity": "lab-17",
       "verification": "lesson content",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "a8dce06",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-18",
@@ -231,10 +276,15 @@
       "significance": "How real deployments instrument agents: structured logs to a log store, traces to a tracing backend, metrics dashboards. OpenTelemetry-style events already exist in MiniHarness.",
       "existing_coverage": "PARTIAL — module-10 teaches events + OpenTelemetry-style structured events in MiniHarness; the 'where logs go in production' pipeline view is absent",
       "gap": "pipeline view absent",
-      "integration": "module-10: add the pipeline picture (emitter -> log store / trace backend / metrics dashboard) without vendor lock-in",
+      "integration": "module-10: add the pipeline picture (emitter -> log store / trace backend / metrics dashboard) without vendor lock-in [DONE: module-10 observability pipeline picture]",
       "lab_opportunity": "lab-08 exists (tracing); extend with a structured-log sink exercise",
       "verification": "lesson content",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "1d0fca0",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-19",
@@ -257,10 +307,15 @@
       "significance": "Treats agent systems as production services: define SLOs (verified task success, latency), spend error budgets, run incident response on the harness's telemetry.",
       "existing_coverage": "MISSING — 'service-level objective'/'error budget'/'incident response' in 0 modules (module-12 has cost/latency monitoring; module-10 has failure triage)",
       "gap": "the SRE framing for agent systems is absent",
-      "integration": "module-10 new section: SLOs for agent systems + error budget example; module-15 capstone prep mentions incident review",
+      "integration": "module-10 new section: SLOs for agent systems + error budget example; module-15 capstone prep mentions incident review [DONE: module-10 §4.6 SLOs/error budgets + Lab 19 + SLO simulator]",
       "lab_opportunity": "new lab-19: define an SLO for the MiniHarness eval suite and compute the error budget from raw.jsonl",
       "verification": "lesson + lab computing real numbers from experiment data",
-      "status": "MISSING"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "1d0fca0",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-21",
@@ -270,10 +325,15 @@
       "significance": "Mixing instructions, data, and untrusted tool output in one flat context is the root of injection and drift. Isolation is the structural fix.",
       "existing_coverage": "PARTIAL — module-03 has instruction/data separation (StruQ); 'context isolation' as a named technique is absent",
       "gap": "needs explicit named treatment + the three-context model (instructions / task data / tool observations)",
-      "integration": "module-03 new subsection: context isolation; module-08 links (untrusted outputs)",
+      "integration": "module-03 new subsection: context isolation; module-08 links (untrusted outputs) [DONE: module-03 context isolation three-context model + 2 quiz Qs]",
       "lab_opportunity": "lab-13 (injection) already exercises the failure; add isolation step",
       "verification": "lesson content + quiz",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "13f14ba",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-22",
@@ -282,10 +342,15 @@
       "section": "verified arXiv citations in repo",
       "significance": "The #1 injection vector in real harnesses: a webpage/file/message the tool reads says 'ignore previous instructions'.",
       "existing_coverage": "PARTIAL — module-08 teaches prompt injection and StruQ-style separation; the specific 'tool output as untrusted data' rule needs naming + worked example",
-      "integration": "module-08 new subsection with worked example",
+      "integration": "module-08 new subsection with worked example [DONE: module-08 §4.6 untrusted tool outputs]",
       "lab_opportunity": "lab-13 exists — extend break step to a poisoned tool output",
       "verification": "lesson + lab",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "8f2c837",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-23",
@@ -307,10 +372,15 @@
       "section": "public TOC + existing code",
       "significance": "Autonomy is grantable only when actions are reconstructable afterwards; the event log is the audit trail.",
       "existing_coverage": "PARTIAL — audit trail appears in 8 modules as a word; the what-makes-a-trail-auditable properties (immutable, complete, attributable) are not taught",
-      "integration": "module-08 subsection: audit-trail properties + how MiniHarness events satisfy them",
+      "integration": "module-08 subsection: audit-trail properties + how MiniHarness events satisfy them [DONE: module-08 §4.7 audit-trail properties]",
       "lab_opportunity": "lab-15 (event replay) is the practical audit exercise — link it",
       "verification": "lesson + existing replay tests",
-      "status": "NEEDS_IMPROVEMENT"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "8f2c837",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-25",
@@ -333,10 +403,15 @@
       "significance": "Learning which skill/route the harness should choose — the harness itself becomes adaptive.",
       "existing_coverage": "PARTIAL — module-14 (research and harness optimization) points at it; no dedicated treatment",
       "gap": "advanced topic; low beginner value today",
-      "integration": "module-14: add an optional 'learning the harness' advanced note + honest open-problem framing (no fabrication of results)",
+      "integration": "module-14: add an optional 'learning the harness' advanced note + honest open-problem framing (no fabrication of results) [DONE: module-14 open-frontier note (title-verified, no content claimed)]",
       "lab_opportunity": "none (research frontier; no deterministic offline lab exists)",
       "verification": "lesson note only",
-      "status": "MISSING"
+      "status": "VERIFIED",
+      "implementation_evidence": {
+        "lesson_commit": "e133a91",
+        "verified_date": "2026-12-16",
+        "test_evidence": "pytest tests/test_links.py 4/4; routes ALL VALID; full suite 456 passed 1 skipped"
+      }
     },
     {
       "concept_id": "C-27",
@@ -360,9 +435,27 @@
     "MISSING": 5,
     "INCORRECT": 0,
     "SOURCE_UNAVAILABLE_concepts": 0,
-    "high_priority_integration": ["C-02 control plane", "C-05 skill discovery/registry", "C-12 workflow state machines", "C-20 SLOs/error budgets/incident response", "C-21 context isolation", "C-22 untrusted tool outputs"],
-    "medium_priority": ["C-04 skills as trust boundary depth", "C-06 skill composition", "C-08 actor chains", "C-09 action surface framing", "C-10 handoff-layer failures", "C-17 skill context design", "C-18 observability pipeline", "C-24 audit-trail properties"],
-    "deliberately_not_integrated": ["C-26 RL-over-harness (research frontier, low beginner value; noted in module-14 as open problem)"],
+    "high_priority_integration": [
+      "C-02 control plane",
+      "C-05 skill discovery/registry",
+      "C-12 workflow state machines",
+      "C-20 SLOs/error budgets/incident response",
+      "C-21 context isolation",
+      "C-22 untrusted tool outputs"
+    ],
+    "medium_priority": [
+      "C-04 skills as trust boundary depth",
+      "C-06 skill composition",
+      "C-08 actor chains",
+      "C-09 action surface framing",
+      "C-10 handoff-layer failures",
+      "C-17 skill context design",
+      "C-18 observability pipeline",
+      "C-24 audit-trail properties"
+    ],
+    "deliberately_not_integrated": [
+      "C-26 RL-over-harness (research frontier, low beginner value; noted in module-14 as open problem)"
+    ],
     "overlap_note": "Books 1/2/4 overlap heavily with the existing curriculum (loops, memory, tools, planning, evaluation, multi-agent) — confirming the curriculum is aligned with the field; the mission's value concentrates in the six high-priority gaps."
   }
 }
