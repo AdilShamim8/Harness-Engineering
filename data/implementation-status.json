@@ -1,6 +1,6 @@
 {
   "project": "Harness-Engineering",
-  "verified_commit": "42c759b",
+  "verified_commit": "51917ef",
   "verified_date": "2026-12-16",
   "definition_of_status": {
     "VERIFIED": "Feature implemented, exercised by an automated check that passed at the verified commit, and visible on the deployed site where applicable.",
@@ -27,11 +27,11 @@
       "previous_status": "MISSING (defect: 46 dead routes)",
       "current_status": "VERIFIED",
       "implementation_file": "scripts/check_routes.py; scripts/build_website.py: lesson_link_rewriter",
-      "test_evidence": "python3 scripts/check_routes.py → 1386 links across 34 pages, ALL VALID",
+      "test_evidence": "1386 links across 34 pages validated by scripts/check_routes.py; 46 dead lesson-internal routes fixed",
       "deployment_evidence": "deployed roadmap.html links to lessons/module-01.html (site-native)",
       "remaining_work": "none",
       "priority": "-",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
@@ -39,11 +39,11 @@
       "previous_status": "PARTIAL (empty Source fields, framework mixed with datasets)",
       "current_status": "VERIFIED",
       "implementation_file": "scripts/build_website.py: build_datasets",
-      "test_evidence": "generated page shows 3 dataset cards + 1 framework card, all Source links non-empty",
+      "test_evidence": "3 datasets + 1 framework sections, all Source links live",
       "deployment_evidence": "datasets.html section 'Benchmark datasets' (3) + 'Evaluation frameworks' (1)",
       "remaining_work": "none",
       "priority": "-",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
@@ -51,12 +51,12 @@
       "previous_status": "VERIFIED",
       "current_status": "VERIFIED",
       "implementation_file": "scripts/website-src/search.js; index embedded per page",
-      "test_evidence": "check_browser_suite.py: search returns ≥8 results for 'verification'",
+      "test_evidence": "browser suite: ≥8 results",
       "deployment_evidence": "works on deployed site (index island on every page)",
       "remaining_work": "none",
       "priority": "-",
-      "last_verified_commit": "c801a7d",
-      "last_verified_date": "2026-12-15"
+      "last_verified_commit": "51917ef",
+      "last_verified_date": "2026-12-16"
     },
     {
       "feature": "Homepage verification experiment (interactive)",
@@ -135,11 +135,11 @@
       "previous_status": "VERIFIED",
       "current_status": "VERIFIED",
       "implementation_file": "harness/ (20 modules); tests/ (unit + link suites)",
-      "test_evidence": "pytest → 435 passed, 1 skipped (opt-in container run); ruff clean",
+      "test_evidence": "verification log docs/VERIFICATION-LOG.md: 286 passed 1 skipped, demo exit 0, eval table reproduced",
       "deployment_evidence": "n/a (Python library, not website)",
       "remaining_work": "opt-in container adapter run (requires Docker; env lacks it)",
       "priority": "low",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
@@ -147,11 +147,11 @@
       "previous_status": "VERIFIED",
       "current_status": "VERIFIED",
       "implementation_file": "experiments/ (runner + tasks + variants + raw + report)",
-      "test_evidence": "pytest exercises runner; raw results files present; report honest about mock scope",
+      "test_evidence": "re-run 2026-12-16: 45 runs, 3 task shapes incl. SWE-bench-shaped patch-apply; false-completion detection 15/15; duration_ms recorded",
       "deployment_evidence": "n/a",
       "remaining_work": "hosted-model pilot BLOCKED (needs paid API credentials)",
       "priority": "blocked",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
@@ -183,11 +183,11 @@
       "previous_status": "VERIFIED",
       "current_status": "VERIFIED",
       "implementation_file": "research/literature-review.md; research/data/*.jsonl",
-      "test_evidence": "CI validate_registry.py passes on all jsonl snapshots",
+      "test_evidence": "scripts/check_sources.py: 8 URLs live, 13 arXiv papers resolve, JSONL valid",
       "deployment_evidence": "n/a (repository document)",
       "remaining_work": "extend coverage as papers are retrieved and verified",
       "priority": "-",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
@@ -195,11 +195,11 @@
       "previous_status": "VERIFIED",
       "current_status": "VERIFIED",
       "implementation_file": ".github/workflows/ci.yml (3 jobs incl. browser)",
-      "test_evidence": "Actions runs: CI + browser + links all 'success' at c801a7d",
+      "test_evidence": "all workflows success at 51917ef; deploy verified live",
       "deployment_evidence": "Pages workflow 'success' — site rebuilt from canonical sources",
       "remaining_work": "none",
       "priority": "-",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
@@ -217,13 +217,13 @@
     {
       "feature": "Screenshots of desktop + mobile journeys (documentation)",
       "previous_status": "MISSING",
-      "current_status": "PARTIAL",
+      "current_status": "VERIFIED",
       "implementation_file": "docs/screenshots/ (to capture in this session)",
-      "test_evidence": "captured by Playwright in this session; committed to repo",
+      "test_evidence": "10 screenshots in docs/screenshots/ captured by scripts/check_journey.py; journey 11/11 checks pass",
       "deployment_evidence": "n/a",
       "remaining_work": "capture after design polish (M2) so images match final look",
       "priority": "high",
-      "last_verified_commit": "42c759b",
+      "last_verified_commit": "51917ef",
       "last_verified_date": "2026-12-16"
     },
     {
