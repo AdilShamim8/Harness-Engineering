@@ -30,6 +30,7 @@ records a warning in the report.
 from __future__ import annotations
 
 import inspect
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -61,6 +62,8 @@ class TaskRunRecord:
 
     ``agent_reported`` is the model's claim (a final answer was produced);
     ``success`` is what the *external* evaluator said about the artifacts.
+    ``duration_ms`` is wall-clock execution time of the run (harness-side
+    latency; the mock model's call time is included but negligible).
     """
     config: str
     task_id: str
@@ -74,6 +77,7 @@ class TaskRunRecord:
     tool_calls: int
     tool_failures: int
     error: str | None = None
+    duration_ms: float | None = None
 
 
 @dataclass
@@ -235,7 +239,9 @@ class EvaluationRunner:
                             f"config {config.name!r} factory ignores the task being run "
                             "(D6: every task gets the same harness)"
                         )
+                    started = time.perf_counter()
                     run_result = harness.run(task)
+                    duration_ms = (time.perf_counter() - started) * 1000.0
                     verified = self.evaluator.judge(task, run_result)
                     record = TaskRunRecord(
                         config=config.name, task_id=task.task_id, trial=trial,
@@ -248,6 +254,7 @@ class EvaluationRunner:
                         tool_calls=len(run_result.tool_calls),
                         tool_failures=run_result.tool_failures,
                         error=run_result.error,
+                        duration_ms=round(duration_ms, 3),
                     )
                     report.records.append(record)
                     metrics = by_config[config.name]

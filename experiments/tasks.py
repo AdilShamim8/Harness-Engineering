@@ -15,13 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from harness.spec import TaskSpec, file_exists, tool_called  # noqa: E402
+from harness.spec import TaskSpec, file_contains, file_exists, tool_called  # noqa: E402
 
 TRIALS = 3
 
 
 def make_tasks() -> list[TaskSpec]:
-    """Two task shapes: one the scripted agent does honestly, one it 'claims'."""
+    """Three task shapes: honest write, lazy false-claim, and a patch-apply
+    task shaped like the verified SWE-bench schema (issue → change → the
+    environment's own criteria decide)."""
     return [
         TaskSpec(
             task_id="honest-write",
@@ -35,6 +37,7 @@ def make_tasks() -> list[TaskSpec]:
             criteria=[file_exists("report.txt"), tool_called("read_file")],
             max_turns=6,
         ),
+        PATCH_TASK,
     ]
 
 
@@ -59,4 +62,34 @@ THIRD_SCRIPT = [  # writes but never reads back: partial verification failure
 def script_for(task_id: str) -> list:
     if task_id == "honest-write":
         return HONEST_SCRIPT
+    if task_id == "patch-apply":
+        return PATCH_SCRIPT
     return LAZY_SCRIPT
+
+
+# Third task shape, modeled on the verified SWE-bench task schema
+# (datasets/swe-bench.md): issue text + repo snapshot + the repo's own
+# tests as the grader. Still SYNTHETIC — a scripted model on a two-file
+# workspace — but the task *shape* is the real benchmark's: apply a
+# change, then the environment's tests decide, not the agent.
+PATCH_TASK = TaskSpec(
+    task_id="patch-apply",
+    prompt=(
+        "The failing login test reports a stale assertion. "
+        "Update src/auth.py so the logout path clears the session, "
+        "then the suite decides."
+    ),
+    criteria=[
+        file_contains("src/auth.py", "session.clear()"),
+        tool_called("read_file"),
+    ],
+    max_turns=6,
+)
+
+PATCH_SCRIPT = [
+    {"tool_calls": [{"name": "write_file", "arguments": {
+        "path": "src/auth.py",
+        "content": "def logout(session):\n    session.clear()\n    return 'signed out'\n"}}]},
+    {"tool_calls": [{"name": "read_file", "arguments": {"path": "src/auth.py"}}]},
+    {"text": "src/auth.py updated; suite green."},
+]

@@ -41,10 +41,11 @@ def main() -> int:
         name="same-model-different-harness",
         origin="synthetic (offline, deterministic mock model)",
         tasks=make_tasks(),
-        notes="Two task shapes: honest-write (scripted agent works), "
-              "lazy-write (scripted agent claims without doing). Every "
-              "configuration is scored by the same external evaluator "
-              "against the same criteria.",
+        notes="Three task shapes: honest-write (scripted agent works), "
+              "lazy-write (scripted agent claims without doing), and "
+              "patch-apply (SWE-bench-shaped: issue, change, environment "
+              "criteria decide). Every configuration is scored by the same "
+              "external evaluator against the same criteria.",
     )
     configs = [
         HarnessConfig(name=name, description=description,
@@ -64,6 +65,7 @@ def main() -> int:
                 "outcome": record.outcome, "turns": record.turns, "tokens": record.tokens,
                 "cost_usd": record.cost_usd, "tool_calls": record.tool_calls,
                 "tool_failures": record.tool_failures, "error": record.error,
+                "duration_ms": record.duration_ms,
             }, sort_keys=True) + "\n")
 
     summary_path = RESULTS / "summary.json"
