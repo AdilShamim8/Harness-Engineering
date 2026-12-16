@@ -30,7 +30,8 @@ WIDTHS = [375, 768, 1280, 1440]
 ALL_PAGES = [
     "index", "start", "handbook", "roadmap", "paths", "progress", "labs",
     "experiments", "interviews", "flashcards", "simulator", "context-budget",
-    "permissions", "recovery", "debug", "traces", "research", "datasets", "study",
+    "permissions", "recovery", "skills", "workflow", "slo",
+    "debug", "traces", "research", "datasets", "study",
 ]
 LESSONS = [f"lessons/module-{module:02d}" for module in range(1, 16)]
 
