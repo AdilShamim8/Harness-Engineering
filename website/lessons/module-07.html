@@ -59,6 +59,30 @@
 <p>(a) retrying harder converts a latency problem into an outage (and doubles spend on every extra attempt); (b) skipping silently hides failure — the report ships missing data and nobody knows. Skipping, escalation and abort are <em>policy</em>; the executor&#x27;s job is to make the facts legible.</p>
 <h3 id="4-5-scheduling-and-concurrency">4.5 Scheduling and concurrency</h3>
 <p>Steps whose dependencies are satisfied can run concurrently (Module 11 does it properly). Scheduling policy — fairness, priority, per-tool rate limits — is harness work; the model never sees it. The OpenAI essay&#x27;s throughput observation (&quot;corrections are cheap, waiting is expensive&quot;) is an orchestration stance: prefer small, independently verifiable, mergeable units over long blocking chains (<a href="https://github.com/AdilShamim8/Harness-Engineering/blob/main/research/SOURCES.md">SOURCES.md #1</a>).</p>
+<h3 id="4-6-workflow-as-a-state-machine">4.6 Workflow as a state machine</h3>
+<p><strong>What problem are we solving?</strong> Runs that live longer than one process — a plan spanning hours or a restart — need their <em>position</em> to be a value you can save, inspect and resume. Booleans cannot express position.</p>
+<p><strong>Why does the problem exist?</strong> Because a DAG says what <em>may</em> run next, not what <em>is</em> next. &quot;Step 3 done, step 4 running, steps 5-6 pending, step 7 blocked-by-failure&quot; is a <em>state</em> — and ad-hoc flags (<code>is_running</code>, <code>did_finish</code>, <code>retrying</code>) cannot represent it without illegal combinations (running <em>and</em> finished).</p>
+<p><strong>What happens without the state machine?</strong> The stuck run: the process died with <code>retrying=True</code>, nothing transitions it, every resume path re-derives position from heuristics, and eventually a human greps the database. Illegal states are representable, so they occur.</p>
+<p><strong>The simplest mental model:</strong> a turnstile (a one-way gate with an exact set of legal moves). You cannot go from <em>locked</em> to <em>locked by pushing again</em> — the transition does not exist.</p>
+<figure class="code-block"><span class="code-lang">mermaid</span><pre><code>stateDiagram-v2
+    [*] --&gt; pending
+    pending --&gt; running: dependencies satisfied
+    running --&gt; succeeded: step criteria met
+    running --&gt; failed: exhausted retries / hard error
+    running --&gt; cancelled: human or deadline
+    failed --&gt; retry_pending: retry policy says yes
+    retry_pending --&gt; running: backoff elapsed
+    pending --&gt; blocked: upstream failed
+    blocked --&gt; pending: upstream recovered
+    succeeded --&gt; [*]
+    failed --&gt; [*]
+    cancelled --&gt; [*]</code></pre></figure>
+<p>Every arrow is the <em>only</em> way to reach its target; every absent arrow is a prohibition. <code>running → succeeded</code> requires criteria (Module 09), not the model&#x27;s say-so. <code>failed → retry_pending</code> is the only &quot;backward&quot; move and it belongs to the retry policy, not to the step.</p>
+<p><strong>How it works internally:</strong> the workflow object holds <code>(current_state, step_id, attempt, accumulated_facts)</code>; the transition table maps <code>(state, event) → state</code>; every move is recorded as an event; a checkpoint is just the state persisted (Module 05/13) — resume is &quot;reload state, continue the table.&quot; Illegal transitions raise, loudly, in the control plane (Module 02).</p>
+<p><strong>How a beginner implements it:</strong> a dict of allowed transitions and one <code>transition(event)</code> method that validates, applies, and records — under 30 lines, which is Lab 18. The discipline is the <em>explicitness</em>, not the code volume.</p>
+<p><strong>How to break it:</strong> kill the process between <code>running</code> and the result event, then resume. With flags: position is ambiguous (was it running or retrying?). With the state machine: reload the checkpoint, replay events since it, and the illegal-transition error tells you <em>exactly</em> what cannot happen — you debug a rule violation, not a mystery.</p>
+<p><strong>How to verify it independently:</strong> two properties, testable offline: (1) <em>no reachable illegal combination</em> — walk the table and assert <code>running</code> and <code>succeeded</code> never co-occur for one step; (2) <em>crash-resume equivalence</em> — run a workflow to half-completion, checkpoint, crash, resume; the final event stream must match the un-crashed run (Lab 18 does exactly this with MiniHarness&#x27;s replay).</p>
+<p><strong>Production trade-offs:</strong> explicit state machines cost up-front design (name your states <em>before</em> running) and feel bureaucratic for two-step flows — a <code>if/else</code> is genuinely fine there. They earn their keep when runs outlive processes, humans appear mid-flight (approval = a transition), or you need stuck-state detection (&quot;no transition for N minutes → alert&quot;, which is <em>itself</em> a state-machine rule, feeding the SLO machinery of Module 10). LangGraph&#x27;s checkpointed graph runtime is this pattern shipped; the case study in Module 11 uses it for handoffs.</p>
 <h2 id="5-architecture-diagram">5. Architecture diagram</h2>
 <figure class="code-block"><span class="code-lang">mermaid</span><pre><code>flowchart TD
     T[task] --&gt; P[planner&lt;br/&gt;templates or model]

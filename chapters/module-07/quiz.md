@@ -71,3 +71,24 @@ Unbounded retries are a self-inflicted DoS (amplified latency, spend) and look l
 
 Insert malicious steps (exfiltration email) or reorder critical steps. Defenses: plan validation before execution (tools exist, permissions, argument constraints) plus the per-step permission gate.
 </details>
+
+**Q16.** Why is a DAG insufficient for resuming a long-running plan, and what does the state machine add?
+
+<details><summary>Answer</summary>
+
+A DAG expresses what MAY run next, not what IS next — position is not a value in the graph. The state machine makes position a first-class value (state, step, attempt, facts) with a transition table: saveable (checkpoint), resumable (reload + continue), and illegal-combination-free by construction (running+finished cannot coexist because no transition produces it).
+</details>
+
+**Q17.** A workflow step is found in state `running` but the process died an hour ago. What does the state machine tell you, and what would flags have told you?
+
+<details><summary>Answer</summary>
+
+State machine: checkpoint + event replay reveal the last legal transition and which event never arrived — you can drive it to failed/cancelled deterministically or resume from the checkpoint. Flags: ambiguous (retrying? hung? done-not-recorded?) — someone greps and guesses; the stuck state is undetectable in-band.
+</details>
+
+**Q18.** Which two offline-verifiable properties make a workflow state machine trustworthy, and how does Lab 18 test them?
+
+<details><summary>Answer</summary>
+
+(1) No reachable illegal state combination — walk the transition table and assert exclusivity invariants; (2) crash-resume equivalence — run to midpoint, checkpoint, crash, resume, and diff the final event stream against the un-crashed run (MiniHarness replay does the diff).
+</details>

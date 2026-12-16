@@ -66,6 +66,44 @@ The rule that follows: whenever a timeout stops the *waiting* rather than the *w
 
 Steps whose dependencies are satisfied can run concurrently (Module 11 does it properly). Scheduling policy — fairness, priority, per-tool rate limits — is harness work; the model never sees it. The OpenAI essay's throughput observation ("corrections are cheap, waiting is expensive") is an orchestration stance: prefer small, independently verifiable, mergeable units over long blocking chains ([SOURCES.md #1](../../research/SOURCES.md)).
 
+### 4.6 Workflow as a state machine
+
+**What problem are we solving?** Runs that live longer than one process — a plan spanning hours or a restart — need their *position* to be a value you can save, inspect and resume. Booleans cannot express position.
+
+**Why does the problem exist?** Because a DAG says what *may* run next, not what *is* next. "Step 3 done, step 4 running, steps 5-6 pending, step 7 blocked-by-failure" is a *state* — and ad-hoc flags (`is_running`, `did_finish`, `retrying`) cannot represent it without illegal combinations (running *and* finished).
+
+**What happens without the state machine?** The stuck run: the process died with `retrying=True`, nothing transitions it, every resume path re-derives position from heuristics, and eventually a human greps the database. Illegal states are representable, so they occur.
+
+**The simplest mental model:** a turnstile (a one-way gate with an exact set of legal moves). You cannot go from *locked* to *locked by pushing again* — the transition does not exist.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending
+    pending --> running: dependencies satisfied
+    running --> succeeded: step criteria met
+    running --> failed: exhausted retries / hard error
+    running --> cancelled: human or deadline
+    failed --> retry_pending: retry policy says yes
+    retry_pending --> running: backoff elapsed
+    pending --> blocked: upstream failed
+    blocked --> pending: upstream recovered
+    succeeded --> [*]
+    failed --> [*]
+    cancelled --> [*]
+```
+
+Every arrow is the *only* way to reach its target; every absent arrow is a prohibition. `running → succeeded` requires criteria (Module 09), not the model's say-so. `failed → retry_pending` is the only "backward" move and it belongs to the retry policy, not to the step.
+
+**How it works internally:** the workflow object holds `(current_state, step_id, attempt, accumulated_facts)`; the transition table maps `(state, event) → state`; every move is recorded as an event; a checkpoint is just the state persisted (Module 05/13) — resume is "reload state, continue the table." Illegal transitions raise, loudly, in the control plane (Module 02).
+
+**How a beginner implements it:** a dict of allowed transitions and one `transition(event)` method that validates, applies, and records — under 30 lines, which is Lab 18. The discipline is the *explicitness*, not the code volume.
+
+**How to break it:** kill the process between `running` and the result event, then resume. With flags: position is ambiguous (was it running or retrying?). With the state machine: reload the checkpoint, replay events since it, and the illegal-transition error tells you *exactly* what cannot happen — you debug a rule violation, not a mystery.
+
+**How to verify it independently:** two properties, testable offline: (1) *no reachable illegal combination* — walk the table and assert `running` and `succeeded` never co-occur for one step; (2) *crash-resume equivalence* — run a workflow to half-completion, checkpoint, crash, resume; the final event stream must match the un-crashed run (Lab 18 does exactly this with MiniHarness's replay).
+
+**Production trade-offs:** explicit state machines cost up-front design (name your states *before* running) and feel bureaucratic for two-step flows — a `if/else` is genuinely fine there. They earn their keep when runs outlive processes, humans appear mid-flight (approval = a transition), or you need stuck-state detection ("no transition for N minutes → alert", which is *itself* a state-machine rule, feeding the SLO machinery of Module 10). LangGraph's checkpointed graph runtime is this pattern shipped; the case study in Module 11 uses it for handoffs.
+
 ## 5. Architecture diagram
 
 ```mermaid
