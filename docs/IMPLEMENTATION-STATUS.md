@@ -2,7 +2,7 @@
 
 Machine-readable registry: `data/implementation-status.json` (this document is generated from it — regenerate with `python scripts/generate_status_doc.py`). Registry conventions: a feature is **VERIFIED** only when an automated check exercised it at the named commit, not because a file exists.
 
-**Registry commit:** `51917ef` · **Date:** 2026-12-16 · **Features:** 19 (VERIFIED: 17 · BLOCKED: 2)
+**Registry commit:** `301e5e7` · **Date:** 2026-12-16 · **Features:** 27 (VERIFIED: 25 · BLOCKED: 2)
 
 | Feature | Previous | Current | Implementation | Test evidence | Deployment evidence | Remaining work | Priority | Verified at |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,14 @@ Machine-readable registry: `data/implementation-status.json` (this document is g
 | Accessibility: WCAG 2.1 AA color pairings, dark mode, focus order | VERIFIED | VERIFIED | `scripts/check_contrast.py; design tokens in scripts/website-src/style.css` | check_contrast.py: all pairings pass AA; browser suite checks dark scheme + skip link | dark mode follows system preference on live site | full screen-reader audit not performed (manual assistive tech out of scope here) | low | `42c759b` (2026-12-16) |
 | Screenshots of desktop + mobile journeys (documentation) | MISSING | VERIFIED | `docs/screenshots/ (to capture in this session)` | 10 screenshots in docs/screenshots/ captured by scripts/check_journey.py; journey 11/11 checks pass | n/a | capture after design polish (M2) so images match final look | high | `51917ef` (2026-12-16) |
 | Lighthouse performance scores | MISSING | BLOCKED | `n/a` | NOT RUN — lighthouse not installable in this sandbox (network-restricted) | n/a | run where lighthouse/chromium audit is available | low | `42c759b` (2026-12-16) |
+| Book source registry (5 O'Reilly references, availability policy) | MISSING | VERIFIED | `research/books-registry.json` | 5 books verified real from public catalogs; full text honestly SOURCE_UNAVAILABLE (paywalled, no owner excerpts); companion repos inspected 2026-12-16 | n/a (research registry) | re-verify availability if owner excerpts are ever provided | - | `301e5e7` (2026-12-16) |
+| Concept gap analysis (27 concepts from book TOCs) | MISSING | VERIFIED | `research/book-concepts.json; docs/BOOK-CONCEPTS.md` | 12 VERIFIED pre-existing, 9 NEEDS_IMPROVEMENT and 6 MISSING all integrated and verified this mission; 80/20 filter documented (C-26 deliberately not taught as technique) | n/a | none | - | `301e5e7` (2026-12-16) |
+| Curriculum deepening (9 modules, 15 concepts) | PARTIAL (concepts absent or implicit) | VERIFIED | `chapters/module-{02,03,04,06,07,08,10,11,14}/lesson.md + quiz.md` | each lesson commit has quiz additions; pytest links suite green; route validator green; 20 new quiz questions total | lessons live on the site (regenerated after each change) | none | - | `301e5e7` (2026-12-16) |
+| Labs 17-19 (skills, workflow state machine, SLO/error budget) | MISSING | VERIFIED | `labs/lab-17-agent-skills, lab-18-workflow-state-machine, lab-19-slo-error-budget` | 21 new tests, all passing in the full suite (456 passed); registry counts enforced by derive_registry.py | labs page lists all 19 | none | - | `301e5e7` (2026-12-16) |
+| Three new simulators (skills, workflow, SLO) | MISSING | VERIFIED | `scripts/website-src/skill-workflow-slo.js; website/skills.html, workflow.html, slo.html` | functional browser verification (skill loading tiers, workflow legal-transition disabling + crash drill, SLO verdicts at 66/67/100) + browser suite covers all three pages (25 pages, 4 widths, zero console errors) | navigable in nav Build group + simulator hub | none | - | `301e5e7` (2026-12-16) |
+| Version-pinned implementation references (5 systems) | PARTIAL (case studies without SHAs) | VERIFIED | `research/implementation-refs.json` | SHAs observed via GitHub API 2026-12-16: codex 3cf6869a24, claude-code 6db6a63d59, OpenHands 9d9558862d, langgraph e9711e6a01, agents-sdk f7ac2cad8e | n/a | re-pin before citing changed behavior | - | `301e5e7` (2026-12-16) |
+| Interview bank first-principles additions (16 questions) | VERIFIED (150 questions) | VERIFIED | `interviews/question-bank.md` | 16 ORIG questions with answer keys across 7 categories; count check updated 150->166 with provenance | website interviews table updated | none | - | `301e5e7` (2026-12-16) |
+| Attribution registry | MISSING | VERIFIED | `docs/ATTRIBUTION.md` | every external source with use+terms; books cited at TOC level only with that stated; README links it | n/a | keep updated with future contributions | - | `301e5e7` (2026-12-16) |
 
 ## Status definitions
 
@@ -34,7 +42,7 @@ Machine-readable registry: `data/implementation-status.json` (this document is g
 - **MISSING** — not present in the repository.
 - **BLOCKED** — designed and documented, cannot run in this environment (credentials or external services).
 
-## How evidence was checked at 51917ef
+## How evidence was checked at 301e5e7
 
 - `pytest` → 435 passed, 1 skipped (opt-in container run requires Docker).
 - `ruff check .` → clean.
