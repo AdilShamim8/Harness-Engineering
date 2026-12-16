@@ -26,7 +26,8 @@
   --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
   --space-4: 1rem; --space-5: 1.5rem; --space-6: 2.5rem;
   --radius: 4px;
-  --measure: 46rem;         /* controlled reading width */
+  --measure: 46rem;         /* lesson prose: comfortable reading width */
+  --measure-wide: 60rem;   /* homepage and tooling pages: wider canvas */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-size-body: 1rem;
@@ -57,13 +58,16 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0 auto;
   padding: var(--space-4) var(--space-4) var(--space-6);
-  max-width: var(--measure);
+  max-width: var(--measure-wide);
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
   line-height: var(--line-height);
   background: var(--page);
   color: var(--text);
 }
+
+/* lesson prose keeps the comfortable measure inside the wider page */
+article.lesson, .prose-measure { max-width: var(--measure); }
 
 a { color: var(--accent); }
 a:hover { text-decoration: underline; }
@@ -81,24 +85,48 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   padding: var(--space-2) var(--space-3); border-radius: var(--radius);
 }
 
-/* header */
+/* header — grouped site navigation: Learn / Build / Research / Interview */
 header { border-bottom: 1px solid var(--border); margin-bottom: var(--space-5); }
 header .site { font-size: 1.15rem; margin: var(--space-3) 0 var(--space-2); }
 header .site a { color: var(--text); text-decoration: none; font-weight: 700; }
-header nav p { margin: 0 0 var(--space-3); font-size: 0.92rem; }
-header nav a { margin-right: var(--space-3); white-space: nowrap; }
+.nav-groups {
+  display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-3);
+}
+.nav-group { min-width: 0; }
+.nav-group-label {
+  margin: 0 0 var(--space-1); font-size: 0.7rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--secondary); font-weight: 600;
+}
+.nav-group-links { margin: 0; font-size: 0.92rem; line-height: 1.9; }
+.nav-group-links a { margin-right: var(--space-2); white-space: nowrap; }
+.nav-group-links a[aria-current] {
+  color: var(--text); font-weight: 700;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.nav-search { margin: 0 0 var(--space-3); }
+header nav a { white-space: nowrap; }
 header nav a[aria-current] {
   color: var(--text); font-weight: 700; text-decoration: none;
   text-decoration: underline; text-underline-offset: 4px;
 }
+@media (max-width: 640px) {
+  .nav-groups { gap: var(--space-2) var(--space-4); }
+}
 
 /* headings */
-h1 { font-size: 1.65rem; margin: var(--space-3) 0 var(--space-3); line-height: 1.25; }
-h2 {
-  font-size: 1.22rem; margin: var(--space-5) 0 var(--space-2);
-  border-bottom: 1px solid var(--border); padding-bottom: var(--space-2);
+h1 {
+  font-size: 1.75rem; margin: var(--space-3) 0 var(--space-3); line-height: 1.22;
+  letter-spacing: -0.01em; text-wrap: balance;
 }
-h3 { font-size: 1.05rem; margin: var(--space-4) 0 var(--space-2); }
+h2 {
+  font-size: 1.28rem; margin: var(--space-5) 0 var(--space-2);
+  border-bottom: 1px solid var(--border); padding-bottom: var(--space-2);
+  letter-spacing: -0.005em; text-wrap: balance;
+}
+h3 { font-size: 1.08rem; margin: var(--space-4) 0 var(--space-2); text-wrap: balance; }
+
+p { text-wrap: pretty; }
 
 /* code — monospace is for code, traces and technical annotation */
 code {

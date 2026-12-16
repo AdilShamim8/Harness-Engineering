@@ -26,36 +26,50 @@ WEB = ROOT / "website"
 REPO = "https://github.com/AdilShamim8/Harness-Engineering/blob/main"
 REPO_TREE = "https://github.com/AdilShamim8/Harness-Engineering/tree/main"
 
-NAV = [
-    ("index.html", "Home"),
-    ("start.html", "Start Here"),
-    ("handbook.html", "Handbook"),
-    ("roadmap.html", "Roadmap"),
-    ("paths.html", "Paths"),
-    ("progress.html", "Progress"),
-    ("labs.html", "Labs"),
-    ("experiments.html", "Experiments"),
-    ("interviews.html", "Interviews"),
-    ("flashcards.html", "Flashcards"),
-    ("simulator.html", "Simulator"),
-    ("debug.html", "Debug"),
-    ("traces.html", "Traces"),
-    ("research.html", "Research"),
-    ("datasets.html", "Datasets"),
-    ("study.html", "Study"),
-]
-
 
 def load_curriculum() -> dict:
     return json.loads((ROOT / "data" / "curriculum.json").read_text(encoding="utf-8"))
 
 
+NAV_GROUPS = [
+    ("Learn", [
+        ("start.html", "Start Here"),
+        ("handbook.html", "Handbook"),
+        ("roadmap.html", "Roadmap"),
+        ("paths.html", "Paths"),
+        ("progress.html", "Progress"),
+    ]),
+    ("Build", [
+        ("labs.html", "Labs"),
+        ("experiments.html", "Experiments"),
+        ("simulator.html", "Simulators"),
+        ("debug.html", "Debug"),
+        ("traces.html", "Traces"),
+    ]),
+    ("Research", [
+        ("research.html", "Research"),
+        ("datasets.html", "Datasets"),
+    ]),
+    ("Interview", [
+        ("interviews.html", "Interviews"),
+        ("study.html", "Study"),
+        ("flashcards.html", "Flashcards"),
+    ]),
+]
+
+
 def layout(active: str, title: str, body: str, extra_head: str = "", assets: str = "") -> str:
-    links = " · ".join(
-        '<a href="{}{}"{}>{}</a>'.format(assets, href,
-                                         ' aria-current="page"' if href == active else "",
-                                         label)
-        for href, label in NAV
+    groups = " ".join(
+        '<div class="nav-group"><p class="nav-group-label">{}</p><p class="nav-group-links">{}</p></div>'.format(
+            group_label,
+            " ".join(
+                '<a href="{}{}"{}>{}</a>'.format(assets, href,
+                                                ' aria-current="page"' if href == active else "",
+                                                link_label)
+                for href, link_label in links
+            ),
+        )
+        for group_label, links in NAV_GROUPS
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -70,8 +84,8 @@ def layout(active: str, title: str, body: str, extra_head: str = "", assets: str
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <p class="site"><a href="{assets}index.html">Harness Engineering</a></p>
-  <nav><p>{links}</p>
-  <p><button class="search-trigger" type="button" data-search-open>Search ⌘K</button></p></nav>
+  <nav aria-label="Site sections"><div class="nav-groups">{groups}</div>
+  <p class="nav-search"><button class="search-trigger" type="button" data-search-open>Search ⌘K</button></p></nav>
 </header>
 <main id="main">
 {body}
