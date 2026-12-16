@@ -69,3 +69,24 @@ Determinism: byte-identical replay and diffing (regression tests); de-synching f
 
 It must be read-only, and its outputs are untrusted: an injected payload reading the metrics feed is a new exfiltration channel; agent queries into observability must not become tools for data extraction.
 </details>
+
+**Q15.** Why must an agent SLO be built on *verified* task success, and what does the error budget license?
+
+<details><summary>Answer</summary>
+
+Agent-reported success measures the model's confidence, not the work — an SLO on it rewards false completions. Verified success (external criteria against artifacts) is the engineering number. The error budget is the sanctioned shortfall (e.g. 10% may fail per window): while budget remains, ship features; when exhausted, freeze and fix — it converts "is the agent good?" into "when do we act?".
+</details>
+
+**Q16.** In agent incident response, what agent-specific triage question has no classic-SRE equivalent?
+
+<details><summary>Answer</summary>
+
+Whether the task mix drifted. A success-rate drop with unchanged code can be a *harder task mix* (distribution shift), not a regression — the response is re-baselining the objective, not a rollback. Classic SRE assumes the workload is fixed; agent workloads drift by design.
+</details>
+
+**Q17.** An SLO dips on Tuesday only. Budget-burn alerting vs. point alerting — which fires, and why is that the right behavior?
+
+<details><summary>Answer</summary>
+
+Budget-burn alerting fires when the *cumulative* shortfall crosses a fraction of budget, absorbing single-batch noise; point alerting fires on any threshold cross and generates pager storms on probabilistic systems. The budget's job is exactly to separate "noise within license" from "sustained failure that spends the month's allowance".
+</details>
