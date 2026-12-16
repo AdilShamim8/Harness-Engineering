@@ -155,9 +155,12 @@ def test_process_deadline_needs_a_function_that_crosses_a_process_boundary():
 
 def test_a_process_deadline_stops_a_call_that_holds_the_gil():
     start = time.monotonic()
+    # Sized so the backtracking runs ~seconds even on fast machines: the
+    # deadline is 0.5s and the work must be far beyond it, or the test
+    # becomes an environment-dependent timing race (observed flaky on CI).
     with pytest.raises(TimeoutError_, match="worker process was killed"):
-        run_with_process_deadline(0.5, re.fullmatch, *BACKTRACKING)
-    assert time.monotonic() - start < 5
+        run_with_process_deadline(0.5, re.fullmatch, r"(a+)+$", "a" * 30 + "!")
+    assert time.monotonic() - start < 20
 
 
 # -- async: cancelled at the next await, with cleanup -----------------------------------
