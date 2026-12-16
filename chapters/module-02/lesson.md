@@ -14,7 +14,7 @@ See the [module README](README.md). You should have run Module 01's example and 
 
 > **Prediction:** You must stop a runaway agent *safely*. Rank these three mechanisms by how safely they stop it: (a) kill the process, (b) stop feeding the loop after the current tool call finishes (check a cancellation flag between steps), (c) let the model hit its context limit.
 >
-> Commit to an order and a reason. The answer is in §4.4.
+> Commit to an order and a reason. The answer is in §4.5.
 
 ## 4. First-principles explanation
 
@@ -49,7 +49,51 @@ sequenceDiagram
 
 Every stage is a decision point a harness owns. The model's only job inside the turn is *choose*; everything else — validating, allowing, executing, recording, deciding whether to continue — is harness work.
 
-### 4.2 Termination is a policy, not an accident
+### 4.2 Control plane and execution plane
+
+Engineers describe that split with two words: the **control plane** decides, the **execution plane** acts. The terms come from network engineering — routing decisions vs packet forwarding — and agent harnesses use them the same way.
+
+**What problem does the split solve?** Mixed code. When the loop, the policy checks and the tool bodies live in one function, every change risks both a wrong decision and a wrong action, and neither can be tested alone.
+
+**What happens without it?** The classic symptom: a retry policy buried inside a tool body. The tool decides *when* to retry (a control-plane decision) while also *doing* the work (execution plane). Move that tool to another harness and the policy silently travels with it — or worse, does not, and behavior differs per call site.
+
+**The simplest mental model:** a courtroom and a workshop.
+
+```mermaid
+flowchart LR
+    subgraph CP["Control plane — decides"]
+        L[Agent loop]
+        P[Permission policy]
+        S[State + budgets]
+        V[Verification]
+    end
+    subgraph EP["Execution plane — acts"]
+        T[Tools]
+        W[Sandbox / workspace]
+        X[External systems]
+    end
+    L -->|"proposed action"| P
+    P -->|"allowed"| T
+    P -->|"denied"| L
+    T --> W
+    T --> X
+    T -->|"observation (data, never commands)"| S
+```
+
+- **Control plane** (the courtroom): the agent loop, permission policy, state and checkpoints, budget enforcement, verification. Pure decisions: *should we continue, is this allowed, is it done?*
+- **Execution plane** (the workshop): tools, sandboxes, the workspace, external systems. Pure effects: *do the thing and report what happened.*
+
+Three practical payoffs:
+
+1. **Testability** — you can unit-test the courtroom without the workshop: MiniHarness's permission tests decide against a fake tool and never execute anything.
+2. **Recovery** — the courtroom holds the state; if the workshop burns down (crash, timeout, kill), you rebuild execution and resume from the checkpoint, because decisions were never lost.
+3. **Security** — the *only* path from decision to effect is through the permission gate. An action that exists in the execution plane but not under a policy is unreachable by design — that is least privilege enforced by architecture, not by vigilance.
+
+**Where the boundary runs in MiniHarness:** `harness/agent.py` (loop, the control plane), `harness/tools.py` + `harness/sandbox.py` (execution plane), with `harness/permissions.py` as the explicit gate between them. One rule keeps it clean: **the execution plane never talks to the model and never changes its own permissions** — observations flow back as *data*, decisions stay in the control plane.
+
+**Production trade-off:** the split costs an indirection layer (every action crosses a gate). In quick scripts that cost is annoying; in production it is the cheapest insurance you will ever buy. LangGraph's graph-runtime vs node-execution split and Claude Code's permission-gated tool layer are both this same architecture in shipped form.
+
+### 4.3 Termination is a policy, not an accident
 
 A run ends in exactly one of these states — design them explicitly:
 
@@ -62,7 +106,7 @@ A run ends in exactly one of these states — design them explicitly:
 
 MiniHarness records all four as `RunResult.status`. If your framework offers only "stopped," you cannot measure reliability — you cannot even count failures.
 
-### 4.3 Budgets: turns, tokens, tools, time
+### 4.4 Budgets: turns, tokens, tools, time
 
 Four orthogonal budgets prevent four different runaways:
 
@@ -73,7 +117,7 @@ Four orthogonal budgets prevent four different runaways:
 
 Budget exhaustion is not an error — it is a *finding*: the harness says "this task did not fit," which routes to better decomposition (Module 07), more context (Module 03) or human escalation.
 
-### 4.4 Cancellation, async, and the answer to §3
+### 4.5 Cancellation, async, and the answer to §3
 
 Correct ranking: **(b) safely > (a) dangerously > (c) never acceptable.**
 
@@ -83,11 +127,11 @@ Correct ranking: **(b) safely > (a) dangerously > (c) never acceptable.**
 
 Asynchronous execution follows the same discipline: async buys concurrency (Module 11), not exemption from budgets. A cancelled `asyncio.Task` must still produce a checkpoint if you want to resume it.
 
-### 4.5 Structured outputs
+### 4.6 Structured outputs
 
 Tool calls from the model are machine-consumed, so they arrive structured: name + typed arguments (JSON). Your obligations: validate *before* executing (Module 04), and normalize tool *results* before they enter context (string or JSON, truncated under budget). "The model produced a string that looked like JSON" is a bug class, and schema validation at the boundary kills it.
 
-### 4.6 The event log is the ground truth
+### 4.7 The event log is the ground truth
 
 Every stage above appends an event. The trace is not logging garnish — it *is* the run: derive state from it (Module 05), replay it (Module 10), evaluate over it (Module 09), diff two runs with it (Module 14). In MiniHarness, two identical runs produce byte-identical logs — that property is what makes harness behavior testable at all.
 

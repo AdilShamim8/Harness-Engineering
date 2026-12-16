@@ -69,3 +69,17 @@ Machine-consumed model output must be parsed and schema-validated at the boundar
 
 Byte-identical logs for identical runs (determinism); enforced by `tests/test_determinism.py` (`assert_identical` via semantic log diff).
 </details>
+
+**Q11.** Which statement describes the control plane in an agent harness, and what breaks when tool bodies make control-plane decisions?
+
+<details><summary>Answer</summary>
+
+The control plane is everything that *decides*: the loop, permission policy, state, budgets, verification. When a tool body embeds its own retry policy (a decision), policy silently travels with the tool — the same call site behaves differently in another harness, and decisions become untestable and unrecoverable in isolation. The rule: execution-plane code reports observations as data and never changes its own permissions.
+</details>
+
+**Q12.** A crash kills the process mid-task. Why does the control-plane/execution-plane split make recovery tractable?
+
+<details><summary>Answer</summary>
+
+Decisions and state live in the control plane and are checkpointed; the execution plane is stateless-and-rebuildable (tools, sandbox, workspace). After a crash you reconstruct execution, resume from the last checkpoint, and re-verify against original criteria — completed side effects are guarded by idempotency records, not luck.
+</details>
