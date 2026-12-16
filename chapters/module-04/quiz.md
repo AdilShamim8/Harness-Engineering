@@ -69,3 +69,24 @@ A wrongly-idempotent tool gets silently retried after timeouts — duplicated si
 
 Small LLMs are weak tool learners; tool-calling quality scales with model capability. Implication: typed, narrow interfaces and deterministic validation compensate for weaker models — the harness carries the difference.
 </details>
+
+**Q13.** Why is installing a third-party skill a different security act than adding a third-party library?
+
+<details><summary>Answer</summary>
+
+A library contributes *code* (runs when invoked, scope-limited); a skill contributes *instructions* that enter your trusted context on every task plus scripts that run with your permissions. Unreviewed, it is delegated prompt authority — the injection is built-in, not a bug to be triggered.
+</details>
+
+**Q14.** Ten skills, each with a ~1,000-token SKILL.md. Registry pattern vs. eager loading: what does each cost, and when does eager win?
+
+<details><summary>Answer</summary>
+
+Eager: ~10,000 context tokens every task, but zero selection logic and full cross-skill awareness. Registry: ~500 tokens of metadata; full text loads only for the selected skill(s) — and loses nothing for typical tasks where the model needs one. Eager wins only for tiny skill counts or tasks that genuinely touch most skills every time.
+</details>
+
+**Q15.** What rule makes skill *composition* safe, and why "never at call time"?
+
+<details><summary>Answer</summary>
+
+Compute the permission union of composed skills at composition time (when you declare the pipeline), with an explicit call graph and a depth cap. Computing unions lazily at call time means a nested skill can pull in permissions mid-run that no one reviewed — capability arriving where no decision was made.
+</details>
