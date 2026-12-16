@@ -585,7 +585,7 @@ def module_rows_level(curriculum: dict, level: int) -> str:
 def build_labs() -> None:
     body = f"""
 <h1>Labs</h1>
-<p>Seventeen progressive labs. Each states the problem, the setup and the tasks,
+<p>Eighteen progressive labs. Each states the problem, the setup and the tasks,
 then requires a <em>break step</em>: you make your own build fail on purpose,
 so you know which guard catches it. Solutions and tests are included — attempt first.</p>
 <p>All run offline: <code>pytest labs/lab-01-minimal-agent-loop</code> for any lab.</p>
@@ -621,6 +621,7 @@ so you know which guard catches it. Solutions and tests are included — attempt
 <li><a href="{REPO_TREE}/labs/lab-15-event-replay">Lab 15 — event replay</a>: diff two runs, build a regression guard (module 10)</li>
 <li><a href="{REPO_TREE}/labs/lab-16-regression-eval">Lab 16 — regression evaluation</a>: the before/after table (module 09)</li>
 <li><a href="{REPO_TREE}/labs/lab-17-agent-skills">Lab 17 — reusable agent skills</a>: registry, progressive disclosure, trust gate, poisoned skill (module 04)</li>
+<li><a href="{REPO_TREE}/labs/lab-18-workflow-state-machine">Lab 18 — workflow state machine</a>: transition table, crash-resume equivalence (module 07)</li>
 </ul>
 """
     (WEB / "labs.html").write_text(layout("labs.html", "Labs", body), encoding="utf-8")
