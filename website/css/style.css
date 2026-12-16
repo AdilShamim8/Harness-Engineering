@@ -265,6 +265,28 @@ dl.start-terms dd { margin: var(--space-1) 0 0 0; }
   padding-top: var(--space-3); flex-wrap: wrap;
 }
 .lesson-nav a { font-size: 0.94rem; }
+.lesson-question {
+  font-size: 1.02rem; color: var(--secondary); font-style: italic;
+  margin: 0 0 var(--space-3);
+}
+.lesson-figure {
+  display: block; max-width: 100%; height: auto; margin: 0 0 var(--space-3);
+  color: var(--accent);
+}
+.lesson-figure text { fill: var(--text); font-family: var(--font-sans); }
+
+/* next-lesson discovery block */
+.next-lesson {
+  margin-top: var(--space-5); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: var(--radius); background: var(--surface);
+}
+.next-lesson-label {
+  margin: 0 0 var(--space-1); font-size: 0.7rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--secondary); font-weight: 600;
+}
+.next-lesson-title { margin: 0 0 var(--space-1); font-weight: 600; }
+.next-lesson-question { margin: 0; font-size: 0.92rem; color: var(--secondary); }
 .lesson-complete { margin-top: var(--space-4); }
 .lesson-complete-state { margin-top: var(--space-2); }
 .code-block { margin: var(--space-3) 0; max-width: 100%; }

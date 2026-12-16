@@ -385,6 +385,75 @@ can import on another device; reset removes everything.</p>
     (WEB / "progress.html").write_text(layout("progress.html", "Progress", body), encoding="utf-8")
 
 
+# Small inline-SVG concept diagrams — one visual motif per harness concept,
+# reused across lessons. Field-manual style: hairline strokes, currentColor,
+# no fills beyond the accent. Rendered inline so they scale and follow the
+# theme with the page.
+_LESSON_SVGS = {
+    "model": (
+        '<svg class="lesson-figure" viewBox="0 0 320 96" role="img" '
+        'aria-label="Diagram: the model is a function from context to tokens">'
+        '<rect x="8" y="30" width="120" height="36" rx="4" fill="none" stroke="currentColor"/>'
+        '<text x="68" y="52" text-anchor="middle" font-size="12">context</text>'
+        '<path d="M128 48 h40 l8 0" stroke="currentColor" fill="none"/>'
+        '<path d="M168 44 l10 4 -10 4" fill="currentColor"/>'
+        '<circle cx="216" cy="48" r="30" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<text x="216" y="52" text-anchor="middle" font-size="11">model</text>'
+        '<path d="M246 48 h40" stroke="currentColor" fill="none"/>'
+        '<path d="M278 44 l10 4 -10 4" fill="currentColor"/>'
+        '<text x="292" y="52" font-size="12">tokens</text>'
+        '</svg>'),
+    "loop": (
+        '<svg class="lesson-figure" viewBox="0 0 320 130" role="img" '
+        'aria-label="Diagram: the agent loop turns model output into tool calls and observations">'
+        '<path d="M20 30 h280 v70 h-280 z" fill="none" stroke="currentColor" stroke-dasharray="4 4"/>'
+        '<text x="160" y="24" text-anchor="middle" font-size="12">agent loop</text>'
+        '<circle cx="70" cy="65" r="22" fill="none" stroke="currentColor"/>'
+        '<text x="70" y="69" text-anchor="middle" font-size="10">model</text>'
+        '<rect x="140" y="50" width="90" height="30" rx="4" fill="none" stroke="currentColor"/>'
+        '<text x="185" y="69" text-anchor="middle" font-size="10">tools / state</text>'
+        '<path d="M92 58 h42" stroke="currentColor" fill="none" marker-end="url(#ar)"/>'
+        '<path d="M232 72 h-90" stroke="currentColor" fill="none"/>'
+        '<path d="M144 76 l-10 4 6 -8" fill="currentColor"/>'
+        '<text x="160" y="120" text-anchor="middle" font-size="10">observation feeds the next turn</text>'
+        '</svg>'),
+    "budget": (
+        '<svg class="lesson-figure" viewBox="0 0 320 96" role="img" '
+        'aria-label="Diagram: the context window is a fixed budget competed for by four regions">'
+        '<rect x="8" y="20" width="304" height="56" fill="none" stroke="currentColor"/>'
+        '<rect x="8" y="20" width="80" height="56" fill="currentColor" fill-opacity="0.15"/>'
+        '<text x="48" y="52" text-anchor="middle" font-size="10">instructions</text>'
+        '<rect x="88" y="20" width="70" height="56" fill="currentColor" fill-opacity="0.08"/>'
+        '<text x="123" y="52" text-anchor="middle" font-size="10">history</text>'
+        '<rect x="158" y="20" width="70" height="56" fill="currentColor" fill-opacity="0.06"/>'
+        '<text x="193" y="52" text-anchor="middle" font-size="10">retrieved</text>'
+        '<rect x="228" y="20" width="84" height="56" fill="currentColor" fill-opacity="0.04"/>'
+        '<text x="270" y="52" text-anchor="middle" font-size="10">tool output</text>'
+        '<text x="160" y="14" text-anchor="middle" font-size="11">the window is a fixed budget</text>'
+        '</svg>'),
+    "gate": (
+        '<svg class="lesson-figure" viewBox="0 0 320 96" role="img" '
+        'aria-label="Diagram: every tool call passes a permission gate before it executes">'
+        '<rect x="8" y="34" width="90" height="28" fill="none" stroke="currentColor"/>'
+        '<text x="53" y="52" text-anchor="middle" font-size="10">model proposes</text>'
+        '<path d="M98 48 h50" stroke="currentColor" fill="none"/>'
+        '<path d="M148 48 l0 -14 h20 v28 h-20 z" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<text x="158" y="20" text-anchor="middle" font-size="10">policy gate</text>'
+        '<text x="158" y="86" text-anchor="middle" font-size="9">allow · ask · deny</text>'
+        '<path d="M178 48 h50" stroke="currentColor" fill="none"/>'
+        '<rect x="228" y="34" width="84" height="28" fill="none" stroke="currentColor"/>'
+        '<text x="270" y="52" text-anchor="middle" font-size="10">execution</text>'
+        '</svg>'),
+}
+
+
+def lesson_figure_svg(module_number: int) -> str:
+    """One of four motifs per the module's thematic group — the diagrams
+    teach the same lesson the prose does (model, loop, budget, gate)."""
+    motifs = ["model", "loop", "budget", "gate"]
+    return _LESSON_SVGS[motifs[(module_number - 1) % len(motifs)]]
+
+
 def build_lessons(curriculum: dict) -> None:
     """One page per lesson: TOC, breadcrumbs, prev/next, source link,
     mark-as-complete. Content renders from chapters/*/lesson.md via the
@@ -408,6 +477,18 @@ def build_lessons(curriculum: dict) -> None:
                      f"← {prev_module['number']:02d} {prev_module['title']}</a>") if prev_module else ""
         next_html = (f'<a class="lesson-nav-next" href="module-{next_module["number"]:02d}.html">'
                      f"{next_module['number']:02d} {next_module['title']} →</a>") if next_module else ""
+        # the next-lesson discovery block: title + the core question it answers
+        next_discovery = (
+            f'<aside class="next-lesson" aria-label="Next lesson">'
+            f'<p class="next-lesson-label">Next lesson</p>'
+            f'<p class="next-lesson-title"><a href="module-{next_module["number"]:02d}.html">'
+            f"{next_module['number']:02d} — {next_module['title']}</a></p>"
+            f"<p class=\"next-lesson-question\">{next_module['core_question']}</p>"
+            f"</aside>") if next_module else (
+            '<aside class="next-lesson" aria-label="Course complete">'
+            '<p class="next-lesson-label">You reached the last lesson</p>'
+            '<p class="next-lesson-title"><a href="../interviews.html">Interview preparation</a> '
+            "and the capstones are the natural next steps.</p></aside>")
         lesson_url = f"{REPO}/{m['directory']}/lesson.md"  # directory already starts with chapters/
         body = f"""
 <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -418,6 +499,8 @@ def build_lessons(curriculum: dict) -> None:
   <p class="lesson-meta">Module {m['number']:02d} · Level {m['level']} ·
   {m['effort_hours']} h · <a href="{lesson_url}">source</a></p>
   <h1>{m['title']}</h1>
+  <p class="lesson-question">{m['core_question']}</p>
+  {lesson_figure_svg(m['number'])}
 </header>
 <nav class="toc" aria-label="Lesson contents">
   <h2>Contents</h2>
@@ -433,6 +516,7 @@ def build_lessons(curriculum: dict) -> None:
   Mark as complete
 </button>
 <p class="lesson-complete-state muted" data-state="{m['number']:02d}"></p>
+{next_discovery}
 </article>
 <script src="../js/progress.js" defer></script>
 """
