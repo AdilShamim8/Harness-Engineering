@@ -1,0 +1,97 @@
+{
+  "purpose": "How real, shipped agent systems support, extend or contradict the concepts this course teaches. Every system is pinned to a commit observed on the recorded date, so future readers can diff what changed.",
+  "observed": "2026-12-16",
+  "systems": [
+    {
+      "system": "OpenAI Codex (open-source coding agent CLI)",
+      "repo": "openai/codex",
+      "pinned_commit": "3cf6869a24",
+      "pinned_date": "2026-12-16",
+      "license": "Apache-2.0",
+      "supports": [
+        "Sandboxed cloud/local execution environments (Module 06 execution isolation, action surface)",
+        "AGENTS.md as the per-repo instruction map (Module 03 spec/context)",
+        "Approval modes for unsafe commands (Module 08 human escalation)"
+      ],
+      "extends": "per-worktree ephemeral apps and reset-as-a-feature — ephemerality as a product property of the execution plane",
+      "contradicts_or_limits": "none observed at this pin for course concepts"
+    },
+    {
+      "system": "Anthropic Claude Code",
+      "repo": "anthropics/claude-code",
+      "pinned_commit": "6db6a63d59",
+      "pinned_date": "2026-12-15",
+      "license": "MIT (per repo metadata)",
+      "supports": [
+        "Permission-gated tool layer — the control-plane/execution-plane gate of Module 02 in shipped form",
+        "CLAUDE.md instruction hierarchy (Module 03 instruction precedence)",
+        "Skills as capability bundles with trust differences (Module 04)"
+      ],
+      "extends": "the public docs describe permission modes (default ask / plan / bypass) that map to the approval-gate design of Module 08",
+      "contradicts_or_limits": "implementation is closed at the CLI layer; we cite documented behavior, not source internals"
+    },
+    {
+      "system": "OpenHands (formerly OpenDevin; repo now OpenHands/OpenHands, moved from All-Hands-AI)",
+      "repo": "OpenHands/OpenHands",
+      "pinned_commit": "9d9558862d",
+      "pinned_date": "2026-12-16",
+      "license": "MIT",
+      "supports": [
+        "Containerized execution environment per session (Module 06 isolation ladder, runtime container)",
+        "Event-stream architecture for the agent loop (Module 02 event log as ground truth)",
+        "SWE-bench-shaped evaluation harness (Module 09/14 evaluation and benchmark methodology)"
+      ],
+      "extends": "browser + sandbox + runtime plugins make the action surface a first-class product surface, not a tool list",
+      "contradicts_or_limits": "none observed at this pin for course concepts"
+    },
+    {
+      "system": "LangGraph",
+      "repo": "langchain-ai/langgraph",
+      "pinned_commit": "e9711e6a01",
+      "pinned_date": "2026-12-15",
+      "license": "MIT",
+      "supports": [
+        "Graph runtime as an explicit state machine — the Module 07 §4.6 concept shipped (states, legal edges, checkpointed position)",
+        "Checkpointing/persistence as first-class (Module 05 durable state; resume = reload the graph state)",
+        "Human-in-the-loop interrupts as transitions (Module 08 approval gates inside the graph)"
+      ],
+      "extends": "subgraphs and parallel branches make the state vector richer than our single-enum teaching model",
+      "contradicts_or_limits": "none — it is the strongest existence proof for the course's state-machine-first orchestration stance"
+    },
+    {
+      "system": "OpenAI Agents SDK (Python)",
+      "repo": "openai/openai-agents-python",
+      "pinned_commit": "f7ac2cad8e",
+      "pinned_date": "2026-12-16",
+      "license": "MIT",
+      "supports": [
+        "Handoffs between agents as first-class primitives (Module 11 handoff contracts — the SDK encodes the seam the module teaches)",
+        "Guardrails as pre/post tool policy checks (Module 08 permission policy in framework clothing)",
+        "Tracing spans for every run (Module 10 observability)"
+      ],
+      "extends": "sessions and the run loop push lifecycle management into the SDK itself — the harness layer the course builds by hand, pre-built",
+      "contradicts_or_limits": "framework abstractions can hide the control plane from the developer — the course's build-it-first stance is the antidote, and the SDK is the production destination"
+    }
+  ],
+  "companion_repositories": [
+    {
+      "system": "O'Reilly Harness Engineering companion code",
+      "repo": "Nicolepcx/harness_engineering",
+      "observed": "2026-12-16",
+      "note": "12-chapter public TOC + notebooks ch01-ch05; used as title-level corroboration only (no LICENSE file — cited and linked, never copied)"
+    },
+    {
+      "system": "O'Reilly An Illustrated Guide to AI Agents companion code",
+      "repo": "HandsOnLLM/An-Illustrated-Guide-To-AI-Agents",
+      "observed": "2026-12-16",
+      "note": "10-chapter TOC (TinyAgent from scratch); public existence proof of the build-an-agent-from-scratch pedagogy; cited, never copied"
+    },
+    {
+      "system": "O'Reilly Building Applications with AI Agents companion code",
+      "repo": "michaelalbada/BuildingApplicationsWithAIAgents",
+      "observed": "2026-12-16",
+      "note": "observability stack (Loki + OpenTelemetry/Tempo) and scenario evaluation harnesses — the production observability pipeline named in Module 10; cited, never copied"
+    }
+  ],
+  "method": "SHAs observed via the GitHub REST API on the recorded dates; case-studies/ carries the per-system architecture write-ups and research/SOURCES.md the essay-level sources. Re-pin before citing behavior that may have changed."
+}
