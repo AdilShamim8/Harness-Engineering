@@ -135,7 +135,7 @@ The [interviews/](interviews/) directory contains an original question bank acro
 
 ## Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and the repository's quality standards in [docs/QUALITY-STANDARDS.md](docs/QUALITY-STANDARDS.md).
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and the repository's quality standards in [docs/QUALITY-STANDARDS.md](docs/QUALITY-STANDARDS.md). External-source attribution for everything in this repository is recorded in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
 
 ## Related repositories
 
