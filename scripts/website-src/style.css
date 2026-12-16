@@ -426,3 +426,30 @@ li.trace-model .trace-t { color: var(--secondary); }
 .srs-hard { color: var(--secondary); }
 .srs-good { color: var(--ok); }
 .srs-easy { color: var(--accent); }
+
+
+/* skill registry / workflow / SLO simulators (skill-workflow-slo.js) */
+.skill-list { list-style: none; padding: 0; }
+.skill-list li {
+  margin: var(--space-2) 0; display: flex; gap: var(--space-2);
+  align-items: center; flex-wrap: wrap;
+}
+.skill-provenance {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 0.1em 0.5em; border-radius: var(--radius); font-weight: 600;
+}
+.skill-provenance.first-party { background: var(--code-bg); color: var(--text); }
+.skill-provenance.third-party { border: 1px solid var(--error); color: var(--error); }
+.skill-loaded { font-size: 0.85rem; color: var(--secondary); }
+.wf-state {
+  display: inline-block; padding: 0.15em 0.7em; border-radius: var(--radius);
+  font-weight: 700; font-family: var(--font-mono); font-size: 0.95rem;
+}
+.wf-pending, .wf-blocked, .wf-retry_pending { background: var(--code-bg); color: var(--text); }
+.wf-running { background: var(--accent); color: var(--on-accent); }
+.wf-succeeded { background: var(--ok); color: var(--page); }
+.wf-failed, .wf-cancelled { background: var(--error); color: var(--page); }
+.wf-crash-entry { color: var(--error); font-weight: 600; }
+.wf-ckpt-entry { color: var(--secondary); }
+.slo-verdict.ok { color: var(--ok); font-weight: 600; }
+.slo-verdict.error { color: var(--error); font-weight: 600; }

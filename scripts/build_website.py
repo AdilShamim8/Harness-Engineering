@@ -45,6 +45,9 @@ NAV_GROUPS = [
         ("simulator.html", "Simulators"),
         ("debug.html", "Debug"),
         ("traces.html", "Traces"),
+        ("skills.html", "Skills"),
+        ("workflow.html", "Workflow"),
+        ("slo.html", "SLO"),
     ]),
     ("Research", [
         ("research.html", "Research"),
@@ -763,6 +766,9 @@ never existed. All three are harness decisions.
   <li><a href="context-budget.html">Context budget</a> — how instructions, history, retrieval and tool output compete for a window (Module 03)</li>
   <li><a href="permissions.html">Tool permissions</a> — allow / deny / approval-required decisions on harmless simulated tools (Module 08)</li>
   <li><a href="recovery.html">Checkpoint and recovery</a> — interrupt, restore and resume without repeating side effects (Module 05)</li>
+  <li><a href="skills.html">Skill registry</a> — discovery, load-on-demand and the trust gate, poison included (Module 04)</li>
+  <li><a href="workflow.html">Workflow state machine</a> — legal transitions only, checkpoint, crash, resume (Module 07)</li>
+  <li><a href="slo.html">SLO calculator</a> — the error budget over the real 45-run window (Module 10)</li>
   <li><a href="debug.html">Debugging playground</a> — nine failure scenarios to diagnose with progressive hints</li>
   <li><a href="traces.html">Trace explorer</a> — a structured execution log with durations and filters</li>
 </ul>
@@ -859,6 +865,109 @@ classic crash-recovery failure.
     (WEB / "recovery.html").write_text(
         layout("recovery.html", "Checkpoint and recovery", body,
                '<script src="js/simulators.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_skill_registry_sim() -> None:
+    body = """
+<h1>Skill registry simulator</h1>
+<p>The model first sees only a ~50-token map (name + description per skill);
+full SKILL.md text loads only when a skill is selected — progressive
+disclosure applied to capabilities. The trust gate decides which tier the
+loaded text enters: first-party becomes trusted instructions; third-party
+arrives delimited as untrusted content — including the poisoned one.</p>
+<div class="sim" id="skill-sim">
+  <ul id="skill-list" class="skill-list"></ul>
+  <p id="skill-map" class="muted"></p>
+  <p id="skill-eager" class="muted"></p>
+  <p id="skill-spent"></p>
+  <p id="skill-note" aria-live="polite"></p>
+  <p><button id="skill-reset" type="button">Reset</button></p>
+</div>
+<p>What to watch: the map cost stays flat per skill while the eager cost
+grows with every skill's full size; loading the poisoned third-party skill
+puts its instructions in the untrusted tier where they cannot take command
+form — the permission gate would still deny the credentials column.
+<a href="REPO/chapters/module-04/lesson.md">Read Module 04</a> ·
+<a href="REPO/labs/lab-17-agent-skills">Lab 17</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "skills.html").write_text(
+        layout("skills.html", "Skill registry", body,
+               '<script src="js/skill-workflow-slo.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_workflow_sim() -> None:
+    body = """
+<h1>Workflow state machine simulator</h1>
+<p>A workflow step as an explicit state machine: only legal transitions are
+enabled — the rest are structurally impossible, not merely discouraged.
+Checkpoint the position, crash the run, resume from the checkpoint, and
+watch the machine refuse every illegal move.</p>
+<div class="sim" id="wf-sim">
+  <p>
+    <span id="wf-state" class="wf-state wf-pending">pending</span>
+    <span id="wf-crashes" class="muted"></span>
+  </p>
+  <p>
+    <button type="button" data-event="start">start</button>
+    <button type="button" data-event="succeed">succeed</button>
+    <button type="button" data-event="fail">fail</button>
+    <button type="button" data-event="cancel">cancel</button>
+    <button type="button" data-event="retry">retry</button>
+    <button type="button" data-event="resume">resume</button>
+    <button type="button" data-event="block">block</button>
+    <button type="button" data-event="unblock">unblock</button>
+    <button id="wf-checkpoint" type="button">Checkpoint</button>
+    <button id="wf-crash" type="button">Crash</button>
+    <button id="wf-reset" type="button">Reset</button>
+  </p>
+  <p id="wf-note" aria-live="polite"></p>
+  <ol id="wf-log"></ol>
+</div>
+<p>What to watch: after a crash, position comes back from the checkpoint —
+not from flags — and the resumed run reaches the same terminal state the
+un-crashed run would have. Disable a transition (remove failed→retry in
+Lab 18's break step) and the step gets stuck loudly instead of silently.
+<a href="REPO/chapters/module-07/lesson.md">Read Module 07</a> ·
+<a href="REPO/labs/lab-18-workflow-state-machine">Lab 18</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "workflow.html").write_text(
+        layout("workflow.html", "Workflow state machine", body,
+               '<script src="js/skill-workflow-slo.js" defer></script>'),
+        encoding="utf-8")
+
+
+def build_slo_calculator() -> None:
+    body = """
+<h1>SLO and error-budget calculator</h1>
+<p>Real executed data — the 45-run window of the Same Model, Different
+Harness suite (30 verified successes; 15 failures, all the lazy-write
+task's false claims; every run agent-reported). Move the target and watch
+the error-budget verdict change: the budget is permission to be imperfect
+on a schedule.</p>
+<div class="sim" id="slo-sim">
+  <p>
+    <label for="slo-target">SLO target (verified success):</label>
+    <input type="range" id="slo-target" min="50" max="100" value="66" step="1">
+    <span id="slo-target-read"></span>
+  </p>
+  <p id="slo-rate"></p>
+  <p id="slo-allowed"></p>
+  <p id="slo-verdict" class="slo-verdict" aria-live="polite"></p>
+  <p id="slo-note" class="muted"></p>
+</div>
+<p>What to watch: the break-even target for this window is 2/3 ≈ 66.7% —
+30 of 45 runs succeed, 15 fail. At 66% the budget covers the known failure
+class (within budget — ship); at 67% it is *already* exhausted (14.85
+allowed < 15 actual — the floating-point lesson hiding in SLO arithmetic);
+at 100% one failure exhausts it (an unusable objective is pager noise).
+<a href="REPO/chapters/module-10/lesson.md">Read Module 10</a> ·
+<a href="REPO/labs/lab-19-slo-error-budget">Lab 19</a>.</p>
+""".replace("REPO/", f"{REPO}/")
+    (WEB / "slo.html").write_text(
+        layout("slo.html", "SLO calculator", body,
+               '<script src="js/skill-workflow-slo.js" defer></script>'),
         encoding="utf-8")
 
 
@@ -1126,6 +1235,7 @@ def build_assets() -> None:
     shutil.copy(src / "progress.js", WEB / "js" / "progress.js")
     shutil.copy(src / "search.js", WEB / "js" / "search.js")
     shutil.copy(src / "progress_hub.js", WEB / "js" / "progress_hub.js")
+    shutil.copy(src / "skill-workflow-slo.js", WEB / "js" / "skill-workflow-slo.js")
     for deck in sorted((ROOT / "flashcards").glob("*.json")):
         shutil.copy(deck, WEB / "data" / deck.name)
 
@@ -1192,6 +1302,9 @@ def main() -> None:
     build_context_budget()
     build_permissions()
     build_recovery()
+    build_skill_registry_sim()
+    build_workflow_sim()
+    build_slo_calculator()
     build_debug_playground()
     build_trace_explorer()
     build_research()
