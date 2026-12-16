@@ -22,6 +22,23 @@ See the [module README](README.md). You need Module 05 (state survives process d
 
 An executing program can touch: **CPU/memory** (DoS the host), **filesystem** (read secrets, write persistence), **network** (exfiltrate, attack others), **processes** (kill, ptrace), **kernel** (bugs → escapes). A real sandbox is a claim about *which of these are bounded and by what mechanism*. Isolation is a list, not a vibe.
 
+Name the union once, because security people do: the **action surface** — every way the agent can affect the world — is the *combination* of the tool allowlist, the sandbox that executes tool effects, and the resource budgets that cap each class of touch. The three parts bound the *same* surface and only make sense designed together:
+
+```mermaid
+flowchart TB
+    A["Action surface (the whole blast radius)"] --> T["Tool allowlist<br/>which verbs exist"]
+    A --> S["Sandbox / workspace<br/>which objects are reachable"]
+    A --> R["Resource budgets<br/>how much: CPU, mem, time, tokens"]
+    T -. "what tools may reference" .-> S
+    S -. "what tools may consume" .-> R
+```
+
+- The **tool allowlist** says which *verbs* exist (write_file, not shell).
+- The **sandbox/workspace** says which *nouns* those verbs can touch (this directory, not ~/.aws).
+- The **budgets** say how much of each resource an action may consume (file-size caps, wall-clock, per-call timeouts).
+
+A allowlist without a workspace lets `write_file` target `/etc`; a workspace without budgets admits the 10-GB fill and the infinite loop. The module's own ladder (§4.3) is really climbing the *noun* axis; permissions (Module 08) climb the *verb* axis; budgets (Module 02/12) the *quantity* axis — one surface, three axes, designed as one unit. The harness-engineering literature's "action surface: tools, sandboxes, and capability scoping" (O'Reilly Harness Engineering, Ch 6 title — verified from the public TOC) is this same union.
+
 ### 4.2 The §3 answer
 
 Only **(c)** and the filesystem+network parts of **(e)** bound the read:

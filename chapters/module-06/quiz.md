@@ -69,3 +69,10 @@ It widens blast radius. Escalate the *setup step* minimally (privileged init or 
 
 Pinned dependencies/lockfiles, same image hash, default-off network, allowlisted env vars, recorded hash of the whole setup — plus enough logging that a run's environment can be reconstructed exactly later.
 </details>
+
+**Q14.** Name the three axes of the action surface and what each one bounds. Why must they be designed together?
+
+<details><summary>Answer</summary>
+
+Verbs (tool allowlist — which actions exist), nouns (sandbox/workspace — which objects are reachable), quantities (budgets — CPU/memory/time/size caps). Together they bound one blast radius: a verb list without a workspace lets write_file hit /etc; a workspace without budgets admits disk-fill and infinite loops; a budget without a verb list caps nothing you would want.
+</details>
