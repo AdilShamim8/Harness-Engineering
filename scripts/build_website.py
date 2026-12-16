@@ -689,7 +689,7 @@ def build_interviews() -> None:
 <h1>Interview prep</h1>
 <p>Everything is provenance-labeled: nothing is claimed to be a real company question.</p>
 <table>
-<tr><td><a href="{REPO}/interviews/question-bank.md">Question bank</a></td><td>150 questions, 15 categories, with answer keys</td></tr>
+<tr><td><a href="{REPO}/interviews/question-bank.md">Question bank</a></td><td>166 questions, 15 categories, with answer keys</td></tr>
 <tr><td><a href="{REPO}/interviews/coding-challenges.md">Coding challenges</a></td><td>25 runnable problems — <code>pytest interviews/test_challenges.py</code></td></tr>
 <tr><td><a href="{REPO}/interviews/system-design-cases.md">System design</a></td><td>15 cases with answer skeletons</td></tr>
 <tr><td><a href="{REPO}/interviews/take-homes.md">Take-homes</a></td><td>10 time-boxed assignments with rubrics</td></tr>

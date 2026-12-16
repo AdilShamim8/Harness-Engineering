@@ -12,7 +12,7 @@ Job-requirement frequency observations are limited to the small public sample we
 
 | File | What | Items |
 | --- | --- | --- |
-| [question-bank.md](question-bank.md) | Question bank across 15 categories, with answer keys and difficulty | 150 questions |
+| [question-bank.md](question-bank.md) | Question bank across 15 categories, with answer keys and difficulty | 166 questions |
 | [coding-challenges.md](coding-challenges.md) | Runnable coding challenges (spec + acceptance criteria) | 25 challenges |
 | [solutions/challenge_solutions.py](solutions/challenge_solutions.py) | Reference solutions | 25 functions |
 | [test_challenges.py](test_challenges.py) | Executable tests for every solution (runnable offline) | 25 test groups |
