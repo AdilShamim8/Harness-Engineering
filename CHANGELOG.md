@@ -32,11 +32,18 @@ All notable changes to Harness Engineering are documented here. The format follo
 
 ### Added — v1.0 track
 - Labs 12–16, module 15 capstone prep, `capstones/` A/B/C with architecture docs, tests, threat models and evaluation methodology.
-- Website: 7 simple pages (home, roadmap, labs, experiments, interviews, flashcards, simulator) in a plain one-column design; dark mode follows the system preference; flashcards app keeps progress locally. Site search and quizzes: not yet implemented (not claimed).
+- Website: 34 pages — all 15 lessons rendered (handbook), Start Here, roadmap, learning paths, progress hub, labs, experiments, interviews, study mode (150-question bank with filters), flashcards with spaced repetition, four simulators, debugging playground, trace explorer, research library, dataset explorer; local search on every page (Ctrl/Cmd+K); dark mode follows the system preference; browser test suite in CI.
 - Scheduled maintenance workflow for source re-verification; issue and PR templates; dependency security scanning.
+- Implementation status registry: `data/implementation-status.json` + generated `docs/IMPLEMENTATION-STATUS.md` (a feature is VERIFIED only when an automated check exercised it).
 
 ### Changed
 - n/a
+
+### Fixed — 2026-12-16 website defect pass
+- Roadmap and homepage module links pointed to `chapters/chapters/module-XX/…` (doubled path segment) — fixed in all three generators; a route validator (`scripts/check_routes.py`) now fails CI-style on dead routes and doubled segments.
+- Roadmap lesson links now open website-native lesson pages instead of leaving the site for GitHub.
+- Dataset explorer: `Source` fields rendered empty (URL extraction only matched parenthesized URLs); sources now extracted from bare URLs with license/observation notes, and the Harbor evaluation *framework* is separated from benchmark *datasets*.
+- Lesson-internal relative links (`quiz.md`, `README.md`, `examples/*.py`) were 46 dead routes; they now resolve to the GitHub module directory view.
 
 ### Fixed
 - Permissions: rules are the documented glob style, a rule or approval interface that raises no longer crashes a run, automatic approval is scoped to named tools, and destructive tools are no longer auto-approved in examples and labs.
