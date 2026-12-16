@@ -87,7 +87,8 @@ def layout(active: str, title: str, body: str, extra_head: str = "", assets: str
 def module_rows(curriculum: dict) -> str:
     rows = []
     for m in curriculum["modules"]:
-        lesson = f"{REPO}/chapters/{m['directory']}/lesson.md"
+        # m["directory"] is already "chapters/module-XX" — never prefix chapters/ again
+        lesson = f"{REPO}/{m['directory']}/lesson.md"
         lab_link = f"{REPO_TREE}/{ '/'.join(m['lab'].split('/')[:2]) }"
         rows.append(
             f"<tr><td>{m['number']:02d}</td>"
@@ -185,11 +186,16 @@ Basic Python reading skill is enough to start; nothing needs a GPU or a paid API
 def lesson_link_rewriter(module_dir: str):
     """Rewrite a lesson's relative links for the website.
 
-    * links to files inside the module (README.md, quiz.md, examples/…) →
-      the same relative path on the site (we mirror the module directory);
-    * links that climb out of the module (../../research/…) → the GitHub
-      source, because that content is not part of the handbook slice;
-    * external http(s) links pass through unchanged.
+    The handbook slice renders lessons/ only — module directories (quiz.md,
+    examples/) are NOT mirrored on the site, so every relative link must be
+    resolved against the GitHub source, or the route dies:
+
+    * same-directory links (README.md, quiz.md, examples/x.py) → GitHub
+      file view of {module_dir}/<target>;
+    * links climbing out of the module (../../research/…) → GitHub file
+      view at the repo root;
+    * a single ../ climb → GitHub directory view;
+    * external http(s) links and anchors pass through unchanged.
     """
     def rewrite(target: str) -> str:
         if target.startswith(("http://", "https://", "#", "mailto:")) or "://" in target:
@@ -203,7 +209,9 @@ def lesson_link_rewriter(module_dir: str):
             # a single climb (chapters/module-XX/../ …) → directory view
             rest = target.replace("../", "", 1)
             return f"{REPO_TREE}/{rest}"
-        return target  # same-directory link: README.md, quiz.md, examples/…
+        # same-directory link (README.md, quiz.md, examples/timeouts.py):
+        # the file lives in the module directory on GitHub, not on the site
+        return f"{REPO}/{module_dir}/{target}"
 
     return rewrite
 
@@ -386,7 +394,7 @@ def build_lessons(curriculum: dict) -> None:
                      f"← {prev_module['number']:02d} {prev_module['title']}</a>") if prev_module else ""
         next_html = (f'<a class="lesson-nav-next" href="module-{next_module["number"]:02d}.html">'
                      f"{next_module['number']:02d} {next_module['title']} →</a>") if next_module else ""
-        lesson_url = f"{REPO}/chapters/{m['directory']}/lesson.md"
+        lesson_url = f"{REPO}/{m['directory']}/lesson.md"  # directory already starts with chapters/
         body = f"""
 <nav class="breadcrumbs" aria-label="Breadcrumb">
   <a href="../handbook.html">Handbook</a> / Module {m['number']:02d}
@@ -523,7 +531,8 @@ def module_rows_level(curriculum: dict, level: int) -> str:
     for m in curriculum["modules"]:
         if m["level"] != level:
             continue
-        lesson = f"{REPO}/chapters/{m['directory']}/lesson.md"
+        # website-native lesson page — stays inside the site instead of bouncing to GitHub
+        lesson = f"lessons/module-{m['number']:02d}.html"
         lab_dir = "/".join(m["lab"].split("/")[:2])
         rows.append(
             f"<tr><td>{m['number']:02d}</td>"
@@ -933,41 +942,63 @@ certain than its retrieval date.</p>
     (WEB / "research.html").write_text(layout("research.html", "Research", body), encoding="utf-8")
 
 
+def _dataset_field(text: str, label: str) -> str:
+    """Extract a `- **Label:** value` field from a dataset card."""
+    match = re.search(rf"^- \*\*{label}:\*\*\s*(.+)$", text, re.M)
+    return match.group(1).strip() if match else ""
+
+
 def build_datasets() -> None:
+    """Dataset explorer: benchmark datasets and evaluation frameworks are
+    derived from datasets/*.md cards but shown in separate sections — a
+    framework is infrastructure you run, a dataset is tasks you measure on."""
     cards = sorted(p for p in (ROOT / "datasets").glob("*.md") if p.name != "README.md")
-    body_cards = []
+    dataset_rows = []
+    framework_rows = []
     for card in cards:
         text = card.read_text(encoding="utf-8")
         name = card.stem.replace("-", " ").title()
-        fields = {}
-        for line in text.splitlines():
-            if line.startswith("- **") and ":**" in line:
-                key = line.split("**")[1].rstrip(":").lower()
-                value = line.split(":**", 1)[1].strip()
-                fields[key] = value[:200]
-        what = fields.get("what", "")
-        limitations = fields.get("limitations", "")
-        source_match = re.search(r"\((https?://[^)]+)\)", fields.get("source", ""))
-        link = f'<a href="{source_match.group(1)}">{source_match.group(1)}</a>' if source_match else ""
-        body_cards.append(
-            f'<div class="dataset-card"><h2>{name}</h2>'
-            f"<p><strong>What:</strong> {what}</p>"
-            f"<p><strong>Source:</strong> {link}</p>"
-            f"<p><strong>Limitations:</strong> {limitations}</p>"
-            f'<p class="muted">Full card: <a href="{REPO}/datasets/{card.name}">{card.name}</a></p></div>'
-        )
+        header = re.match(r"^# (.+)$", text, re.M).group(1)
+        is_framework = "framework" in header.lower()
+        what = _dataset_field(text, "What")
+        source = _dataset_field(text, "Source")
+        limitations = _dataset_field(text, "Limitations")
+        url_match = re.search(r"https?://[^\s)]+", source)
+        url = url_match.group(0).rstrip(".,;") if url_match else ""
+        # source line: URL plus an "observed DATE: license, stars" note
+        observed = re.search(r"\((observed[^)]+)\)", source)
+        observed_note = observed.group(1) if observed else ""
+        link = f'<a href="{url}">{url}</a>' if url else "— see the card"
+        source_html = link + (f' <span class="muted">({observed_note})</span>' if observed_note else "")
+        row = (f'<div class="dataset-card"><h2>{name}</h2>'
+               f"<p><strong>What:</strong> {what}</p>"
+               f"<p><strong>Source:</strong> {source_html}</p>"
+               f"<p><strong>Limitations:</strong> {limitations}</p>"
+               f'<p class="muted">Full card: <a href="{REPO}/datasets/{card.name}">{card.name}</a></p></div>')
+        (framework_rows if is_framework else dataset_rows).append(row)
     body = f"""
 <h1>Dataset explorer</h1>
 <p>Benchmark datasets relevant to harness engineering, each with a verified
 card covering acquisition, task schema, evaluation and limitations. Cards
 exist only for sources we verified and could license-check; the wider
 public landscape is listed as future work, not claimed.</p>
-{chr(10).join(body_cards)}
+
+<h2>Benchmark datasets</h2>
+<p>Task collections you measure an agent on — issue text, environment and a
+grader that decides pass or fail.</p>
+{chr(10).join(dataset_rows)}
+
+<h2>Evaluation frameworks</h2>
+<p>Infrastructure that runs the measurement: task environments, runners and
+metrics. These are not datasets themselves — they host them.</p>
+{chr(10).join(framework_rows)}
+
 <p class="muted">A real-subset experiment on any of these datasets is
 labeled NOT RUN where it has not been executed; reproduction commands are in
 each card.</p>
 """
     (WEB / "datasets.html").write_text(layout("datasets.html", "Datasets", body), encoding="utf-8")
+    print(f"datasets page: {len(dataset_rows)} datasets, {len(framework_rows)} frameworks")
 
 
 
