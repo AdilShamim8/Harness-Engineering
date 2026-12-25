@@ -1,3 +1,21 @@
+## [1.1.0] — 2026-12-25 — book-driven knowledge + runtime gaps
+
+### Added
+- `run_id` on every event: deterministic run identity (task@position), resumed runs keep it, log-mixing detectable, mid-log reassignment refused.
+- Dead-letter queue (`harness/deadletter.py`): park/poison/replay/drop with reasons; poison rule refuses auto-replay; every transition evented.
+- Sensitive-data redaction (`harness/redaction.py`, OWASP LLM02): shaped tokens, credential assignments, PEM blocks; `RedactionFilter` wraps the event log; recursive, idempotent, allowlisted.
+- Middleware chain (`harness/middleware.py`): pre/post around execution (never replaces the gate); RateLimiter (LLM10) + RedactingMiddleware reference implementations.
+- Checkpoint schema versioning: `schema_version` + migration chain (v0->v1->v2), newer-version files refused loudly, `run_id` survives resume.
+- Long-term memory (`harness/memory.py`): TTL'd (tick-based), provenance-tagged, explainable retrieval, user isolation, logged deletion, poison guard.
+- MCP-shaped reference client/server (`harness/mcp_reference.py`, spec 2026-07-28 data layer): discover handshake, tools/list+call, error taxonomy as data, registry bridge with schema translation. Teaching reference, not a certified client.
+- Context-efficiency metric in `evalrun` (verified successes per 1k tokens) + `ctx/1k` table column; experiments re-run.
+- Ten-step quickstart (`examples/quickstart.py`): define->register->permissions->execute->events->checkpoint->interrupt->resume->evaluate->report, tested in CI.
+- Labs 17-19 (skills registry+trust gate; workflow state machine with crash-resume equivalence; SLOs/error budgets from real run records), 3 simulators (skills/workflow/SLO), 9 lessons deepened with 20 quiz questions, 16 first-principles interview questions (150->166), attribution registry, book + concept registries.
+
+### Fixed
+- arXiv source verification: transient API failures no longer reported as fabricated citations (retries + UNRESOLVED-NETWORK distinct from UNRESOLVED-FAKE).
+- Falsy-EventLog trap: `if events:` skipped the first append on an empty log (truthiness of `__len__`); sites now use `is not None`.
+
 # Changelog
 
 All notable changes to Harness Engineering are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project aims for [Semantic Versioning](https://semver.org/).

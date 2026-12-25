@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "miniharness"
-version = "1.0.0"
+version = "1.1.0"
 description = "MiniHarness: a reference AI agent runtime for learning harness engineering — offline and deterministic by default"
 readme = "README.md"
 requires-python = ">=3.10"
