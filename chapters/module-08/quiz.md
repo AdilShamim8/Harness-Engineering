@@ -90,3 +90,10 @@ Observations are data, never instructions. Enforced at the channel (delimited ob
 
 Complete (every decision/call/outcome recorded — no silent paths), immutable (append-only; the audited thing cannot edit history), attributable (each entry names its actor-chain link), replayable (the trail alone reconstructs what happened). Replay: `harness.cli replay` reconstructs state from events (Lab 15).
 </details>
+
+**Q18.** What does the redaction filter catch, what does it deliberately NOT catch, and why is that honesty important?
+
+<details><summary>Answer</summary>
+
+Catches shaped secrets: sk-/ghp- tokens, AWS ids, JWTs, PEM blocks, and credential assignments (password=/api_key=/Authorization:, key kept, value redacted), applied recursively with an allowlist protecting audit identifiers. Does NOT catch shapeless secrets in prose — a password in a sentence has no detectable form. Honest because redaction is defense in depth; the primary wall (env-inject, task-scope, never in context) must do that work, and believing a regex is that wall is itself a vulnerability. OWASP LLM02 mapping.
+</details>

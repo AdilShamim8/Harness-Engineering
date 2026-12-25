@@ -43,6 +43,8 @@ Threat modeling an agent means filling this table *before* choosing defenses. Th
 
 No layer is complete; the stack is the defense. Anthropic's practice note for long-running agents — criteria the agent cannot weaken — is governance at layer 5.
 
+Layer 7 now has a *mechanism*, not just a rule: `harness/redaction.py` applies pattern-based redaction at the observability boundary (a `RedactionFilter` wraps the event log so every payload is cleaned before storage). It catches what has *shape* — `sk-…`/`ghp_…` tokens, AWS key ids, JWTs, PEM private-key blocks, and `password=`/`api_key=`/`Authorization:` assignments (key kept readable, value redacted) — and an allowlist protects audit identifiers (task ids, run ids) from over-broad matches. It is honest about its limit: a shapeless secret in a sentence is not detectable by form, which is exactly why layer 7's *first* half (env-inject, task-scope, never place in context) remains the primary wall and redaction is defense in depth. This is the OWASP **LLM02 (Sensitive Information Disclosure)** control mapped to code: the event log is an agent's widest broadcast channel, and the writer is the cheapest place to close it.
+
 ### 4.3 The §3 answer
 
 Robustness ranking: **(b) > (d) > (a) > (c)** — with (a) and (c) nearly useless alone, (b) structurally strongest:
