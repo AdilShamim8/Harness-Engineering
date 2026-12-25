@@ -93,6 +93,8 @@ Three practical payoffs:
 
 **Production trade-off:** the split costs an indirection layer (every action crosses a gate). In quick scripts that cost is annoying; in production it is the cheapest insurance you will ever buy. LangGraph's graph-runtime vs node-execution split and Claude Code's permission-gated tool layer are both this same architecture in shipped form.
 
+**Where cross-cutting concerns go: middleware.** Production loops need rate limiting, redaction, custom audit — concerns that are neither the gate's job nor any single tool's job. The pattern is a *middleware chain around execution* (`harness/middleware.py`): `pre` hooks run in registration order before a call executes (and can deny it, with a reason, or transform its arguments); `post` hooks run in reverse order over the rendered result the model will see — the onion, unwinding. Two properties keep it safe and reproducible: middleware **wraps execution but never replaces the gate** (it sees calls only after validation and the permission policy approved them; it can add restrictions, never lift them), and the chain is an **ordered list, not a soup of hooks** — deterministic order means byte-identical traces. Shipped with it: a per-tool `RateLimiter` (the OWASP LLM10 unbounded-consumption control at the call level) and a `RedactingMiddleware` (the second redaction site for OWASP LLM02, scrubbing tool results before they enter context). The Agents SDK's guardrails are this pattern in framework clothing: validation and safety checks around execution, fail-fast.
+
 ### 4.3 Termination is a policy, not an accident
 
 A run ends in exactly one of these states — design them explicitly:

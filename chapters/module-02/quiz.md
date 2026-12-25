@@ -83,3 +83,17 @@ The control plane is everything that *decides*: the loop, permission policy, sta
 
 Decisions and state live in the control plane and are checkpointed; the execution plane is stateless-and-rebuildable (tools, sandbox, workspace). After a crash you reconstruct execution, resume from the last checkpoint, and re-verify against original criteria — completed side effects are guarded by idempotency records, not luck.
 </details>
+
+**Q13.** Where does middleware run relative to the permission gate, and what can it never do?
+
+<details><summary>Answer</summary>
+
+It wraps execution only: pre hooks fire AFTER validation and the permission policy have approved the call, and post hooks transform the rendered result. It can add restrictions (deny with a reason) but never lift them — a middleware never runs for a call the policy denied, so it cannot re-enable a denied tool. The gate stays inside the gauntlet where nothing user-supplied can bypass it.
+</details>
+
+**Q14.** Why is the middleware chain an ordered list rather than a soup of hooks, and what do pre/post orders look like?
+
+<details><summary>Answer</summary>
+
+Determinism: fixed order means identical runs produce byte-identical traces — a soup (dict/set of hooks) would make trace order depend on iteration order. Pre runs in registration order; post runs in REVERSE order (the onion unwinding — first-in is last-out). Reference middlewares: RateLimiter (OWASP LLM10 at call level) and RedactingMiddleware (OWASP LLM02 second site).
+</details>
