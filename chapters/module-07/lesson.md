@@ -52,6 +52,13 @@ The rule that follows: whenever a timeout stops the *waiting* rather than the *w
 
 `examples/timeouts.py` runs the same operation under each mechanism and prints what had finished when the caller returned.
 
+**When retries are exhausted: the dead-letter queue.** A run that records a `tool_error` and moves on is honest but not *durable* — once the run ends, the failed work is forgotten. Production systems park terminally failed operations in a **dead-letter queue** (DLQ): kept inspectable with full context (tool, arguments, error, attempts, `run_id`), replayable with a fresh retry budget when the failure turns out to have been transient, and never silently dropped. Two rules make a DLQ trustworthy:
+
+1. **The poison rule.** An item that fails *immediately* on replay is quarantined (`poison`) and never auto-replayed again — without this, one bad item (bad arguments, contract mismatch) burns the retry budget of every replay cycle forever. Poison needs a human decision: fix the arguments or drop the tool.
+2. **No silent drops.** Removing an item is an explicit, *recorded* decision with a reason; the audit trail keeps the item and the reason it was abandoned.
+
+MiniHarness ships this as `harness/deadletter.py` (`DeadLetterQueue.park / replay / drop`, tested in `tests/test_deadletter.py`). It is the OWASP LLM-applications mapping for improper output handling and unbounded consumption: failures are surfaced and bounded, never lost and never looping. The discipline transfers to any queue you will operate in production — Kafka's DLQs, AWS SQS redrive policies, and Temporal's failed-workflow screens are all this pattern with more infrastructure.
+
 ### 4.4 The §3 answer: failure is routed, not absorbed
 
 **(c) is the correct default**: mark the step failed, then let *plan policy* decide — because the right action depends on information the retry controller doesn't have:

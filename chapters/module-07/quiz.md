@@ -92,3 +92,17 @@ State machine: checkpoint + event replay reveal the last legal transition and wh
 
 (1) No reachable illegal state combination — walk the transition table and assert exclusivity invariants; (2) crash-resume equivalence — run to midpoint, checkpoint, crash, resume, and diff the final event stream against the un-crashed run (MiniHarness replay does the diff).
 </details>
+
+**Q19.** What is the poison rule in a dead-letter queue, and what failure does it prevent?
+
+<details><summary>Answer</summary>
+
+An item that fails immediately on replay is quarantined (poison) and never auto-replayed again. Without it, one bad item (bad arguments, contract mismatch) burns the retry budget of every replay cycle forever — the queue becomes an infinite loop with a human watching. Poison requires a human decision: fix or drop.
+</details>
+
+**Q20.** Why must a dead-letter drop be explicit and recorded?
+
+<details><summary>Answer</summary>
+
+A silent deletion from the failure queue is indistinguishable from the failure never having happened — the audit trail loses both the item and the fact that someone decided to abandon it. Drops carry a reason; the item stays in the report with status=dropped. "Never silently dropped" is the DLQ's whole contract with the operator.
+</details>

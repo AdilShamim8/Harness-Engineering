@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import sys
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest import mock
-import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -38,7 +38,7 @@ def _fake_urlopen(payload: str):
         def __init__(self, body: str) -> None:
             self._response = _Response(body)
 
-        def __enter__(self) -> "_Response":
+        def __enter__(self) -> _Response:
             return self._response
 
         def __exit__(self, *_args) -> None:
