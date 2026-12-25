@@ -2,7 +2,7 @@
 
 Machine-readable registry: `data/implementation-status.json` (this document is generated from it — regenerate with `python scripts/generate_status_doc.py`). Registry conventions: a feature is **VERIFIED** only when an automated check exercised it at the named commit, not because a file exists.
 
-**Registry commit:** `301e5e7` · **Date:** 2026-12-16 · **Features:** 27 (VERIFIED: 25 · BLOCKED: 2)
+**Registry commit:** `27e91dc` · **Date:** 2026-12-25 · **Features:** 37 (VERIFIED: 35 · BLOCKED: 2)
 
 | Feature | Previous | Current | Implementation | Test evidence | Deployment evidence | Remaining work | Priority | Verified at |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,16 @@ Machine-readable registry: `data/implementation-status.json` (this document is g
 | Version-pinned implementation references (5 systems) | PARTIAL (case studies without SHAs) | VERIFIED | `research/implementation-refs.json` | SHAs observed via GitHub API 2026-12-16: codex 3cf6869a24, claude-code 6db6a63d59, OpenHands 9d9558862d, langgraph e9711e6a01, agents-sdk f7ac2cad8e | n/a | re-pin before citing changed behavior | - | `301e5e7` (2026-12-16) |
 | Interview bank first-principles additions (16 questions) | VERIFIED (150 questions) | VERIFIED | `interviews/question-bank.md` | 16 ORIG questions with answer keys across 7 categories; count check updated 150->166 with provenance | website interviews table updated | none | - | `301e5e7` (2026-12-16) |
 | Attribution registry | MISSING | VERIFIED | `docs/ATTRIBUTION.md` | every external source with use+terms; books cited at TOC level only with that stated; README links it | n/a | keep updated with future contributions | - | `301e5e7` (2026-12-16) |
+| fix(sources): arXiv verification retry semantics | MISSING | VERIFIED | `harness/ (see commit)` | 5 tests: ok/flake/all-fail/network-verdict/error-feed @ ca0d267 | n/a (library runtime) | none | - | `ca0d267` (2026-12-25) |
+| feat(examples): Ten-step quickstart (examples/quickstart.py) | MISSING | VERIFIED | `harness/ (see commit)` | 2 tests: subprocess end-to-end (resumed run verified_success, criteria 3/3, write fired once) + importability @ f92ff74 | n/a (library runtime) | none | - | `f92ff74` (2026-12-25) |
+| feat(observability): run_id on every event | MISSING | VERIFIED | `harness/ (see commit)` | 8 tests: stamping/determinism/resume-identity/jsonl-restore/mixing-detection/mid-log-refusal @ dbacce6 | n/a (library runtime) | none | - | `dbacce6` (2026-12-25) |
+| feat(state): Dead-letter queue (park/poison/replay/drop) | MISSING | VERIFIED | `harness/ (see commit)` | 8 tests incl. poison quarantine, transient-replay resolve, drop-with-reason; also fixed the falsy-EventLog trap @ 29ab62c | n/a (library runtime) | none | - | `29ab62c` (2026-12-25) |
+| feat(security): Sensitive-data redaction (OWASP LLM02) | MISSING | VERIFIED | `harness/ (see commit)` | 10 tests: shaped tokens/PEM/assignments, recursion, allowlist, idempotence, event-log filter @ 558c919 | n/a (library runtime) | none | - | `558c919` (2026-12-25) |
+| feat(runtime): Middleware chain around execution | MISSING | VERIFIED | `harness/ (see commit)` | 11 tests: onion order, denial short-circuit, arg transform, RateLimiter (LLM10), RedactingMiddleware (LLM02) @ 816bdb1 | n/a (library runtime) | none | - | `816bdb1` (2026-12-25) |
+| feat(state): Checkpoint schema versioning + migration | MISSING | VERIFIED | `harness/ (see commit)` | 8 tests: v0->v2 chain, no-loss proof, newer-version refusal, resume keeps run_id @ aedfb9d | n/a (library runtime) | none | - | `aedfb9d` (2026-12-25) |
+| feat(memory): Long-term memory store | MISSING | VERIFIED | `harness/ (see commit)` | 11 tests: provenance/TTL/retrieval/isolation/forget/poison-guard @ 3c04868 | n/a (library runtime) | none | - | `3c04868` (2026-12-25) |
+| feat(tools): MCP-shaped reference client/server | MISSING | VERIFIED | `harness/ (see commit)` | 8 tests: handshake/version-refusal/error-taxonomy-as-data/mount-bridge through a full AgentHarness run @ 21900aa | n/a (library runtime) | none | - | `21900aa` (2026-12-25) |
+| feat(evals): Context-efficiency metric | MISSING | VERIFIED | `harness/ (see commit)` | 3 tests + experiments re-run with the ctx/1k column @ 27e91dc | n/a (library runtime) | none | - | `27e91dc` (2026-12-25) |
 
 ## Status definitions
 
@@ -42,7 +52,7 @@ Machine-readable registry: `data/implementation-status.json` (this document is g
 - **MISSING** — not present in the repository.
 - **BLOCKED** — designed and documented, cannot run in this environment (credentials or external services).
 
-## How evidence was checked at 301e5e7
+## How evidence was checked at 27e91dc
 
 - `pytest` → 435 passed, 1 skipped (opt-in container run requires Docker).
 - `ruff check .` → clean.
