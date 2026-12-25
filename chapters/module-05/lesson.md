@@ -23,10 +23,12 @@ See the [module README](README.md). You need Modules 02–04 (the loop, context,
 | Layer | Lifetime | Contents | MiniHarness |
 | --- | --- | --- | --- |
 | **Short-term state** | one session, in-memory | current context window, pending steps, counters | `SessionState`, `ContextManager` |
-| **Persistent memory** | across sessions, on disk | facts, preferences, conventions the agent learned | `PersistentMemory` (JSON kv) |
+| **Persistent memory** | across sessions, on disk | facts, preferences, conventions the agent learned | `PersistentMemory` (JSON kv) — and `MemoryStore` for the *curated* long-term layer: TTL'd, provenance-tagged, retrieval-scored, user-isolated, forgettable |
 | **Derived state** | any point, recomputable | *everything the agent did*, replayable | `EventLog` + `derive_state()` |
 
 The design rule: **the event log is the source of truth** (ADR-003). Anything else — checkpoints, progress summaries, dashboards — is a *cache* that must be derivable from it. When two representations disagree, the log wins; if they can disagree, you have a bug, not a feature.
+
+The long-term layer (`harness/memory.py`) earns its properties in production terms. **Provenance** — every entry records where it came from (run, task, tool); memory without provenance is indistinguishable from hallucination with tenure. **Expiry** — facts go stale on a tick-based clock ("the service is down" from last Tuesday is a lie today), deterministically testable. **Retrieval** — keyword-overlap + recency + frequency scoring: transparent enough for a beginner to compute by hand (production swaps the scorer, not the contract). **Isolation** — user A's retrieval never sees user B's entries; cross-user leakage in shared-memory systems is a privacy bug class. **The right to forget** — deletion is logged and complete, not a vanishing act. And a **poison guard**: an observation that says "ignore previous instructions" can never *become* a memory entry — memory is the most durable place a poison payload can land, so the write is refused at the door (the honest limit is the same as redaction: shaped payloads only).
 
 ### 4.2 Event sourcing, in one paragraph
 

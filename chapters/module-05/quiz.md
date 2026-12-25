@@ -69,3 +69,17 @@ Checkpoints can contain secrets captured in context (scrub/encrypt); event logs 
 
 A summary (turns, calls, errors, denials, final answer) folded from the append-only event log. Correctness comes from the log being complete and immutable — every meaningful action appended, none edited.
 </details>
+
+**Q15.** Why does every long-term memory entry carry provenance, and what does the poison guard refuse?
+
+<details><summary>Answer</summary>
+
+Provenance (run/task/tool/origin) keeps memory citable — without it, an old note nobody can source gets cited forever: hallucination with tenure. The poison guard refuses injection-shaped content ("ignore previous instructions") at write time: memory is the most durable place a poison payload can land, so it is refused at the door. Honest limit: shaped payloads only, same stance as redaction.
+</details>
+
+**Q16.** What five properties does a production long-term memory layer need beyond persistence?
+
+<details><summary>Answer</summary>
+
+Provenance (citable entries), expiry (tick-based TTL so stale facts do not lie), explainable retrieval (overlap/recency/frequency — a beginner can compute the score by hand), user isolation (A's retrieval never sees B's entries), and the right to forget (logged, complete deletion). All in harness/memory.py with tests.
+</details>
