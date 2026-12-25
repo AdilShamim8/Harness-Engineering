@@ -90,3 +90,10 @@ Whether the task mix drifted. A success-rate drop with unchanged code can be a *
 
 Budget-burn alerting fires when the *cumulative* shortfall crosses a fraction of budget, absorbing single-batch noise; point alerting fires on any threshold cross and generates pager storms on probabilistic systems. The budget's job is exactly to separate "noise within license" from "sustained failure that spends the month's allowance".
 </details>
+
+**Q18.** What is a run_id, why must it be deterministic, and what does a resumed run do with it?
+
+<details><summary>Answer</summary>
+
+The first grouping key of agent observability: the identifier every event carries so logs from different runs can never be silently mixed. It must be derived from facts you control (task id + log position), never wall-clock or randomness — otherwise byte-identical replay breaks. A resumed run KEEPS the original identity (resuming is continuing the same run); a log with two ids is the detectable mixing bug (run_ids()).
+</details>

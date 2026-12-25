@@ -30,6 +30,8 @@ Observability is being able to answer questions about a running system *from its
 
 A design that cannot answer these from stored data is not observable, no matter how many dashboards it has.
 
+Before any of the five questions can be answered, one mechanical fact must hold: **every event must say which run it belongs to.** That is the `run_id` — the first grouping key every observability pipeline applies, and the cheapest one to get right at the source. MiniHarness stamps a deterministic `run_id` (task id + log position, e.g. `task-a@0`) on every event in `harness/events.py`; a resumed run *keeps* the identity of the original run (resuming is continuing, not starting), and a log that somehow contains two ids is detectable with one call (`run_ids()` — the mixing bug becomes data, not a mystery). The rule that makes it safe: derive the id from facts you control (task, sequence), never from wall-clock or randomness — or byte-identical replay, the property the whole course leans on, breaks immediately.
+
 ### 4.2 Events, spans, metrics — and the §3 answer
 
 **The §3 answer is (b)**: the structured event trace with token accounting. Reasoning: it is *the* artifact from which the others derive — replay (question 1), root cause (2), cost (3), drift stats (4), context debugging (5, if assembly events are recorded). Choosing (a) full prompt/response dumps gets you raw material with no structure — plus PII/secret retention liability. Choosing (c) a latency dashboard answers exactly one question, and not the ones agents fail by.

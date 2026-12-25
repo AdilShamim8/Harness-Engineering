@@ -112,6 +112,12 @@ class RecoveryMixin:
         self.context.history = list(checkpoint.context_messages)
         self.context.scratch = checkpoint.scratch
         spec = TaskSpec.from_dict(checkpoint.spec) if checkpoint.spec else None
+        # A resumed run is the SAME run: give the log its identity now
+        # (deterministic: checkpoint task id + position) so the `resumed`
+        # event and everything after carry it, and run() below will find
+        # it already set instead of re-assigning.
+        if not self.events.run_id:
+            self.events.set_run_id(f"{checkpoint.task_id}@{len(self.events)}")
         self.events.append("resumed", checkpoint_id=checkpoint.checkpoint_id,
                            restored_messages=len(checkpoint.context_messages),
                            event_offset=checkpoint.event_offset,

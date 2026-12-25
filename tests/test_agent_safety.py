@@ -237,7 +237,11 @@ def test_interrupt_during_leaves_the_call_unexecuted(tmp_path):
     assert result.interrupted and result.outcome == "interrupted"
     assert result.files == {}
     event = harness.events.events("interrupted")[0]
-    assert event.data == {"after_turns": 0, "during": "write_file"}
+    # run_id is stamped on every event now (G-02): 'adhoc' task, position 0
+    assert event.data == {"after_turns": 0, "during": "write_file",
+                          "run_id": "adhoc@0"}
+    assert harness.events.run_id == "adhoc@0"
+    assert harness.events.run_ids() == ["adhoc@0"]
 
 
 def test_verification_can_be_switched_off_and_the_log_shows_it(tmp_path):

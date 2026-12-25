@@ -143,6 +143,16 @@ class AgentHarness(RecoveryMixin):
 
         self._spec, self._task_id = spec, task_id
         self._run_start, self._last_ledger = len(self.events), {}
+        # Give this run a deterministic identity (task + start position):
+        # every event below carries it, so logs can never mix silently.
+        # A fresh log adopts the id; a log that already has one (a resumed
+        # run continuing the same log) keeps it — resuming IS the same run.
+        if not self.events.run_id:
+            self.events.set_run_id(f"{task_id}@{len(self.events)}")
+        elif not self.events.run_id.startswith(f"{task_id}@") and task_id != "adhoc":
+            self.events.append("run_id_warning",
+                               message=f"log run_id {self.events.run_id!r} predates task "
+                                       f"{task_id!r}; split logs per run for clean attribution")
         self.events.append("task_start", task_id=task_id, tools=self.registry.names(),
                            verify=self.verify, **resumed)
         introduce_task(self.context, spec, prompt,
