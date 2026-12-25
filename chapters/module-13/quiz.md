@@ -69,3 +69,17 @@ Mergeable to main: no major bugs, orderly docs, meaningful diff. The next sessio
 
 The inventory is a trust boundary (only verification code may set statuses); inherited state is attack surface — poisoned workspaces/init scripts survive you (pin deps, verify, sandbox setup).
 </details>
+
+**Q15.** A checkpoint file is at schema version 5; your reader is at version 2. What is the correct behavior, and why is silent downgrade wrong?
+
+<details><summary>Answer</summary>
+
+Refuse loudly ("upgrade MiniHarness before loading it"). A newer file's fields are unknown to this reader — treating them as missing (silent downgrade) writes corrupt resumes that look valid. The version gap you cannot cross is the one you announce; a clear error beats a corrupted resume.
+</details>
+
+**Q16.** Why are checkpoint migrations append-only pure functions (dict→dict), and what does composing the chain buy?
+
+<details><summary>Answer</summary>
+
+Pure steps are independently testable and reviewable (each is one small, inspectable change); composition means a v0 file reaches the current version through the same chain every time — no bespoke v0→v2 shortcut that can drift from what a v0→v1→v2 path does. to_dict/from_dict round-trips prove no data loss.
+</details>

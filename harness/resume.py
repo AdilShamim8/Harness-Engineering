@@ -10,7 +10,7 @@ and :mod:`harness.recovery` (the state derived from events).
 
 from __future__ import annotations
 
-from .checkpoints import Checkpoint, CheckpointManager
+from .checkpoints import CHECKPOINT_SCHEMA_VERSION, Checkpoint, CheckpointManager
 from .recovery import RunRecovery, operation_signature
 from .results import RunResult
 from .spec import TaskSpec
@@ -92,6 +92,8 @@ class RecoveryMixin:
             refused_operations=sorted(recovery.refused),
             prior_ledger=dict(self._last_ledger),
             workspace_root=str(self.sandbox.root) if self.sandbox else "",
+            schema_version=CHECKPOINT_SCHEMA_VERSION,
+            run_id=self.events.run_id,
         )
         manager.save(checkpoint)
         self.events.append("checkpoint_saved", checkpoint_id=checkpoint.checkpoint_id,
@@ -115,9 +117,11 @@ class RecoveryMixin:
         # A resumed run is the SAME run: give the log its identity now
         # (deterministic: checkpoint task id + position) so the `resumed`
         # event and everything after carry it, and run() below will find
-        # it already set instead of re-assigning.
+        # it already set instead of re-assigning. Prefer the checkpoint's
+        # own run_id when it has one (v2+ checkpoints, G-04): attribution
+        # survives the crash rather than being re-derived.
         if not self.events.run_id:
-            self.events.set_run_id(f"{checkpoint.task_id}@{len(self.events)}")
+            self.events.set_run_id(checkpoint.run_id or f"{checkpoint.task_id}@{len(self.events)}")
         self.events.append("resumed", checkpoint_id=checkpoint.checkpoint_id,
                            restored_messages=len(checkpoint.context_messages),
                            event_offset=checkpoint.event_offset,

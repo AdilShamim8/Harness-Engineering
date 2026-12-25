@@ -19,6 +19,7 @@ import json
 import os
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -27,8 +28,42 @@ _FIELDS = (
     "checkpoint_id", "task_id", "created_at", "context_messages", "system_prompt", "scratch",
     "pending_steps", "status", "note", "spec", "turns_completed", "event_offset",
     "pending_operation", "completed_operations", "prior_tool_calls", "refused_operations",
-    "prior_ledger", "workspace_root",
+    "prior_ledger", "workspace_root", "schema_version", "run_id",
 )
+
+# The migration chain: each step upgrades a checkpoint dict from version N
+# to N+1. Version 0 is "no schema_version field at all" — every checkpoint
+# written before versioning existed. New versions append their migration
+# here; from_dict applies the chain in order and stamps the result.
+CHECKPOINT_SCHEMA_VERSION = 2
+
+
+def _migrate_v0_to_v1(data: dict) -> dict:
+    """v0 (unversioned) -> v1: stamp the version.
+
+    Unversioned checkpoints already had this exact field set (they are the
+    pre-versioning format); migration is the stamp plus nothing else."""
+    data = dict(data)
+    data["schema_version"] = 1
+    return data
+
+
+def _migrate_v1_to_v2(data: dict) -> dict:
+    """v1 -> v2: add ``run_id`` (the event-log run identity, G-02).
+
+    Older checkpoints carry no run identity: resume without one starts a
+    fresh identity — recorded honestly in the migrated dict as empty."""
+    data = dict(data)
+    data["schema_version"] = 2
+    data.setdefault("run_id", "")
+    return data
+
+
+_MIGRATIONS: dict[int, Callable[[dict], dict]] = {
+    0: _migrate_v0_to_v1,
+    1: _migrate_v1_to_v2,
+}
+
 
 
 def validate_checkpoint_id(checkpoint_id: object) -> str:
@@ -63,6 +98,11 @@ class Checkpoint:
     refused_operations: list[str] = field(default_factory=list)  # signatures that must not be replayed
     prior_ledger: dict = field(default_factory=dict)  # token/cost totals from earlier sessions
     workspace_root: str = ""  # where the run's files live; the workspace is restored separately
+    # Versioning (v2, G-04): schema_version lets from_dict migrate older
+    # checkpoints instead of silently misreading them; run_id carries the
+    # event-log identity so a resumed run keeps attribution (G-02).
+    schema_version: int = CHECKPOINT_SCHEMA_VERSION
+    run_id: str = ""
 
     def __post_init__(self) -> None:
         validate_checkpoint_id(self.checkpoint_id)
@@ -72,6 +112,37 @@ class Checkpoint:
 
     @classmethod
     def from_dict(cls, data: dict) -> Checkpoint:
+        """Load a checkpoint dict, migrating it up the chain first.
+
+        Version 0 = no ``schema_version`` key (pre-versioning format).
+        Each migration in ``_MIGRATIONS`` upgrades one step; the chain
+        runs to :data:`CHECKPOINT_SCHEMA_VERSION`. Unknown fields are
+        still refused loudly — a *newer* writer's fields cannot be
+        guessed, only rejected with a clear message.
+        """
+        data = dict(data)
+        version = data.get("schema_version", 0)
+        if not isinstance(version, int) or version < 0:
+            raise ValueError(f"checkpoint {data.get('checkpoint_id')!r} has an "
+                             f"unreadable schema_version {version!r}")
+        if version > CHECKPOINT_SCHEMA_VERSION:
+            # A *newer* writer produced this file: this reader cannot know
+            # what its fields mean. Downgrading would corrupt it silently —
+            # refuse, loudly, and name the gap.
+            raise ValueError(
+                f"checkpoint {data.get('checkpoint_id')!r} is at schema version "
+                f"{version}, newer than this MiniHarness's "
+                f"{CHECKPOINT_SCHEMA_VERSION}; upgrade MiniHarness before "
+                "loading it")
+        while version < CHECKPOINT_SCHEMA_VERSION:
+            migrate = _MIGRATIONS.get(version)
+            if migrate is None:
+                raise ValueError(
+                    f"checkpoint {data.get('checkpoint_id')!r} is at schema "
+                    f"version {version} with no migration path to "
+                    f"{CHECKPOINT_SCHEMA_VERSION} (newer writer? corrupt file?)")
+            data = migrate(data)
+            version = data["schema_version"]
         unknown = sorted(set(data) - set(_FIELDS))
         if unknown:
             raise ValueError(

@@ -53,7 +53,18 @@ The discipline of *one item per session* exists because of the context ceiling: 
 
 Multi-day "done" needs: (1) the inventory at 100% — *with statuses set only by verification*, never by the agent's claim; (2) the full acceptance suite green from a clean checkout (`init.sh` from scratch); (3) the progress record reconciled against git history — the event log is the ground truth (Module 05). "Done" is a property of the artifacts, not of anyone's enthusiasm.
 
-### 4.5 What OpenAI's build adds
+### 4.5 Checkpoint state migration: reading tomorrow's files today
+
+A long-running system outlives its own file formats. A checkpoint written last week loads this week — by which time the fields may have grown. The naïve approach (missing fields default silently) works *forward* only, and lies about direction: an *older* reader that meets a *newer* file misreads it as missing data. The disciplined approach is versioning with an explicit migration chain — exactly what `harness/checkpoints.py` now ships:
+
+- every checkpoint carries `schema_version` (currently 2);
+- `from_dict` migrates older formats up the chain (`v0 → v1: stamp the version` for pre-versioning files, `v1 → v2: add run_id`), one small step each — migrations stay testable and reviewable;
+- a file at a **newer** version than the reader is *refused loudly* ("upgrade MiniHarness first"), never silently downgraded — downgrading a future format is corruption with a smile;
+- unknown fields stay a hard error: a field this reader does not know cannot be guessed, only rejected.
+
+The two rules that matter in production: **migrations are append-only history** (each step is a pure function dict→dict, composable and unit-tested), and **the version gap you cannot cross is the one you announce** — a clear error beats a corrupted resume. Checkpoint your *schema* migrations with tests, not hope: `tests/test_checkpoint_migration.py` proves a pre-versioning file migrates to v2 losing nothing.
+
+### 4.6 What OpenAI's build adds
 
 The long-single-agent variant: 6+ hour agent runs inside a *harness designed for them* — per-worktree bootable apps so state resets cleanly, ephemeral local observability the agent itself queries, linters whose errors teach the next attempt, and tech-debt "garbage collection" runs so the codebase never drifts past legibility ([SOURCES.md #1](../../research/SOURCES.md)). Same principles, different choreography: inventory→progress→clean-state, executed *within* one long session by an environment that keeps re-grounding the agent.
 
