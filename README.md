@@ -100,6 +100,11 @@ Every foundational claim in this repository links to a verified source record in
 git clone https://github.com/AdilShamim8/Harness-Engineering.git
 cd Harness-Engineering
 
+# The ten-step quickstart: define an agent, register tools, configure
+# permissions, execute, capture events, checkpoint, fail on purpose,
+# recover, evaluate, report — one file, ~2 minutes, fully deterministic
+python examples/quickstart.py
+
 # Run the deterministic mock-model agent end to end
 python -m harness.cli demo
 
@@ -109,6 +114,14 @@ pytest
 ```
 
 MiniHarness ships with a deterministic mock model, so every example in the curriculum runs without any API key, paid service or GPU. Optional adapters for hosted model APIs are clearly separated.
+
+The quickstart's ten steps map to the course: steps 1–3 are Modules 01–04
+and 08 (agent, tools, permissions); step 4 is Module 02 (the loop); step 5
+is Module 10 (events as ground truth); steps 6–8 are Modules 05 and 13
+(checkpoint, interruption, resume — the write happens exactly once); step 9
+is Module 09 (criteria against artifacts); step 10 is the run report you
+should be able to produce for any agent you build. `tests/test_examples.py`
+runs the whole path in CI.
 
 ## The website
 
