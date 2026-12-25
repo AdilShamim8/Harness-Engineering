@@ -1,5 +1,5 @@
 {
-  "assessed_at": "2026-12-16",
+  "assessed_at": "2026-12-25",
   "baseline_commit": "ecd5a4e",
   "policy": "Licensed book text is paywalled and was not scraped, quoted, or republished. Only public catalog metadata and the authors' own public companion repositories were used as authorized learning material. Book content beyond that is recorded SOURCE_UNAVAILABLE, never fabricated.",
   "books": [
@@ -128,6 +128,37 @@
       "verified_chapter_titles": [
         "Ch 1 The Shift to Agentic Engineering (early-release title)"
       ]
+    },
+    {
+      "id": "book-6",
+      "title": "AI Engineering: Building Applications with Foundation Models",
+      "isbn": "9781098166298",
+      "oreilly_url": "https://learning.oreilly.com/library/view/ai-engineering/9781098166298/",
+      "author": "Chip Huyen",
+      "publisher": "O'Reilly Media",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "HTTP 403 from this environment; no owner excerpts supplied; author and title verified from the author's public site and catalog snippets (2026-12-25).",
+      "verified_metadata_sources": [
+        "https://www.chipuyen.ai (author's public site)",
+        "public catalog snippets"
+      ],
+      "companion_code": null,
+      "verified_chapter_titles": []
+    },
+    {
+      "id": "book-7",
+      "title": "Evals for AI Engineers",
+      "isbn": "9798341660717",
+      "oreilly_url": "https://www.oreilly.com/library/view/evals-for-ai/9798341660717/",
+      "authors": "Shreya Shankar and Hamel Husain",
+      "publisher": "O'Reilly Media",
+      "full_text_status": "SOURCE_UNAVAILABLE",
+      "availability_note": "HTTP 403 from this environment; no owner excerpts supplied; authors and title verified from public sources (2026-12-25).",
+      "verified_metadata_sources": [
+        "public catalog snippets; authors' public course page referencing the book"
+      ],
+      "companion_code": null,
+      "verified_chapter_titles": []
     }
   ],
   "cross_check_note": "Book concepts are cross-checked against the repo's already-verified primary sources (OpenAI harness-engineering essay, Anthropic effective-harnesses post, Martin Fowler article, research/SOURCES.md registry with 13 verified arXiv citations) — never taken on book authority alone."
