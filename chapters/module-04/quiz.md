@@ -90,3 +90,17 @@ Eager: ~10,000 context tokens every task, but zero selection logic and full cros
 
 Compute the permission union of composed skills at composition time (when you declare the pipeline), with an explicit call graph and a depth cap. Computing unions lazily at call time means a nested skill can pull in permissions mid-run that no one reviewed — capability arriving where no decision was made.
 </details>
+
+**Q16.** What does the MCP discover handshake protect against, and why is calling-before-handshake refused in the reference client?
+
+<details><summary>Answer</summary>
+
+Version and capability mismatch: the server returns supportedVersions + capabilities (tools/resources/prompts); the client refuses to proceed if its protocol version is unsupported or no tools capability is advertised. Calling first would mean sending arguments in a format the server may not understand — mismatched peers produce silent misreads, not clean errors.
+</details>
+
+**Q17.** In the MCP bridge, what does the schema translation accomplish, and what trust stance travels with mounted tools?
+
+<details><summary>Answer</summary>
+
+MCP declares JSON-Schema (type/properties/required); MiniHarness's validator wants the flat {param: {type, required}} shape — the adapter translates so validation happens with the server's own declared constraints. Trust: mounted tools are third-party capability — descriptions entered your context from outside and outputs are untrusted data, exactly like any other external tool result (Module 08's boundary).
+</details>
