@@ -115,6 +115,22 @@ class ConfigMetrics:
         the spend is real, the ratio does not exist (D3/D14)."""
         return round(self.total_cost / self.successes, 6) if self.successes else None
 
+    @property
+    def context_efficiency(self) -> float | None:
+        """Verified successes per 1,000 tokens spent (G-10).
+
+        Context efficiency answers: for the tokens this harness burned,
+        how much *verified* work came out? Higher is better; a harness
+        that spends 3x the tokens for the same verified success rate is
+        measurably worse context engineering (over-stuffed prompts, noisy
+        tool output, no compaction). ``None`` when no tokens were spent
+        or no run exists — efficiency without spend or without trials is
+        undefined, not zero.
+        """
+        if not self.runs or self.total_tokens <= 0:
+            return None
+        return round(1000.0 * self.successes / self.total_tokens, 4)
+
     def as_dict(self) -> dict:
         return {
             "config": self.config,
@@ -127,6 +143,7 @@ class ConfigMetrics:
             "avg_turns": round(self.total_turns / self.runs, 2) if self.runs else None,
             "total_tokens": self.total_tokens,
             "avg_tokens": round(self.total_tokens / self.runs, 1) if self.runs else None,
+            "context_efficiency": self.context_efficiency,
             "total_cost_usd": round(self.total_cost, 6),
             "cost_per_success_usd": self.cost_per_success,
             "tool_failures": self.tool_failures,
@@ -159,10 +176,10 @@ class EvaluationReport:
     def render_table(self) -> str:
         header = (
             f"| {'config':12s} | {'runs':>4s} | {'pass':>4s} | {'rate':>6s} | "
-            f"{'reliable':>8s} | {'turns':>6s} | {'tokens':>8s} | {'cost':>8s} | {'cost/succ':>9s} |"
+            f"{'reliable':>8s} | {'turns':>6s} | {'tokens':>8s} | {'ctx/1k':>6s} | {'cost':>8s} | {'cost/succ':>9s} |"
         )
         lines = [f"suite: {self.suite} (origin: {self.origin}, trials: {self.trials})",
-                 header, "|" + "---|" * 9]
+                 header, "|" + "---|" * 10]
         for metrics in self.metrics:
             avg_turns = metrics.as_dict()["avg_turns"]
             lines.append(
@@ -170,7 +187,9 @@ class EvaluationReport:
                 f"{_cell(metrics.success_rate, '{:6.1%}', 6)} | "
                 f"{_cell(metrics.reliability, '{:8.1%}', 8)} | "
                 f"{_cell(avg_turns, '{:6.2f}', 6)} | "
-                f"{metrics.total_tokens:8d} | {metrics.total_cost:8.4f} | "
+                f"{metrics.total_tokens:8d} | "
+                f"{_cell(metrics.context_efficiency, '{:6.2f}', 6)} | "
+                f"{metrics.total_cost:8.4f} | "
                 f"{_cell(metrics.cost_per_success, '{:9.4f}', 9)} |"
             )
         for warning in self.warnings:

@@ -11,7 +11,7 @@ Pins the Phase-1f contract:
 
 from harness.agent import AgentHarness
 from harness.context import ContextManager
-from harness.evalrun import EvaluationRunner, HarnessConfig, TaskSuite
+from harness.evalrun import ConfigMetrics, EvaluationRunner, HarnessConfig, TaskSuite
 from harness.events import EventLog, TickClock
 from harness.permissions import PermissionPolicy, Rule, allow_all
 from harness.providers import MockModel
@@ -216,3 +216,27 @@ def test_record_outcome_is_preserved():
     # the claim itself was still an agent-reported completion
     assert report.records[0].outcome == "failed_verification"
     assert report.records[0].agent_reported is True
+
+
+# -- context efficiency (G-10): verified successes per 1k tokens ----------
+
+
+def test_context_efficiency_computes_verified_success_per_1k_tokens():
+    metrics = ConfigMetrics(config="X")
+    metrics.runs, metrics.successes, metrics.total_tokens = 9, 6, 2700
+    assert metrics.context_efficiency == 2.2222  # 6 successes / 2700 tokens * 1000
+
+
+def test_context_efficiency_undefined_without_spend_or_runs():
+    empty = ConfigMetrics(config="empty")          # no runs
+    assert empty.context_efficiency is None
+    spent = ConfigMetrics(config="spent")          # runs but zero tokens
+    spent.runs, spent.successes, spent.total_tokens = 3, 1, 0
+    assert spent.context_efficiency is None
+    assert ConfigMetrics(config="y").as_dict()["context_efficiency"] is None
+
+
+def test_context_efficiency_is_in_as_dict():
+    metrics = ConfigMetrics(config="X")
+    metrics.runs, metrics.successes, metrics.total_tokens = 9, 6, 2700
+    assert metrics.as_dict()["context_efficiency"] == 2.2222
